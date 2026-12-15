@@ -245,7 +245,7 @@ const DOMAIN='moe-dl.edu.my';
 const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:86.64,toleransi:20,ketepatanMaks:300};   // lalai; pelayan menghantar nilai sebenar
 const TOOLS=[
  {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
- {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:''},
+ {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:'kelas/'},
  {g:'Pengurusan',n:'Jadual Relief Guru',d:'Pilih guru tidak hadir, sistem jana guru ganti.',c:'#9f0e45',u:''},
  {g:'Kemudahan',n:'Tempahan Amali Sains',d:'Tempah makmal untuk kelas amali.',c:'#6a3fd6',u:''}
 ];
@@ -349,7 +349,7 @@ function masukApp(){
  $('salam').textContent=(h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam')+', '+(saya.nama||'Cikgu').split(' ').slice(0,2).join(' ');
  $('hari').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const kump=[...new Set(TOOLS.map(t=>t.g))];let i=0;
- const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u);return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
+ const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u),dl=!!t.u&&!l;return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:dl?`href="${esc(t.u)}"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l||dl?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
  if($('alat')._html!==htmlAlat){$('alat')._html=htmlAlat;$('alat').innerHTML=htmlAlat}
  if(!$('navUrus').hidden){lencana();muatGuru(true)}
  halKini='';laluan();

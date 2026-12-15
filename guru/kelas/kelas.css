@@ -1,0 +1,78 @@
+/* Kehadiran Kelas: gaya halaman (dipindah dari index.html asal) */
+    <style>
+body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+.tab-btn.active, .tab-btn.active:hover { background-color: #ffffff; color: #0369a1 !important; box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08); font-weight: 700; }
+.admin-sec-btn.active, .admin-sec-btn.active:hover { background-color: #ffffff; color: #0369a1 !important; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.student-checkbox-label { transition: all 0.2s ease; }
+.student-checkbox:checked + .student-card { background-color: #f0fdf4; border-color: #86efac; }
+.student-checkbox:not(:checked) + .student-card { background-color: #fef2f2; border-color: #fca5a5; }
+.period-btn.selected { background-color: #0284c7 !important; color: #ffffff !important; border-color: #0369a1 !important; box-shadow: 0 2px 8px rgba(2,132,199,0.3); }
+optgroup { font-weight: 800; color: #0f172a; background-color: #f1f5f9; padding: 4px; }
+option { font-weight: 500; color: #1e293b; background-color: #ffffff; padding: 6px 10px; }
+@media print {
+    @page { size: A4; margin: 10mm; }
+    html, body { background: white !important; display: block !important; }
+    body > *:not(#modal-printable-pdf) { display: none !important; }
+    #modal-printable-pdf { position: static !important; display: block !important; background: white !important; backdrop-filter: none !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; width: 100% !important; inset: auto !important; }
+    #modal-printable-pdf > div { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; border-radius: 0 !important; border: none !important; }
+    #modal-printable-pdf .no-print { display: none !important; }
+    #printable-pdf-area { border: none !important; padding: 0 !important; margin: 0 !important; background: white !important; display: block !important; width: 100% !important; }
+    #pdf-cards-grid { gap: 6mm !important; }
+    #pdf-cards-grid > div { page-break-inside: avoid !important; break-inside: avoid !important; }
+}
+@keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(2, 132, 199, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0); }
+}
+.pulse-select { animation: pulse-ring 1.5s infinite; }
+.chart-clickable canvas { cursor: pointer !important; }
+.view-mode-banner { background: linear-gradient(90deg, #fef3c7, #fde68a); border-left: 4px solid #f59e0b; }
+.logo-glow-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.logo-glow-img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 2px rgba(125,211,252,0.95)) drop-shadow(0 0 5px rgba(56,189,248,0.75)) drop-shadow(0 0 10px rgba(14,165,233,0.45)); transition: filter 0.45s cubic-bezier(0.4,0,0.2,1), transform 0.45s cubic-bezier(0.4,0,0.2,1); }
+.logo-glow-wrap:hover .logo-glow-img { filter: drop-shadow(0 0 4px rgba(125,211,252,1)) drop-shadow(0 0 10px rgba(56,189,248,0.9)) drop-shadow(0 0 18px rgba(14,165,233,0.6)); transform: scale(1.06); }
+.logo-glow-img--light { filter: drop-shadow(0 0 1.5px rgba(2,132,199,0.6)) drop-shadow(0 0 4px rgba(2,132,199,0.35)); }
+@keyframes announcement-slide { from { opacity: 0; transform: translateY(20px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+#modal-announcement-board.flex > div { animation: announcement-slide 0.4s cubic-bezier(0.4,0,0.2,1); }
+@keyframes login-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.login-shake { animation: login-shake 0.3s ease-in-out; }
+
+/* CSS UNTUK LOADING BUTANG */
+.loader { border: 4px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top: 4px solid #ffffff; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.btn-loading { opacity: 0.8; cursor: not-allowed !important; pointer-events: none; }
+.btn-spinner { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.75s linear infinite; margin-right: 8px; vertical-align: text-bottom; }
+
+/* CSS UNTUK SKRIN LOADING ROBOT */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+@keyframes progress-loading {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+}
+@keyframes blink {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 1; }
+}
+.robot-float { animation: float 3s ease-in-out infinite; }
+.loading-bar-inner { animation: progress-loading 1.5s ease-in-out infinite; }
+.dot-1 { animation: blink 1.4s infinite 0.2s; }
+.dot-2 { animation: blink 1.4s infinite 0.4s; }
+.dot-3 { animation: blink 1.4s infinite 0.6s; }
+.fade-out { opacity: 0; pointer-events: none; }
+      .admin-sub-btn.active { background:#0369a1; color:#fff; border-color:#0369a1; }
+#schedule-grid th, #schedule-grid td { border-bottom:1px solid #e2e8f0; border-right:1px solid #e2e8f0; }
+#schedule-grid thead th { position:sticky; top:0; z-index:2; background:#f1f5f9; }
+#schedule-grid th.row-head { position:sticky; left:0; z-index:1; background:#f8fafc; text-align:left; white-space:nowrap; }
+#schedule-grid thead th.row-head { z-index:3; }
+.pin-wrong { border: 2px solid #e11d48 !important; background: #fff1f2 !important; }
+.shake { animation: shake .5s ease-in-out; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-9px); } 40%,80% { transform: translateX(9px); } }
+@media screen {
+    select, textarea, input:not([type=checkbox]):not([type=radio]):not(.pin-input):not(#gk-pin-input) { font-size: 16px !important; }
+}

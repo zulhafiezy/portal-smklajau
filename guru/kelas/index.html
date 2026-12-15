@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kehadiran Kelas - SMK Lajau</title>
+    
+    <!-- KOD GOOGLE ANALYTICS (Biarkan seperti asal) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5BJYYPPW80"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-5BJYYPPW80', { 'page_title': 'Sistem Kehadiran Apps Script', 'page_path': '/apps-script-kehadiran' });
+    </script>
+
+    <!-- ========================================== -->
+    <!-- KOD LOGO / ICON SHORTCUT (ANDROID & IOS)   -->
+    <!-- ========================================== -->
+    <meta name="theme-color" content="#0c4a6e">
+    
+    <!-- Tag ini mungkin dibuang oleh GAS, tapi kita letak untuk berjaga-jaga -->
+    <link rel="icon" type="image/png" sizes="192x192" href="https://i.imgur.com/6RGFP81.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://i.imgur.com/6RGFP81.png">
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Sistem Kehadiran Kelas","short_name":"Kehadiran","start_url":".","display":"standalone","background_color":"#0c4a6e","theme_color":"#0c4a6e","icons":[{"src":"https://i.imgur.com/6RGFP81.png","sizes":"192x192","type":"image/png"},{"src":"https://i.imgur.com/6RGFP81.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <!-- SKRIP UNTUK PAKSA SUNTIK LOGO (PENTING) -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const logoUrl = "https://i.imgur.com/6RGFP81.png";
+            
+            // Suntik apple-touch-icon untuk iPhone
+            if (!document.querySelector('link[rel="apple-touch-icon"]')) {
+                let appleIcon = document.createElement('link');
+                appleIcon.rel = 'apple-touch-icon';
+                appleIcon.href = logoUrl;
+                document.head.appendChild(appleIcon);
+            }
+
+            // Suntik manifest untuk Android (PWA)
+            if (!document.querySelector('link[rel="manifest"]')) {
+                let manifest = document.createElement('link');
+                manifest.rel = 'manifest';
+                manifest.href = 'data:application/manifest+json,{"name":"Sistem Kehadiran Kelas","short_name":"Kehadiran","start_url":".","display":"standalone","background_color":"#0c4a6e","theme_color":"#0c4a6e","icons":[{"src":"' + logoUrl + '","sizes":"192x192","type":"image/png"},{"src":"' + logoUrl + '","sizes":"512x512","type":"image/png"}]}';
+                document.head.appendChild(manifest);
+            }
+        });
+    </script>
+    <!-- ========================================== -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: { brand: { 50:'#f0f7ff',100:'#e0effe',500:'#0284c7',600:'#0369a1',700:'#075985',900:'#0c4a6e' } }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="kelas.css?v=1">
+</head>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- SKRIN LOADING ROBOT -->
+    <div id="global-loading" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-900 via-brand-900 to-indigo-950 flex flex-col items-center justify-center overflow-hidden transition-opacity duration-500">
+        <!-- Partikel Latar Belakang -->
+        <div class="absolute top-1/4 left-1/4 w-2 h-2 bg-sky-400/30 rounded-full animate-ping"></div>
+        <div class="absolute bottom-1/3 right-1/4 w-3 h-3 bg-indigo-400/30 rounded-full animate-pulse"></div>
+        <div class="absolute top-1/3 right-1/3 w-1.5 h-1.5 bg-amber-400/40 rounded-full animate-ping" style="animation-delay: 0.5s;"></div>
+        <div class="absolute bottom-1/4 left-1/3 w-2.5 h-2.5 bg-emerald-400/20 rounded-full animate-pulse" style="animation-delay: 0.8s;"></div>
+
+        <!-- Kontena Utama Animasi -->
+        <div class="relative w-48 h-48 flex items-center justify-center mb-6">
+            <!-- Kesan Radar (Ping) -->
+            <div class="absolute inset-0 rounded-full border-2 border-sky-500/20 animate-ping"></div>
+            <div class="absolute inset-6 rounded-full border border-sky-400/30 animate-ping" style="animation-delay: 0.3s;"></div>
+            <div class="absolute inset-12 rounded-full bg-sky-500/10 backdrop-blur-sm"></div>
+
+            <!-- Robot 2D (SVG) -->
+            <div class="relative z-10 robot-float drop-shadow-[0_0_15px_rgba(56,189,248,0.6)]">
+                <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="50" y1="15" x2="50" y2="30" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="50" cy="12" r="5" fill="#f59e0b" class="animate-pulse"/>
+                    <rect x="25" y="25" width="50" height="40" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                    <rect x="32" y="35" width="36" height="20" rx="6" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.5"/>
+                    <circle cx="42" cy="45" r="3" fill="#38bdf8" class="animate-pulse"/>
+                    <circle cx="58" cy="45" r="3" fill="#38bdf8" class="animate-pulse"/>
+                    <line x1="45" y1="52" x2="55" y2="52" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+                    <rect x="16" y="40" width="9" height="12" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="2"/>
+                    <rect x="75" y="40" width="9" height="12" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="2"/>
+                    <rect x="35" y="70" width="30" height="20" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                    <circle cx="50" cy="80" r="4" fill="#f59e0b"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Teks & Progress Bar -->
+        <div class="z-10 text-center space-y-4 px-4">
+            <h2 class="text-white text-lg sm:text-xl font-extrabold tracking-wide drop-shadow-md">
+                Menyambung ke pangkalan data
+                <span class="dot-1">.</span><span class="dot-2">.</span><span class="dot-3">.</span>
+            </h2>
+            <p class="text-sky-200/70 text-[13px] sm:text-sm font-medium">Sila tunggu sebentar, sistem sedang memuatkan data terkini.</p>
+            <div class="w-64 h-2 bg-slate-800/80 rounded-full mx-auto overflow-hidden relative border border-slate-700/50 shadow-inner mt-4">
+                <div class="loading-bar-inner absolute top-0 left-0 h-full w-1/2 bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <header class="bg-gradient-to-r from-slate-900 via-brand-900 to-indigo-950 text-white shadow-lg border-b border-slate-800 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <a href="../" title="Kembali ke Ruang Guru" aria-label="Kembali ke Ruang Guru" class="w-10 h-10 shrink-0 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-white transition"><i class="fa-solid fa-arrow-left"></i></a>
+                    <div class="logo-glow-wrap w-12 h-12">
+                        <img src="https://drive.google.com/thumbnail?id=1duwGvNXujTa0F0iXqqZPLvschyY_XaHj&sz=w200" alt="Logo SMK Lajau" class="logo-glow-img" onerror="this.style.display='none';this.parentElement.innerHTML='<div class=&quot;w-11 h-11 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center border border-white/20 text-sky-300 text-xl shadow-inner&quot;><i class=&quot;fa-solid fa-graduation-cap&quot;></i></div>';">
+                    </div>
+                    <div>
+                        <h1 class="font-extrabold text-sm sm:text-base md:text-lg tracking-tight leading-tight text-white flex items-center gap-2 flex-wrap">
+                            <span>Sistem Kehadiran Kelas</span>
+                            <span class="bg-sky-500/20 text-sky-300 text-xs font-bold px-2 py-0.5 rounded-full border border-sky-400/30">Versi 7.0</span>
+                        </h1>
+                        <p class="text-[13px] text-slate-300 flex items-center gap-1 font-medium"><i class="fa-solid fa-school text-sky-400 text-xs"></i> SMK Lajau WP Labuan</p>
+                    </div>
+                </div>
+                <nav class="flex p-1 bg-slate-800/80 backdrop-blur border border-slate-700/60 rounded-2xl max-w-full overflow-x-auto text-[13px]">
+                    <button onclick="switchTab('tab-guru')" id="btn-tab-guru" class="tab-btn active px-3 sm:px-4 py-2 rounded-xl transition flex items-center space-x-2 whitespace-nowrap"><i class="fa-solid fa-chalkboard-user text-sky-600"></i><span>Kehadiran Guru</span></button>
+                    <button onclick="switchTab('tab-gk')" id="btn-tab-gk" class="tab-btn px-3 sm:px-4 py-2 rounded-xl transition text-slate-300 hover:text-white flex items-center space-x-2 whitespace-nowrap"><i class="fa-solid fa-users-rectangle text-emerald-400"></i><span>Guru Kelas</span></button>
+                    <button onclick="switchTab('tab-admin')" id="btn-tab-admin" class="tab-btn px-3 sm:px-4 py-2 rounded-xl transition text-slate-300 hover:text-white flex items-center space-x-2 whitespace-nowrap"><i class="fa-solid fa-user-shield text-amber-400"></i><span>Pentadbiran</span></button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6">
+            <!-- KANDUNGAN HTML SAMA SEPERTI SEBELUM INI SEHINGGA BAHAGIAN BAWAH -->
+            <!-- (Saya kekalkan struktur HTML asal yang awak dah ada) -->
+            
+            <section id="tab-guru" class="tab-content block space-y-6">
+                <div id="guru-banner" class="bg-gradient-to-r from-sky-600 to-brand-700 rounded-3xl p-5 sm:p-6 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1 text-center md:text-left">
+                        <span class="inline-block bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs sm:text-[13px] font-semibold tracking-wide text-sky-100 uppercase">Borang Pengesahan Masa</span>
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-black">Rekod Kehadiran Kelas & Murid</h2>
+                        <p class="text-[13px] md:text-sm text-sky-100 max-w-xl">Semua guru <strong>WAJIB</strong> masukkan PIN kelas untuk pengesahan kehadiran sebenar.</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl px-4 py-2.5 text-center min-w-[140px]">
+                        <div class="text-xs uppercase font-bold text-sky-200 tracking-wider">Masa Sekarang</div>
+                        <div id="current-date-display" class="font-mono font-bold text-[13px] text-sky-100">-</div>
+                        <div id="current-time-display" class="font-mono font-extrabold text-lg sm:text-xl text-amber-300 tracking-wider">00:00:00</div>
+                    </div>
+                </div>
+                <form id="guru-form" onsubmit="handleSubmitGuru(event)" class="space-y-6">
+                    <div class="bg-white p-4 sm:p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">1. Pilih Nama Cikgu <span class="text-rose-500">*</span></label>
+                            <select id="select-guru" onchange="saveRememberedTeacher()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none transition shadow-sm"><option value="">-- Sila Pilih Nama Cikgu --</option></select>
+                            <label class="flex items-center gap-2 mt-2 text-[13px] font-semibold text-slate-600"><input type="checkbox" id="remember-guru" onchange="saveRememberedTeacher()" class="w-4 h-4">Ingat nama saya pada peranti ini</label>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">2. Pilih Kelas <span class="text-rose-500">*</span></label>
+                            <select id="select-kelas" onchange="onClassChange()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none transition shadow-sm"><option value="">-- Sila Pilih Kelas --</option></select>
+                        </div>
+                        <div class="bg-slate-50/70 p-4 sm:p-5 rounded-2xl border border-slate-200/80 space-y-3">
+                            <div class="flex justify-between items-center flex-wrap gap-2">
+                                <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider">3. Pilih Masa Pengajaran <span class="text-rose-500">*</span></label>
+                                <span class="text-xs bg-brand-50 text-brand-700 border border-brand-200 px-2.5 py-0.5 rounded-full font-bold" id="selected-period-badge">Pilih Masa</span>
+                            </div>
+                            <div id="period-hint-banner" class="bg-sky-50 border-l-4 border-sky-500 p-3 rounded-lg flex items-start space-x-2"><i class="fa-solid fa-lightbulb text-amber-500 text-base mt-0.5 shrink-0"></i><div id="period-hint-text" class="text-[13px] text-slate-700 leading-relaxed"><strong>Petua:</strong> Jika mengajar lebih 1 masa berturut-turut, tekan <strong>Masa Mula</strong> → <strong>Masa Akhir</strong>.</div></div>
+                            <div id="period-buttons-container" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+                            <button type="button" id="btn-extra-teacher" onclick="toggleExtraMode()" aria-pressed="false" class="hidden w-full px-3 py-2.5 rounded-xl border border-dashed text-[13px] font-bold"></button>
+                            <div class="flex justify-between items-center text-[13px] pt-2 border-t border-slate-200/60">
+                                <span id="period-summary-text" class="text-slate-600 font-semibold italic">Belum ada masa dipilih.</span>
+                                <button type="button" onclick="resetPeriodSelection()" class="text-rose-600 hover:underline text-xs font-bold">Reset Masa</button>
+                            </div>
+                        </div>
+                        <div class="space-y-2.5">
+                            <span class="block text-sm font-bold text-slate-700 uppercase tracking-wider">4. Lokasi PdPc <span class="text-rose-500">*</span></span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="loc-btn-class" onclick="setLocMode('class')" aria-pressed="false" class="loc-btn py-3 rounded-xl border text-sm font-bold">Bilik Darjah</button>
+                                <button type="button" id="loc-btn-other" onclick="setLocMode('other')" aria-pressed="false" class="loc-btn py-3 rounded-xl border text-sm font-bold">Tempat Lain</button>
+                            </div>
+                            <div id="loc-other-panel" class="hidden space-y-2.5 p-3 rounded-2xl border border-sky-200 bg-sky-50">
+                                <select id="select-location" onchange="onLocationSelect()" aria-label="Tempat PdPc" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800"></select>
+                                <input type="text" id="input-location" maxlength="60" placeholder="Taip nama tempat" aria-label="Nama tempat lain" class="hidden w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800">
+                                <label class="block text-[13px] font-bold text-slate-700" for="input-arrival">Masa murid sampai (jika sudah sampai)</label>
+                                <div class="flex gap-2"><input type="time" id="input-arrival" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-800"><button type="button" onclick="setArrivalNow()" class="shrink-0 px-4 rounded-xl bg-sky-600 text-white text-[13px] font-bold">Sekarang</button></div>
+                            </div>
+                        </div>
+                        <div class="border-t border-b border-slate-100 py-4 space-y-3">
+                            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider">5. Senarai Semak Kehadiran Murid</label>
+                            <div id="panel-status-info" class="flex flex-col items-center justify-center text-center p-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300 space-y-2">
+                                <div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center text-sky-600 text-xl shadow-inner"><i class="fa-solid fa-chalkboard"></i></div>
+                                <h4 class="text-sm font-bold text-slate-800">Sila Pilih Kelas Dahulu</h4>
+                                <p class="text-[13px] text-slate-500 max-w-sm">Senarai nama murid akan muncul di sini.</p>
+                            </div>
+                            <div id="panel-murid-first-period" class="hidden space-y-3 bg-slate-50/50 p-3 sm:p-4 rounded-2xl border border-slate-200">
+                                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200/80 pb-2.5">
+                                    <span class="text-xs uppercase font-extrabold tracking-wider text-rose-700 bg-rose-100/80 px-3 py-1 rounded-full border border-rose-200" id="murid-panel-badge"><i class="fa-solid fa-clipboard-check mr-1"></i>Guru Masa Pertama</span>
+                                    <span class="text-[13px] text-slate-500 font-semibold">Buang tanda (✅) bagi murid <strong>TIDAK HADIR</strong></span>
+                                </div>
+                                <div id="student-list-container" class="space-y-3 max-h-[380px] overflow-y-auto custom-scrollbar pr-1 py-1"></div>
+                                <div class="bg-white p-3 rounded-xl border border-slate-200 text-[13px] text-slate-700 flex justify-between items-center font-bold shadow-sm"><span>Jumlah: <span id="student-count-total" class="text-brand-600">0</span></span><span class="text-rose-600">Tidak Hadir: <span id="student-count-absent">0</span></span></div>
+                            </div>
+                        </div>
+                        <div class="bg-amber-50/80 border border-amber-200/90 p-4 sm:p-5 rounded-2xl space-y-2.5">
+                            <div class="flex justify-between items-center flex-wrap gap-2">
+                                <label class="block text-sm font-bold uppercase tracking-wider text-amber-900"><i class="fa-solid fa-key text-amber-600 mr-1"></i> 6. PIN 3-Digit Kelas <span class="text-rose-500">*</span></label>
+                                <span id="pin-badge-status" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-200 text-amber-900 border border-amber-300">Sila Masukkan PIN</span>
+                            </div>
+                            <p id="pin-instruction-text" class="text-[13px] text-amber-800 leading-relaxed">Masukkan 3-digit PIN mengikut Kad PIN fizikal.</p>
+                            <div id="pin-boxes" class="flex justify-center space-x-2 sm:space-x-3 pt-1">
+                                <input type="password" maxlength="1" id="pin-1" oninput="movePinFocus(1, event)" class="pin-input w-12 h-12 sm:w-14 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-white border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none shadow-inner uppercase" autocomplete="off">
+                                <input type="password" maxlength="1" id="pin-2" oninput="movePinFocus(2, event)" class="pin-input w-12 h-12 sm:w-14 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-white border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none shadow-inner uppercase" autocomplete="off">
+                                <input type="password" maxlength="1" id="pin-3" oninput="movePinFocus(3, event)" class="pin-input w-12 h-12 sm:w-14 sm:h-14 text-center text-xl sm:text-2xl font-bold bg-white border border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none shadow-inner uppercase" autocomplete="off">
+                            </div>
+                            <p id="pin-error" role="alert" class="hidden text-center text-[13px] text-rose-600 font-extrabold pt-1"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">7. Catatan <span class="text-slate-500 font-normal">(Opsional)</span></label>
+                            <input type="text" id="input-catatan" placeholder="Cth: Latihan Topik 3..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none transition shadow-sm">
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold py-3.5 sm:py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transition transform active:scale-[0.99] flex items-center justify-center space-x-2 text-sm sm:text-base tracking-wide"><i class="fa-solid fa-circle-check text-lg"></i><span>Sahkan Kehadiran Saya</span></button>
+                    </div>
+                </form>
+            </section>
+
+            <section id="tab-gk" class="tab-content hidden space-y-6">
+                <div class="bg-gradient-to-r from-emerald-700 to-teal-800 rounded-3xl p-5 sm:p-6 text-white shadow-md">
+                    <div class="space-y-1 text-center md:text-left">
+                        <span class="bg-white/20 px-3 py-1 rounded-full text-xs sm:text-[13px] font-semibold text-emerald-100 uppercase">Mod Pemantauan Guru Kelas</span>
+                        <h2 class="text-lg sm:text-xl md:text-2xl font-black">Status Kehadiran Kelas Harian</h2>
+                        <p class="text-[13px] md:text-sm text-emerald-100">Semak status & urus senarai murid tidak hadir. Pilih tarikh untuk paparan sejarah.</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+                    <div class="flex flex-col lg:flex-row gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <label class="text-[13px] font-bold text-slate-700 uppercase tracking-wide shrink-0"><i class="fa-solid fa-calendar-days text-emerald-600 mr-1"></i>Tarikh:</label>
+                            <input type="date" id="gk-date-filter" onchange="onGKDateChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none">
+                            <button type="button" onclick="setGKToday()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold transition flex items-center space-x-1"><i class="fa-solid fa-house"></i><span>Hari Ini</span></button>
+                        </div>
+                        <div class="relative flex-1 min-w-[200px]">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[13px]"></i>
+                            <input type="text" id="gk-search-input" oninput="renderGKChecklist()" placeholder="Cari kelas..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[13px] font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none transition">
+                        </div>
+                    </div>
+                    <div id="gk-view-mode-banner"></div>
+                </div>
+                <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center space-x-2 border-b border-slate-100 pb-3"><i class="fa-solid fa-list-check text-emerald-600"></i><span>Senarai Semak Pengisian</span></h3>
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left text-[13px] border-collapse min-w-[750px]">
+                            <thead><tr class="bg-slate-100 text-slate-700 font-bold uppercase text-xs tracking-wider border-b border-slate-200"><th class="p-3 rounded-l-2xl">Nama Kelas</th><th class="p-3">Status</th><th class="p-3 text-center">Hadir / Jumlah</th><th class="p-3 text-center">Tidak Hadir</th><th class="p-3 text-center rounded-r-2xl">Tindakan</th></tr></thead>
+                            <tbody id="gk-checklist-table-body" class="divide-y divide-slate-100 font-medium"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="gk-detail-panel" class="hidden bg-white p-4 sm:p-6 rounded-3xl border border-emerald-200 shadow-md space-y-5">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <div class="flex items-center space-x-2 flex-wrap"><span class="bg-emerald-100 text-emerald-800 text-[13px] font-black px-3 py-1 rounded-full uppercase" id="gk-panel-class-title">1 PERMATA</span><span class="text-[13px] font-bold text-slate-500" id="gk-panel-mode-label">Pengurusan Kehadiran</span></div>
+                            <p class="text-[13px] text-slate-500 mt-1" id="gk-panel-date-info"></p>
+                            <p class="text-xs text-slate-500 mt-1" id="gk-last-edit-info"></p>
+                        </div>
+                        <button type="button" onclick="closeGKDetailPanel()" class="text-slate-500 hover:text-slate-600 text-sm font-bold flex items-center space-x-1 self-start sm:self-auto"><i class="fa-solid fa-xmark text-base"></i><span>Tutup</span></button>
+                    </div>
+                    <div id="gk-pin-section" class="bg-amber-50 border border-amber-200 p-4 rounded-2xl space-y-3">
+                        <div class="flex items-center space-x-2 text-amber-900"><i class="fa-solid fa-lock text-amber-600"></i><p class="text-[13px] font-bold uppercase tracking-wide">Pengesahan PIN Diperlukan</p></div>
+                        <p class="text-[13px] text-amber-800">Masukkan 3-digit PIN kelas untuk membuka kunci pengeditan.</p>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <input type="text" id="gk-pin-input" oninput="clearGKPinError()" maxlength="3" placeholder="XXX" onkeypress="if(event.key==='Enter') verifyGKPin(this)" class="w-full sm:w-40 text-center text-2xl font-mono tracking-widest uppercase bg-white border-2 border-amber-300 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-amber-500 focus:outline-none font-extrabold text-slate-800" autocomplete="off">
+                            <button type="button" onclick="verifyGKPin(this)" class="bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 px-5 rounded-xl text-[13px] shadow-md transition flex items-center justify-center space-x-2"><i class="fa-solid fa-unlock"></i><span>Buka Kunci</span></button>
+                        </div>
+                        <p id="gk-pin-error" role="alert" class="hidden text-[13px] text-rose-600 font-extrabold"></p>
+                    </div>
+                    <div id="gk-pin-verified" class="hidden bg-emerald-50 border border-emerald-200 p-3 rounded-2xl flex items-center space-x-2"><i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i><p class="text-[13px] font-bold text-emerald-800">PIN disahkan! Anda boleh edit senarai murid.</p></div>
+                    <div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[13px]"></i><input type="text" id="gk-student-search" oninput="filterGKStudents()" placeholder="Cari nama murid..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[13px] font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none transition"></div>
+                    <div id="gk-panel-student-container" class="space-y-3 max-h-[400px] overflow-y-auto custom-scrollbar pr-1 py-1"></div>
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-3 border-t border-slate-100 bg-slate-50/80 p-3 sm:p-4 rounded-2xl">
+    <div class="text-[13px] font-bold text-slate-700 w-full sm:w-auto text-center sm:text-left">Ringkasan: <span id="gk-panel-absent-count" class="text-rose-600 font-extrabold">0</span> Tidak Hadir</div>
+    <div class="flex flex-wrap items-center justify-center sm:justify-end gap-2 w-full sm:w-auto">
+        <!-- BUTANG PAUTAN PANTAS IDME -->
+        <a href="https://idme.moe.gov.my" target="_blank" class="w-full sm:w-auto px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-[13px] font-extrabold shadow-md transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Buka IDME</span>
+        </a>
+        
+        <button type="button" onclick="closeGKDetailPanel()" class="flex-1 sm:flex-none px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-[13px] font-bold transition">Tutup</button>
+        <button type="button" id="gk-save-btn" onclick="saveGKStudentAttendanceEdit(this)" disabled class="flex-1 sm:flex-none px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white rounded-xl text-[13px] font-extrabold shadow-md transition flex items-center justify-center space-x-2"><i class="fa-solid fa-floppy-disk"></i><span>Simpan</span></button>
+    </div>
+</div>
+                </div>
+            </section>
+
+            <section id="tab-admin" class="tab-content hidden space-y-6">
+                <div id="admin-login-screen">
+                    <div class="max-w-md mx-auto my-6 sm:my-10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 rounded-3xl shadow-2xl border border-slate-800 space-y-5">
+                        <div class="text-center space-y-2">
+                            <div class="w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto shadow-lg shadow-amber-500/30"><i class="fa-solid fa-user-shield"></i></div>
+                            <h2 class="text-xl font-black text-white">Log Masuk Pentadbir</h2>
+                            <p class="text-[13px] text-slate-400">Hanya pengguna berdaftar boleh mengakses panel ini.</p>
+                        </div>
+                        <form onsubmit="handleLogin(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-[13px] font-bold text-slate-300 uppercase tracking-wider mb-1">Username</label>
+                                <input type="text" id="login-username" required autocomplete="username" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none transition" placeholder="Masukkan username">
+                            </div>
+                            <div>
+                                <label class="block text-[13px] font-bold text-slate-300 uppercase tracking-wider mb-1">Kata Laluan</label>
+                                <input type="password" id="login-password" required autocomplete="current-password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none transition" placeholder="••••••••">
+                            </div>
+                            <div id="login-error" class="hidden bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[13px] font-bold p-2.5 rounded-xl items-center space-x-1.5"><i class="fa-solid fa-circle-exclamation"></i><span id="login-error-text"></span></div>
+                            <button type="submit" id="login-btn" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-extrabold py-3 rounded-xl shadow-lg transition flex items-center justify-center space-x-2"><i class="fa-solid fa-right-to-bracket"></i><span>Log Masuk</span></button>
+                        </form>
+                        
+                    </div>
+                </div>
+
+                <div id="admin-panel" class="hidden space-y-6">
+                    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-4 sm:p-5 text-white shadow-md border border-slate-800">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <div class="flex items-center space-x-3 min-w-0">
+                                <div id="user-avatar" class="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center text-white text-lg font-black shadow-lg shrink-0">?</div>
+                                <div class="min-w-0">
+                                    <div class="text-xs uppercase font-bold text-amber-300 tracking-wider flex items-center"><i class="fa-solid fa-hand-sparkles mr-1"></i>Selamat Datang</div>
+                                    <div id="user-display-name" class="font-black text-base sm:text-lg truncate">-</div>
+                                    <div class="text-[13px] text-slate-300 flex items-center gap-2 flex-wrap mt-0.5">
+                                        <span id="user-display-position" class="text-slate-200">-</span>
+                                        <span class="text-slate-500">·</span>
+                                        <span id="user-display-role" class="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full text-xs font-bold border border-amber-400/30">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 shrink-0"><button type="button" onclick="switchAdminSection('account')" id="admin-tab-account" class="admin-sec-btn px-4 py-2 rounded-xl text-[13px] font-bold text-slate-300 border border-slate-600"><i class="fa-solid fa-user-lock mr-1"></i>Akaun Saya</button><button onclick="logoutAdmin()" class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-400/30 px-4 py-2 rounded-xl text-[13px] font-bold transition flex items-center space-x-2 shrink-0"><i class="fa-solid fa-right-from-bracket"></i><span>Log Keluar</span></button></div>
+                        </div>
+                    <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 mt-3 bg-slate-800/80 rounded-2xl"><button type="button" onclick="switchAdminSection(&#39;today&#39;)" id="admin-tab-today" class="admin-sec-btn px-3 py-2 rounded-xl text-[13px] font-bold text-slate-300 transition"><i class="fa-solid fa-list-check mr-1"></i>Hari Ini</button><button type="button" onclick="switchAdminGroup('analysis')" id="admin-tab-analysis" class="admin-sec-btn px-3 py-2 rounded-xl text-[13px] font-bold text-slate-300 transition"><i class="fa-solid fa-chart-line mr-1"></i>Analisis & Laporan</button><button type="button" onclick="switchAdminSection(&#39;announce&#39;)" id="admin-tab-announce" class="admin-sec-btn px-3 py-2 rounded-xl text-[13px] font-bold text-slate-300 transition"><i class="fa-solid fa-bullhorn mr-1"></i>Pengumuman</button><button type="button" onclick="switchAdminGroup('settings')" id="admin-tab-settings" class="admin-sec-btn px-3 py-2 rounded-xl text-[13px] font-bold text-slate-300 transition"><i class="fa-solid fa-gear mr-1"></i>Tetapan</button></nav></div>
+
+                    <div id="admin-sub-analysis" class="admin-sub hidden flex flex-wrap gap-2"><button type="button" onclick="switchAdminSection('stats')" id="admin-tab-stats" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Statistik</button><button type="button" onclick="switchAdminSection('students')" id="admin-tab-students" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Murid</button><button type="button" onclick="switchAdminSection('reports')" id="admin-tab-reports" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Muat Turun</button></div>
+                    <div id="admin-sub-settings" class="admin-sub hidden flex flex-wrap gap-2"><button type="button" onclick="switchAdminSection('schedule')" id="admin-tab-schedule" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Jadual Sekolah</button><button type="button" onclick="switchAdminSection('classes')" id="admin-tab-classes" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Kelas & Murid</button><button type="button" onclick="switchAdminSection('locations')" id="admin-tab-locations" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Lokasi</button><button type="button" onclick="switchAdminSection('teachers')" id="admin-tab-teachers" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Guru</button><button type="button" onclick="switchAdminSection('pins')" id="admin-tab-pins" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Kad PIN</button><button type="button" onclick="switchAdminSection('users')" id="admin-tab-users" class="admin-sub-btn hidden px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Pengguna</button><button type="button" onclick="switchAdminSection('autoreport')" id="admin-tab-autoreport" class="admin-sub-btn px-3 py-2 rounded-xl text-[13px] font-bold border border-slate-200 bg-white text-slate-600">Laporan Automatik</button></div>
+
+                    <div id="admin-section-today" class="admin-section hidden space-y-4">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-2"><div class="w-9 h-9 bg-sky-100 text-sky-700 rounded-xl flex items-center justify-center font-black"><i class="fa-solid fa-school"></i></div><div><div class="text-xs sm:text-xs uppercase font-bold text-slate-500">Kelas</div><div id="stat-total-kelas" class="text-base sm:text-lg font-black text-slate-800">0</div></div></div>
+                            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-2"><div class="w-9 h-9 bg-indigo-100 text-indigo-700 rounded-xl flex items-center justify-center font-black"><i class="fa-solid fa-chalkboard-user"></i></div><div><div class="text-xs sm:text-xs uppercase font-bold text-slate-500">Guru</div><div id="stat-total-guru" class="text-base sm:text-lg font-black text-slate-800">0</div></div></div>
+                            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-2"><div class="w-9 h-9 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center font-black"><i class="fa-solid fa-square-check"></i></div><div><div class="text-xs sm:text-xs uppercase font-bold text-slate-500">Sesi Diisi</div><div id="stat-total-filled" class="text-base sm:text-lg font-black text-emerald-600">0</div></div></div>
+                            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center space-x-2"><div class="w-9 h-9 bg-rose-100 text-rose-700 rounded-xl flex items-center justify-center font-black"><i class="fa-solid fa-triangle-exclamation"></i></div><div><div class="text-xs sm:text-xs uppercase font-bold text-slate-500">Kosong (lepas)</div><div id="stat-total-empty" class="text-base sm:text-lg font-black text-rose-600">0</div></div></div>
+                        </div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3"><h4 class="font-extrabold text-slate-800 text-sm">Belum Diisi Hari Ini</h4>
+                                <div class="flex gap-2"><button type="button" onclick="loadTodayStatus(this)" class="px-4 py-2.5 text-white rounded-xl text-[13px] font-bold bg-slate-700">Muat Semula</button><button type="button" onclick="copyTodayStatus()" class="px-4 py-2.5 text-white rounded-xl text-[13px] font-bold bg-emerald-600">Salin Senarai</button></div></div>
+                            <div id="today-status" class="space-y-3"></div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-students" class="admin-section hidden space-y-4">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <h4 class="font-extrabold text-slate-800 text-sm border-b border-slate-100 pb-3">Laporan Murid & Amaran Kerap Tidak Hadir</h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <label class="text-[13px] font-bold text-slate-600">Dari<input type="date" id="student-from" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800"></label>
+                                <label class="text-[13px] font-bold text-slate-600">Hingga<input type="date" id="student-to" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800"></label>
+                                <label class="text-[13px] font-bold text-slate-600">Had amaran (hari)<input type="number" min="1" id="student-limit" value="3" oninput="renderStudentReport()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800"></label>
+                                <button type="button" onclick="loadStudentReport(this)" class="px-4 py-2.5 text-white rounded-xl text-[13px] font-bold bg-indigo-600 self-end">Papar</button>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4"><h4 class="font-extrabold text-rose-700 text-sm">Perlu Perhatian</h4><div id="student-alerts" class="space-y-2 max-h-[360px] overflow-y-auto"></div></div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <h4 class="font-extrabold text-slate-800 text-sm">Rekod Seorang Murid</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <select id="student-class" onchange="fillStudentSelect()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800"></select>
+                                <select id="student-name" onchange="renderStudentDetail()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800"></select>
+                            </div>
+                            <div id="student-detail" class="text-[13px] text-slate-700"></div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-schedule" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+    <h4 class="font-extrabold text-slate-800 text-sm sm:text-base"><i class="fa-solid fa-calendar-week text-sky-600 mr-1"></i>1. Hari Persekolahan</h4>
+    <p class="text-[13px] text-slate-500">Tekan hari untuk tukar antara bersekolah (biru) dan cuti. Disimpan bersama butang <strong>Simpan Jadual</strong> di bawah.</p>
+    <div id="school-days" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
+    <p id="school-days-text" class="text-[13px] font-bold text-slate-700"></p>
+</div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-3">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-clock text-sky-600"></i><span>2. Tetapan Waktu PdPc</span></h4><p class="text-[13px] text-slate-500 mt-0.5">Tetapkan waktu mula & tamat. Sistem akan auto-isi waktu mula untuk masa seterusnya.</p></div>
+                                <div class="flex items-center space-x-2">
+                                    <button type="button" onclick="addNewPeriod()" class="px-3 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-[13px] font-bold shadow-sm transition flex items-center space-x-1"><i class="fa-solid fa-plus"></i><span>Tambah Masa</span></button>
+                                    <button type="button" onclick="savePeriodTimesSettings(this)" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-[13px] font-bold shadow-md transition flex items-center space-x-2 justify-center"><i class="fa-solid fa-floppy-disk"></i><span>Simpan Waktu</span></button>
+                                </div>
+                            </div>
+                            <div id="period-times-editor" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+                            <p class="text-xs text-slate-500 italic"><i class="fa-solid fa-info-circle text-sky-500 mr-1"></i>Waktu disimpan ke pangkalan data (spreadsheet) secara automatik.</p>
+                        </div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+    <h4 class="font-extrabold text-slate-800 text-sm sm:text-base"><i class="fa-solid fa-table-cells text-emerald-600 mr-1"></i>3. Jadual Wajib Masuk Kelas</h4>
+    <p class="text-[13px] text-slate-500"><strong>✓</strong> = guru wajib masuk. Kotak kosong = tiada PdPc, tidak dikira dalam laporan. Tekan nama kelas atau nombor masa untuk tukar satu baris atau lajur.</p>
+    <div id="grid-days" class="flex flex-wrap gap-2"></div>
+    <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="gridFill(true)" class="px-3 py-2 bg-emerald-100 text-emerald-800 rounded-xl text-[13px] font-bold">Tanda Semua</button>
+        <button type="button" onclick="gridFill(false)" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-xl text-[13px] font-bold">Kosongkan Semua</button>
+        <button type="button" onclick="gridCopyDay()" class="px-3 py-2 bg-sky-100 text-sky-800 rounded-xl text-[13px] font-bold">Salin Hari Ini ke Semua Hari</button>
+    </div>
+    <div class="overflow-auto max-h-[70vh] border border-slate-200 rounded-2xl"><table id="schedule-grid" class="text-[13px] border-separate border-spacing-0 w-full"></table></div>
+    <div class="flex flex-wrap items-end gap-3">
+        <label class="text-[13px] font-bold text-slate-600">Berkuat kuasa mulai<input type="date" id="schedule-from" class="block bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold"></label>
+        <button type="button" onclick="saveScheduleSettings()" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-[13px] font-bold">Simpan Jadual</button>
+        <span id="schedule-status" class="text-[13px] font-bold"></span>
+    </div>
+    <p class="text-xs text-slate-500">Laporan bagi tarikh sebelum tarikh ini kekal menggunakan jadual lama.</p>
+</div>
+                    </div>
+
+                    <div id="admin-section-locations" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+                            <h4 class="font-extrabold text-slate-800 text-sm border-b border-slate-100 pb-3">Senarai Tempat PdPc di Luar Bilik Darjah</h4>
+                            <p class="text-[13px] text-slate-500">Satu nama tempat setiap baris. "Bilik Darjah" dan "Lain-lain" sudah tersedia pada borang.</p>
+                            <textarea id="locations-text" rows="10" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm"></textarea>
+                            <button type="button" onclick="saveLocationList(this)" class="px-5 py-2.5 bg-emerald-600 text-white rounded-xl text-[13px] font-bold">Simpan Senarai</button>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-classes" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+                            <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-100 pb-4">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-user-pen text-emerald-600"></i><span>Pengurusan Kelas & Murid</span></h4></div>
+                                <button type="button" onclick="toggleNewClassModal(true)" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-[13px] font-bold shadow-sm justify-center flex items-center space-x-2"><i class="fa-solid fa-plus"></i><span>Tambah Kelas</span></button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                                <div class="md:col-span-4 flex flex-col space-y-4">
+                                    <div><label class="block text-[13px] font-bold text-slate-700 uppercase tracking-wider mb-2">Pilih Kelas</label><select id="admin-select-kelas-murid" onchange="loadClassStudentsForEdit()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-[13px] font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none transition shadow-sm"><option value="">-- Sila Pilih Kelas --</option></select><div class="flex gap-2 mt-2"><button type="button" onclick="askRenameClass()" class="flex-1 px-3 py-2 bg-sky-100 text-sky-800 rounded-xl text-[13px] font-bold"><i class="fa-solid fa-pen mr-1"></i>Tukar Nama</button><button type="button" onclick="askDeleteClass()" class="flex-1 px-3 py-2 bg-rose-100 text-rose-700 rounded-xl text-[13px] font-bold"><i class="fa-solid fa-trash-can mr-1"></i>Padam Kelas</button></div></div>
+                                    <div id="admin-kelas-quick-stats" class="bg-gradient-to-br from-sky-50 to-indigo-50 p-4 rounded-2xl border border-sky-100 shadow-sm flex-grow flex flex-col justify-center">
+                                        <h5 class="text-[13px] font-bold text-slate-700 uppercase tracking-wide mb-2 flex items-center"><i class="fa-solid fa-chart-pie text-sky-500 mr-1.5"></i>Statistik Pantas Kelas</h5>
+                                        <div class="grid grid-cols-3 gap-2 text-center">
+                                            <div class="bg-white p-2 rounded-xl border border-sky-100 shadow-sm"><div class="text-xs text-slate-500 font-bold uppercase">Total</div><div class="text-lg font-black text-sky-700" id="stats-kelas-total">0</div></div>
+                                            <div class="bg-white p-2 rounded-xl border border-sky-100 shadow-sm"><div class="text-xs text-slate-500 font-bold uppercase">Lelaki</div><div class="text-lg font-black text-indigo-600" id="stats-kelas-L">0</div></div>
+                                            <div class="bg-white p-2 rounded-xl border border-sky-100 shadow-sm"><div class="text-xs text-slate-500 font-bold uppercase">Wanita</div><div class="text-lg font-black text-rose-500" id="stats-kelas-P">0</div></div>
+                                        </div>
+                                        <div class="mt-3 pt-3 border-t border-sky-200/60 text-xs text-slate-500 leading-relaxed"><i class="fa-solid fa-circle-info text-sky-400 mr-1"></i> Sistem membaca kata kunci (BIN/BINTI/A-L/A-P) untuk auto-kesan jantina.</div>
+                                    </div>
+                                </div>
+                                <div class="md:col-span-8 space-y-3">
+                                    <div class="flex justify-between items-center mb-2"><label class="block text-[13px] font-bold text-slate-700 uppercase tracking-wider">Senarai Murid <span class="text-slate-500 font-normal">(1/Baris)</span></label><span id="admin-student-count-badge" class="bg-emerald-100 text-emerald-800 text-[13px] px-3 py-1 rounded-full font-bold">0 Murid</span></div>
+                                    <textarea id="textarea-student-names" rows="12" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-[13px] font-mono text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:bg-white focus:outline-none transition leading-relaxed custom-scrollbar shadow-inner"></textarea>
+                                    <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+                                        <button type="button" onclick="autoFormatAndDetectGendersInTextarea()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-[13px] transition flex items-center space-x-2 shadow-sm"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Auto-Detect Jantina</span></button>
+                                        <button type="button" onclick="saveClassStudentsFromTextarea(this)" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-[13px] shadow-md transition flex items-center space-x-2"><i class="fa-solid fa-floppy-disk"></i><span>Simpan Senarai Murid</span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-teachers" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+                            <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-100 pb-4">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-user-tie text-indigo-600"></i><span>Pengurusan Guru</span></h4></div>
+                                <button type="button" onclick="toggleNewTeacherModal(true)" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl text-[13px] font-bold shadow-sm justify-center flex items-center space-x-2"><i class="fa-solid fa-user-plus"></i><span>Tambah Guru (Pukal)</span></button>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                                <div class="md:col-span-4 flex flex-col space-y-4">
+                                    <div><label class="block text-[13px] font-bold text-slate-700 uppercase tracking-wider mb-2">Tapis Jantina</label><select id="admin-select-jantina-guru" onchange="loadTeachersForEdit()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-[13px] font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none transition shadow-sm"><option value="SEMUA">-- SEMUA GURU --</option><option value="L">LELAKI (L)</option><option value="P">PEREMPUAN (P)</option></select></div>
+                                    <div id="admin-guru-quick-stats" class="bg-gradient-to-br from-indigo-50 to-purple-50 p-4 rounded-2xl border border-indigo-100 shadow-sm flex-grow flex flex-col justify-center">
+                                        <h5 class="text-[13px] font-bold text-slate-700 uppercase tracking-wide mb-2 flex items-center"><i class="fa-solid fa-users text-indigo-500 mr-1.5"></i>Statistik Pantas Guru</h5>
+                                        <div class="grid grid-cols-3 gap-2 text-center">
+                                            <div class="bg-white p-2 rounded-xl border border-indigo-100 shadow-sm"><div class="text-xs text-slate-500 font-bold uppercase">Total</div><div class="text-lg font-black text-indigo-700" id="stats-guru-total">0</div></div>
+                                            <div class="bg-white p-2 rounded-xl border border-indigo-100 shadow-sm"><div class="text-xs text-slate-500 font-bold uppercase">Lelaki</div><div class="text-lg font-black text-sky-600" id="stats-guru-L">0</div></div>
+                                            <div class="bg-white p-2 rounded-xl border border-indigo-100 shadow-sm"><div class="text-xs text-slate-500 font-bold uppercase">Wanita</div><div class="text-lg font-black text-rose-500" id="stats-guru-P">0</div></div>
+                                        </div>
+                                        <div class="mt-3 pt-3 border-t border-indigo-200/60 text-xs text-slate-500 leading-relaxed"><i class="fa-solid fa-wand-magic-sparkles text-amber-400 mr-1"></i> Nama disusun A-Z. Tag manual <strong>(L)/(P)</strong> dihujung nama akan dikekalkan.</div>
+                                    </div>
+                                </div>
+                                <div class="md:col-span-8 space-y-3">
+                                    <div class="flex justify-between items-center mb-2"><label class="block text-[13px] font-bold text-slate-700 uppercase tracking-wider">Senarai Guru</label><span id="admin-guru-count-badge" class="bg-indigo-100 text-indigo-800 text-[13px] px-3 py-1 rounded-full font-bold">0 Guru</span></div>
+                                    <textarea id="textarea-guru-names" rows="12" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-[13px] font-mono text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none transition leading-relaxed custom-scrollbar shadow-inner"></textarea>
+                                    <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
+                                        <button type="button" onclick="autoFormatAndDetectGuruGendersInTextarea()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-[13px] transition flex items-center space-x-2 shadow-sm"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Auto-Detect & A-Z</span></button>
+                                        <button type="button" onclick="saveGuruFromTextarea(this)" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[13px] shadow-md transition flex items-center space-x-2"><i class="fa-solid fa-floppy-disk"></i><span>Simpan Pangkalan Data Guru</span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-pins" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+                            <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-100 pb-4">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i><span>Penjana & Cetakan Kad PIN</span></h4></div>
+                                <span id="pin-count-badge" class="bg-amber-100 text-amber-900 text-[13px] px-3.5 py-1.5 rounded-full font-bold border border-amber-200">0 PIN</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 bg-gradient-to-br from-amber-50/60 to-amber-50/80 p-4 sm:p-5 rounded-3xl border border-amber-200/80">
+                                <div class="md:col-span-5 space-y-4">
+                                    <div><label class="block text-[13px] font-bold text-amber-950 uppercase tracking-wider mb-1.5">Bilangan PIN</label><input type="number" id="input-pin-count" min="1" max="100" value="10" class="w-full bg-white border border-amber-300 rounded-2xl px-4 py-2.5 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none shadow-sm"></div>
+                                    <div><label class="block text-[13px] font-bold text-amber-950 uppercase tracking-wider mb-1.5">Format</label><select id="select-pin-type" class="w-full bg-white border border-amber-300 rounded-2xl px-4 py-2.5 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none shadow-sm"><option value="MIXED">Campuran (7A2)</option><option value="NUMERIC">Nombor (123)</option><option value="ALPHA">Huruf (ABX)</option></select></div>
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <button type="button" onclick="generateRandomPins(this)" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-extrabold py-2.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center space-x-2 text-[13px]"><i class="fa-solid fa-dice"></i><span>Jana PIN</span></button>
+                                        <button type="button" onclick="printPdfCards()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-2.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center space-x-2 text-[13px]"><i class="fa-solid fa-print"></i><span>Cetak Kad</span></button>
+                                    </div>
+                                </div>
+                                <div class="md:col-span-7 space-y-2 flex flex-col justify-between">
+                                    <div class="flex justify-between items-center"><label class="block text-[13px] font-bold text-slate-700 uppercase tracking-wider">Bank PIN Sah</label><button type="button" onclick="clearAllPins(this)" class="text-[13px] text-rose-600 hover:underline font-bold"><i class="fa-solid fa-trash-can mr-1"></i>Kosongkan</button></div>
+                                    <div id="admin-pin-pool-list" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scrollbar p-3.5 bg-white rounded-2xl border border-amber-200 shadow-inner flex-grow"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-100 pb-3">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-lock text-sky-500"></i><span>Status Kunci PIN Kelas</span></h4></div>
+                                <button type="button" onclick="resetAllClassPins(this)" class="text-[13px] bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-2 rounded-xl font-bold border border-rose-200 transition shadow-sm self-start md:self-auto"><i class="fa-solid fa-rotate-left mr-1"></i>Reset PIN & Kehadiran</button>
+                            </div>
+                            <div id="admin-pin-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 p-1"></div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-announce" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+                            <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-100 pb-4">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-bullhorn text-amber-500"></i><span>Pengurusan Pengumuman</span></h4><p class="text-[13px] text-slate-500 mt-0.5">Pengumuman akan muncul sebagai papan (board) kepada guru semasa masuk sistem. Hanya pengumuman baharu akan dipaparkan semula.</p></div>
+                                <div id="admin-announcement-stats" class="flex items-center gap-1.5 flex-wrap"></div>
+                            </div>
+                            <div class="bg-gradient-to-br from-amber-50 to-orange-50 p-4 sm:p-5 rounded-2xl border border-amber-200 space-y-3">
+                                <h5 class="text-[13px] font-bold text-amber-900 uppercase tracking-wide flex items-center space-x-1.5"><i class="fa-solid fa-pen-to-square"></i><span>Cipta Pengumuman Baharu</span></h5>
+                                <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Tajuk <span class="text-rose-500">*</span></label><input type="text" id="ann-title" placeholder="Cth: Mesyuarat Guru Bulanan" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-[13px] font-semibold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none"></div>
+                                <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Kandungan <span class="text-rose-500">*</span></label><textarea id="ann-content" rows="4" placeholder="Tulis pengumuman di sini... (baris baharu akan dikekalkan)" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none resize-none custom-scrollbar"></textarea></div>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <div class="flex-1"><label class="block text-[13px] font-bold text-slate-700 mb-1">Keutamaan</label><select id="ann-priority" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none"><option value="normal">Makluman Biasa (Biru)</option><option value="urgent">PENTING (Merah)</option></select></div>
+                                    <div class="sm:self-end"><button onclick="createAnnouncement(this)" class="w-full sm:w-auto px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-[13px] shadow-md transition flex items-center justify-center space-x-2"><i class="fa-solid fa-paper-plane"></i><span>Hantar Pengumuman</span></button></div>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <h5 class="text-[13px] font-bold text-slate-700 uppercase tracking-wide flex items-center space-x-2"><i class="fa-solid fa-list text-slate-500"></i><span>Senarai Pengumuman</span></h5>
+                                <div id="admin-announcement-list" class="space-y-2 max-h-[500px] overflow-y-auto custom-scrollbar pr-1"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-stats" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-sm space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-3"><h4 class="font-extrabold text-slate-800 text-sm flex items-center space-x-2"><i class="fa-solid fa-filter text-indigo-600"></i><span>Penapis Tarikh & Interaktif</span></h4><span id="stats-range-info" class="text-[13px] text-slate-500 font-semibold"></span></div>
+                            <div class="flex flex-col sm:flex-row flex-wrap gap-2 items-stretch sm:items-center">
+                                <label class="text-[13px] font-bold text-slate-700 shrink-0">Tempoh:</label>
+                                <select id="stats-preset" onchange="onStatsPresetChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none">
+                                    <option value="today">Hari Ini</option><option value="week">7 Hari Lepas</option><option value="month">Bulan Ini</option><option value="q1">Suku Tahun 1 (Jan-Mac)</option><option value="q2">Suku Tahun 2 (Apr-Jun)</option><option value="q3">Suku Tahun 3 (Jul-Sep)</option><option value="q4">Suku Tahun 4 (Okt-Dis)</option><option value="h1">Setengah Tahun 1 (Jan-Jun)</option><option value="h2">Setengah Tahun 2 (Jul-Dis)</option><option value="year">Tahun Ini</option><option value="custom">Custom</option>
+                                </select>
+                                <input type="date" id="stats-date-from" onchange="onStatsDateChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none">
+                                <span class="text-[13px] text-slate-500 text-center">hingga</span>
+                                <input type="date" id="stats-date-to" onchange="onStatsDateChange()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none">
+                            </div>
+                            <div id="active-filters-chips" class="pt-1"></div>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div class="bg-gradient-to-br from-emerald-50 to-emerald-100 p-4 rounded-2xl border border-emerald-200 shadow-sm"><div class="text-xs uppercase font-bold text-emerald-700">Purata Kehadiran</div><div id="stat-hadir-today" class="text-2xl font-black text-emerald-800 mt-1">0%</div><div id="stat-hadir-pct" class="text-xs text-emerald-700 mt-0.5">0 / 0</div></div>
+                            <div class="bg-gradient-to-br from-rose-50 to-rose-100 p-4 rounded-2xl border border-rose-200 shadow-sm"><div class="text-xs uppercase font-bold text-rose-700">Jumlah Tidak Hadir</div><div id="stat-absent-today" class="text-2xl font-black text-rose-800 mt-1">0</div><div id="stat-absent-pct" class="text-xs text-rose-700 mt-0.5">0%</div></div>
+                            <div class="bg-gradient-to-br from-sky-50 to-sky-100 p-4 rounded-2xl border border-sky-200 shadow-sm"><div class="text-xs uppercase font-bold text-sky-700">Kelas Konsisten 100%</div><div id="stat-kelas-sempurna" class="text-2xl font-black text-sky-800 mt-1">0</div><div class="text-xs text-sky-700 mt-0.5">sepanjang tempoh</div></div>
+                            <div class="bg-gradient-to-br from-amber-50 to-amber-100 p-4 rounded-2xl border border-amber-200 shadow-sm"><div class="text-xs uppercase font-bold text-amber-700">Sesi PdPc</div><div id="stat-sesi-filled" class="text-2xl font-black text-amber-800 mt-1">0/0</div><div id="stat-sesi-pct" class="text-xs text-amber-700 mt-0.5">0% diisi</div></div>
+                        </div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-3"><h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2"><i class="fa-solid fa-trophy text-amber-500"></i><span>Kelas Konsisten (Tiada Murid Tidak Hadir Sepanjang Tempoh)</span></h4><div id="kelas-sempurna-grid" class="flex flex-wrap gap-2"></div></div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm"><div class="flex justify-between items-center mb-3 flex-wrap gap-1"><h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2"><i class="fa-solid fa-ranking-star text-emerald-600"></i><span>Kedudukan Kelas (Klik untuk tapis)</span></h4><span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">Interactive</span></div><div class="h-64 chart-clickable"><canvas id="chartClassRank"></canvas></div></div>
+                            <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm"><div class="flex justify-between items-center mb-3 flex-wrap gap-1"><h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2"><i class="fa-solid fa-chalkboard-user text-sky-600"></i><span>Sesi Guru (Klik untuk tapis)</span></h4><span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">Interactive</span></div><div class="h-64 chart-clickable"><canvas id="chartTeacherSessions"></canvas></div></div>
+                            <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm"><h4 class="font-bold text-slate-800 text-sm mb-3 flex items-center space-x-2"><i class="fa-solid fa-chart-line text-indigo-600"></i><span>Trend Kehadiran Murid</span></h4><div class="h-64"><canvas id="chartStudentTrend"></canvas></div></div>
+                            <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm"><div class="flex justify-between items-center mb-3 flex-wrap gap-1"><h4 class="font-bold text-slate-800 text-sm flex items-center space-x-2"><i class="fa-solid fa-clock text-amber-600"></i><span>Kadar Pengisian Masa (Klik untuk tapis)</span></h4><span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold">Interactive</span></div><div class="h-64 chart-clickable"><canvas id="chartPeriodFill"></canvas></div></div>
+                        </div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 border-b border-slate-100 pb-3"><div><h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-table-cells text-indigo-600"></i><span>Matriks Kehadiran Guru (Masa × Kelas)</span></h3><p class="text-[13px] text-slate-500 mt-0.5">✅ guru masuk kelas; ❌ kosong. Filter aktif akan menyerlahkan padanan sahaja.</p></div></div>
+                            <div class="overflow-x-auto custom-scrollbar"><table class="w-full text-center text-[13px] border-collapse min-w-[900px]"><thead><tr id="admin-matrix-header" class="bg-slate-100 text-slate-700 font-bold uppercase text-xs tracking-wider border-b border-slate-200"></tr></thead><tbody id="admin-matrix-body" class="divide-y divide-slate-100 font-medium"></tbody></table></div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-reports" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <h4 class="font-extrabold text-slate-800 text-sm border-b border-slate-100 pb-3">Eksport Ikut Julat Tarikh</h4>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="text-[13px] font-bold text-slate-600">Dari<input type="date" id="export-from" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800"></label>
+                                <label class="text-[13px] font-bold text-slate-600">Hingga<input type="date" id="export-to" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold text-slate-800"></label>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="setExportRange('month')" class="px-3 py-2 bg-slate-100 rounded-xl text-[13px] font-bold">Bulan Ini</button>
+                                <button type="button" onclick="setExportRange('prev')" class="px-3 py-2 bg-slate-100 rounded-xl text-[13px] font-bold">Bulan Lepas</button>
+                                <button type="button" onclick="setExportRange('year')" class="px-3 py-2 bg-slate-100 rounded-xl text-[13px] font-bold">Tahun Ini</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="exportRangeCSV(this)" class="px-4 py-2.5 text-white rounded-xl text-[13px] font-bold bg-emerald-600">Muat Turun CSV (Excel)</button>
+                                <button type="button" onclick="exportRangePDF(this)" class="px-4 py-2.5 text-white rounded-xl text-[13px] font-bold bg-rose-600">Muat Turun PDF</button>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-5">
+                            <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-100 pb-4">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-file-export text-purple-600"></i><span>Eksport Data & Laporan</span></h4></div>
+                                <span id="archive-count-badge" class="bg-purple-100 text-purple-800 text-[13px] px-3.5 py-1.5 rounded-full font-bold border border-purple-200">0 Hari Direkod</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <button type="button" onclick="exportToCSV()" class="p-4 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-2xl text-left transition shadow-sm"><div class="flex items-center space-x-2 mb-1"><i class="fa-solid fa-file-csv text-emerald-600 text-lg"></i><span class="font-bold text-slate-800 text-[13px]">Eksport Kehadiran Hari Ini</span></div><p class="text-xs text-slate-500">Semua rekod hari ini (CSV).</p></button>
+                                
+                                
+                                <button type="button" onclick="exportStudentListCSV()" class="p-4 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-2xl text-left transition shadow-sm"><div class="flex items-center space-x-2 mb-1"><i class="fa-solid fa-users text-sky-600 text-lg"></i><span class="font-bold text-slate-800 text-[13px]">Eksport Senarai Murid</span></div><p class="text-xs text-slate-500">Semua murid ikut kelas (CSV).</p></button>
+                                <button type="button" onclick="exportTeacherListCSV()" class="p-4 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-2xl text-left transition shadow-sm"><div class="flex items-center space-x-2 mb-1"><i class="fa-solid fa-user-tie text-amber-600 text-lg"></i><span class="font-bold text-slate-800 text-[13px]">Eksport Senarai Guru</span></div><p class="text-xs text-slate-500">Semua guru berdaftar (CSV).</p></button>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-autoreport" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="border-b border-slate-100 pb-3"><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-file-pdf text-rose-600"></i><span>Laporan PDF Mingguan</span></h4><p class="text-[13px] text-slate-500 mt-0.5">Meliputi 7 hari sehingga hari laporan dijana. PDF hanya dibuat jika ada data. Rekod asal tidak dipadam.</p></div>
+                            <label class="flex items-center gap-2 text-[13px] font-bold text-slate-700"><input type="checkbox" id="report-enabled" onchange="saveReportSettings()" disabled class="w-4 h-4">Jana secara automatik setiap minggu</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Hari</label><select id="report-day" onchange="saveReportSettings()" disabled class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold"><option value="0">Ahad</option><option value="1">Isnin</option><option value="2">Selasa</option><option value="3">Rabu</option><option value="4">Khamis</option><option value="5">Jumaat</option><option value="6">Sabtu</option></select></div>
+                                <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Jam (sekitar)</label><select id="report-hour" onchange="saveReportSettings()" disabled class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[13px] font-bold"><option value="0">00:00</option><option value="1">01:00</option><option value="2">02:00</option><option value="3">03:00</option><option value="4">04:00</option><option value="5">05:00</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option><option value="23">23:00</option></select></div>
+                            </div>
+                            <div id="report-schedule" class="text-[13px] font-bold p-3 rounded-xl bg-slate-100 text-slate-600">Menyemak jadual...</div>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="generateReportNow(this)" class="px-4 py-2.5 bg-rose-600 text-white rounded-xl text-[13px] font-bold">Jana PDF Sekarang</button>
+                            </div>
+                            <p id="report-status" class="text-[13px] text-slate-500"></p>
+                            <div id="report-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-users" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-100 pb-4">
+                                <div><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-users-gear text-purple-600"></i><span>Pengurusan Pengguna</span></h4><p class="text-[13px] text-slate-500 mt-0.5">Hanya pengguna dengan role <strong>Admin</strong> boleh menambah, mengedit atau membuang pengguna lain.</p></div>
+                                <div id="user-count-badge" class="bg-purple-100 text-purple-800 text-[13px] px-3.5 py-1.5 rounded-full font-bold border border-purple-200">0 Pengguna</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-purple-50 to-indigo-50 p-4 sm:p-5 rounded-2xl border border-purple-200 space-y-3">
+                                <h5 class="text-[13px] font-bold text-purple-900 uppercase tracking-wide flex items-center space-x-1.5"><i class="fa-solid fa-user-plus"></i><span id="user-form-title">Tambah Pengguna Baharu</span></h5>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Nama Penuh <span class="text-rose-500">*</span></label><input type="text" id="user-form-name" placeholder="Cth: Cikgu Ahmad Bin Hassan" class="w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-[13px] font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"></div>
+                                    <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Jawatan <span class="text-rose-500">*</span></label><input type="text" id="user-form-position" placeholder="Cth: PK HEM" class="w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-[13px] font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"></div>
+                                    <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Username <span class="text-rose-500">*</span></label><input type="text" id="user-form-username" placeholder="huruf kecil, nombor, underscore" class="w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-[13px] font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"></div>
+                                    <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Role <span class="text-rose-500">*</span></label><select id="user-form-role" class="w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-[13px] font-bold focus:ring-2 focus:ring-purple-500 focus:outline-none"><option value="pentadbir">Pentadbir (Akses Terhad)</option><option value="admin">Admin (Penuh)</option></select></div>
+                                    <div class="sm:col-span-2"><label class="block text-[13px] font-bold text-slate-700 mb-1">Kata Laluan <span class="text-rose-500">*</span> <span id="user-form-pass-hint" class="text-slate-500 font-normal">(min 6 aksara)</span></label><input type="password" id="user-form-password" autocomplete="new-password" class="w-full bg-white border border-purple-300 rounded-xl px-3 py-2 text-[13px] font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"></div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="submitUserForm(this)" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 px-4 rounded-xl text-[13px] shadow-md transition flex items-center justify-center space-x-2"><i class="fa-solid fa-check"></i><span id="user-form-submit-text">Tambah Pengguna</span></button>
+                                    <button type="button" onclick="resetUserForm()" id="user-form-cancel-btn" class="hidden px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl text-[13px]">Batal</button>
+                                </div>
+                            </div>
+                            <div id="admin-user-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <div id="admin-section-account" class="admin-section hidden space-y-6">
+                        <div class="bg-white p-4 sm:p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-4">
+                            <div class="border-b border-slate-100 pb-4"><h4 class="font-extrabold text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-user-lock text-indigo-600"></i><span>Akaun Saya</span></h4><p class="text-[13px] text-slate-500 mt-0.5">Urus akaun dan tukar kata laluan anda di sini.</p></div>
+                            <div class="bg-gradient-to-br from-indigo-50 to-purple-50 p-4 rounded-2xl border border-indigo-200">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center font-black text-lg shrink-0" id="account-avatar">?</div>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-800 text-sm truncate" id="account-name">-</div>
+                                        <div class="text-[13px] text-slate-500 truncate" id="account-position">-</div>
+                                        <div class="text-xs text-indigo-600 font-bold mt-0.5" id="account-username">@-</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl space-y-3">
+                                <h5 class="text-[13px] font-bold text-amber-900 uppercase tracking-wide flex items-center space-x-1.5"><i class="fa-solid fa-key"></i><span>Tukar Kata Laluan</span></h5>
+                                <div class="space-y-2">
+                                    <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Kata Laluan Semasa <span class="text-rose-500">*</span></label><input type="password" id="acc-current-pass" autocomplete="current-password" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-[13px] font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none"></div>
+                                    <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Kata Laluan Baharu <span class="text-rose-500">*</span> <span class="text-slate-500 font-normal">(min 6 aksara)</span></label><input type="password" id="acc-new-pass" autocomplete="new-password" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-[13px] font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none"></div>
+                                    <div><label class="block text-[13px] font-bold text-slate-700 mb-1">Sahkan Kata Laluan Baharu <span class="text-rose-500">*</span></label><input type="password" id="acc-confirm-pass" autocomplete="new-password" class="w-full bg-white border border-amber-300 rounded-xl px-3 py-2 text-[13px] font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none"></div>
+                                </div>
+                                <button type="button" onclick="changeCurrentUserPassword(this)" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 rounded-xl text-[13px] shadow-md transition flex items-center justify-center space-x-2"><i class="fa-solid fa-check"></i><span>Kemaskini Kata Laluan</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 text-center text-[13px] text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>&copy; 2026 Sistem Kehadiran PdPc Sekolah.</div>
+            <div class="font-bold text-brand-700 bg-brand-50 px-3 py-1 rounded-full border border-brand-100 shadow-sm text-xs sm:text-[13px]">Cikgu Zul Hafiezy bin Zulkifly (SMK Lajau WP Labuan)</div>
+        </div>
+    </footer>
+
+    <!-- Modal: Tambah Kelas -->
+    <div id="modal-add-class" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3"><h3 class="font-black text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-plus text-emerald-600"></i><span>Tambah Kelas Baharu</span></h3><button onclick="toggleNewClassModal(false)" class="text-slate-500 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="space-y-3">
+                <div><label class="block text-[13px] font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Kelas <span class="text-rose-500">*</span></label><input type="text" id="input-modal-class-name" placeholder="Cth: 1 KRISTAL" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-[13px] font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></div>
+                <div><label class="block text-[13px] font-bold text-slate-700 uppercase tracking-wider mb-1">Senarai Murid <span class="text-slate-500 font-normal">(1/Baris)</span></label><textarea id="textarea-modal-students" rows="6" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-[13px] font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none leading-relaxed custom-scrollbar shadow-inner"></textarea></div>
+            </div>
+            <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100"><button type="button" onclick="toggleNewClassModal(false)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-[13px] transition">Batal</button><button type="button" onclick="submitBulkNewClass(this)" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-[13px] shadow-md transition flex items-center space-x-1.5"><i class="fa-solid fa-check"></i><span>Tambah</span></button></div>
+        </div>
+    </div>
+
+    <!-- Modal: Tambah Guru -->
+    <div id="modal-add-teacher" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3"><h3 class="font-black text-slate-800 text-sm sm:text-base flex items-center space-x-2"><i class="fa-solid fa-user-plus text-indigo-600"></i><span>Tambah Guru (Pukal)</span></h3><button onclick="toggleNewTeacherModal(false)" class="text-slate-500 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button></div>
+            <textarea id="textarea-modal-teachers" rows="8" class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-[13px] font-medium text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none leading-relaxed custom-scrollbar shadow-inner"></textarea>
+            <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100"><button type="button" onclick="toggleNewTeacherModal(false)" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-[13px] transition">Batal</button><button type="button" onclick="submitBulkNewTeachers(this)" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[13px] shadow-md transition flex items-center space-x-1.5"><i class="fa-solid fa-check"></i><span>Tambah</span></button></div>
+        </div>
+    </div>
+
+    <!-- Modal Confirm -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] flex flex-col">
+            <div id="modal-confirm-icon" class="w-14 h-14 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl mx-auto shadow-inner shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="text-center shrink-0"><h3 id="modal-confirm-title" class="font-extrabold text-slate-800 text-sm sm:text-base">Pengesahan Diperlukan</h3></div>
+            <div id="modal-confirm-message" class="text-[13px] text-slate-500 leading-relaxed px-2 overflow-y-auto custom-scrollbar text-center"></div>
+            <div class="flex justify-center space-x-3 pt-2 shrink-0"><button type="button" id="modal-confirm-btn-cancel" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-[13px] transition">Batal</button><button type="button" id="modal-confirm-btn-action" class="flex-1 py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-xl text-[13px] shadow-md transition">Ya, Teruskan</button></div>
+        </div>
+    </div>
+
+    <!-- Popup keputusan: kekal sehingga butang ditekan -->
+    <div id="modal-result" role="alertdialog" aria-modal="true" aria-labelledby="result-title" class="fixed inset-0 z-[70] bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div id="result-card" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 space-y-4 text-center max-h-[90vh] overflow-y-auto">
+            <div id="result-icon" class="w-20 h-20 rounded-full flex items-center justify-center text-4xl mx-auto"></div>
+            <h3 id="result-title" class="font-black text-xl uppercase leading-tight"></h3>
+            <div id="result-body" class="text-sm text-slate-700 leading-relaxed space-y-2"></div>
+            <button type="button" id="result-btn" class="w-full py-3.5 text-white font-black rounded-2xl text-sm shadow-md"></button>
+        </div>
+    </div>
+
+    <!-- Modal: Announcement Board -->
+    <div id="modal-announcement-board" class="fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] shadow-2xl border border-slate-100 flex flex-col overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 p-4 sm:p-5 text-white shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center text-2xl shadow-inner shrink-0"><i class="fa-solid fa-bullhorn"></i></div>
+                    <div class="flex-1 min-w-0"><h3 class="font-black text-base sm:text-lg">Papan Pengumuman</h3><p class="text-[13px] text-amber-100">Sila baca pengumuman terkini sebelum meneruskan.</p></div>
+                    <span id="ann-board-count" class="bg-white/25 text-white text-[13px] font-bold px-2.5 py-1 rounded-full border border-white/30 shrink-0">0</span>
+                </div>
+            </div>
+            <div id="announcement-board-list" class="p-4 sm:p-5 space-y-3 overflow-y-auto custom-scrollbar flex-1"></div>
+            <div class="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 shrink-0"><button onclick="dismissAnnouncementBoard()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold py-3 px-4 rounded-2xl shadow-md transition flex items-center justify-center space-x-2 text-sm"><i class="fa-solid fa-check-double"></i><span>Saya Telah Baca — Tutup Papan</span></button></div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 left-5 sm:left-auto z-[70] transform translate-y-20 opacity-0 transition-all duration-300 max-w-sm bg-slate-900 text-white p-4 rounded-2xl shadow-xl border border-slate-700 flex items-center space-x-3 pointer-events-none">
+        <div id="toast-icon" class="text-xl"></div><div id="toast-message" class="text-[13px] font-semibold"></div>
+    </div>
+
+    <!-- Modal Printable PDF -->
+    <div id="modal-printable-pdf" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md hidden overflow-y-auto p-2 sm:p-8">
+        <div class="max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-10 shadow-2xl space-y-6 my-4 sm:my-0">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 pb-4 no-print">
+                <div class="flex items-center space-x-2"><i class="fa-solid fa-file-pdf text-rose-600 text-2xl"></i><div><h3 class="font-bold text-slate-800 text-sm sm:text-base">Pratonton Kad PIN</h3><p class="text-[11px] text-slate-500">Klik 'Cetak Kad / PDF' untuk print semua kad.</p></div></div>
+                <div class="flex items-center space-x-2 w-full sm:w-auto"><button type="button" onclick="window.print()" class="flex-1 sm:flex-none px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-extrabold shadow-md transition flex items-center justify-center space-x-2"><i class="fa-solid fa-print"></i><span>Cetak Kad / PDF</span></button><button type="button" onclick="closePdfModal()" class="flex-1 sm:flex-none px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Tutup</button></div>
+            </div>
+            <div id="printable-pdf-area" class="p-4 sm:p-6 bg-white border border-slate-200 rounded-2xl space-y-6">
+                <div class="text-center border-b-2 border-slate-800 pb-4 space-y-1">
+                    <div class="flex justify-center items-center space-x-3 mb-2">
+                        <div class="logo-glow-wrap w-10 h-10 sm:w-12 sm:h-12"><img src="https://drive.google.com/thumbnail?id=1duwGvNXujTa0F0iXqqZPLvschyY_XaHj&sz=w200" alt="Logo SMK Lajau" class="logo-glow-img logo-glow-img--light"></div>
+                        <div class="text-left"><h2 class="font-extrabold text-base sm:text-lg uppercase tracking-wide text-slate-900 leading-tight">SMK LAJAU WP LABUAN</h2><p class="text-[10px] sm:text-xs text-slate-600 font-semibold">UNIT HAL EHWAL MURID (HEM) & PENTADBIRAN</p></div>
+                    </div>
+                    <h3 class="font-black text-xs sm:text-sm uppercase tracking-widest text-indigo-900 bg-slate-100 py-1 px-4 inline-block rounded-full border border-slate-300">KAD PAS MASUK KELAS & KOD PIN RAHSIA</h3>
+                </div>
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-[11px] sm:text-xs text-slate-700 font-semibold px-2 py-2 bg-slate-50 rounded-xl border border-slate-200"><div><strong>Tarikh:</strong> <span id="pdf-date-issued">-</span></div><div><strong>Pengeluar:</strong> PK HEM</div><div><strong>Jumlah:</strong> <span id="pdf-card-count">0</span> Kad</div></div>
+                <div id="pdf-cards-grid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
+                <div class="border-t border-slate-300 pt-6 mt-8 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-xs text-slate-700">
+                    <div class="space-y-1 max-w-md"><p class="font-bold uppercase text-[10px] text-slate-500">Arahan Penggunaan:</p><ol class="list-decimal list-inside text-[10px] text-slate-600 space-y-0.5"><li>Ketua Kelas mengambil Kad PIN daripada PK HEM setiap pagi.</li><li>Serahkan PIN kepada Guru Masa Pertama untuk pengesahan.</li><li>Kembalikan kad ke pejabat selepas persekolahan.</li><li>Setiap guru berikutnya mesti masukkan PIN yang SAMA.</li></ol></div>
+                    <div class="text-center space-y-10 self-end"><div class="border-b border-slate-400 w-40 sm:w-48 mx-auto"></div><p class="font-bold text-[10px] sm:text-[11px] text-slate-800 uppercase tracking-wider">Tandatangan & Cop PK HEM</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js?v=1"></script>
+    <script src="js/akaun.js?v=1"></script>
+    <script src="js/pengumuman.js?v=1"></script>
+    <script src="js/umum.js?v=1"></script>
+    <script src="js/jadual.js?v=1"></script>
+    <script src="js/kehadiran.js?v=1"></script>
+    <script src="js/guru-kelas.js?v=1"></script>
+    <script src="js/tetapan.js?v=1"></script>
+    <script src="js/statistik.js?v=1"></script>
+    <script src="js/urus.js?v=1"></script>
+    <script src="js/laporan.js?v=1"></script>
+    <script src="js/mula.js?v=1"></script>
+</body>
+</html>
