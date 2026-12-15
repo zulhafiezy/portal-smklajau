@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Ruang Guru · SMK Lajau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+:root{color-scheme:light dark;--navy:#0a1438;--biru:#21409a;--biru2:#3a5fd6;--maroon:#9f0e45;--kuning:#fef102;--hijau:#20b14a;
+--bg:light-dark(#f3f5fb,#080d20);--kad:light-dark(#fff,#111733);--kad2:light-dark(#f7f8fc,#161d3d);--teks:light-dark(#121833,#e9edfb);--lemah:light-dark(#5b6385,#9aa3c7);--garis:light-dark(#e2e6f2,#232b50);--ok:light-dark(#0e7a45,#4fd58c);--okbg:light-dark(#e5f6ec,#0f2d1d);--no:light-dark(#b3123f,#ff7d9b);--nobg:light-dark(#fdebef,#33121c);--amb:light-dark(#8a5a00,#ffcf5c);--ambbg:light-dark(#fff4da,#33280f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--teks);min-height:100vh}
+button,input,select{font:inherit;color:inherit}a{color:var(--biru2)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--kad2);border:1px solid var(--garis)}
+.btn.b{background:var(--biru);border-color:var(--biru);color:#fff}.btn.b:hover{background:var(--biru2)}
+.btn.s{padding:6px 12px;font-size:13px;border-radius:10px}.btn.ok{background:var(--hijau);border-color:var(--hijau);color:#fff}.btn.no{color:var(--no)}
+.btn:disabled{opacity:.55;cursor:wait}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mono{width:52px;height:52px;border-radius:16px;background:var(--kuning);color:#121833;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+[hidden]{display:none!important}
+/* pintu */
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 80% 0%,#9f0e4555,transparent 45%),linear-gradient(160deg,var(--biru),var(--navy));}
+.gbox{background:var(--kad);border-radius:24px;padding:32px;width:100%;max-width:440px;box-shadow:0 30px 80px #0006}
+.gbox h1{font-size:26px;margin:16px 0 4px}.gbox p{color:var(--lemah);margin:0 0 18px}
+#gbtn{min-height:44px;margin:8px 0}
+.lain{background:none;border:0;color:var(--lemah);font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--garis);border-radius:12px;background:var(--kad2)}
+input:focus,select:focus{outline:2px solid var(--biru2);outline-offset:1px}
+.msg{border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0 0}.msg.ok{background:var(--okbg);color:var(--ok)}.msg.no{background:var(--nobg);color:var(--no)}.msg.amb{background:var(--ambbg);color:var(--amb)}
+.muat{display:grid;place-items:center;min-height:100vh;color:var(--lemah)}
+/* aplikasi */
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--kad);border-right:1px solid var(--garis);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;text-decoration:none;color:inherit}.brand .mono{width:40px;height:40px;border-radius:12px;font-size:14px}.brand small{display:block;color:var(--lemah);font-size:12px}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:var(--teks);text-decoration:none;font-weight:600;border:0;background:none;cursor:pointer;text-align:left;width:100%}
+.nav:hover{background:var(--kad2)}.nav[aria-current=true]{background:var(--biru);color:#fff}
+.nav .bil{margin-left:auto;background:var(--maroon);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+.sp{flex:1}.saya{padding:12px;border-top:1px solid var(--garis);font-size:13px}.saya b{display:block;font-size:14px}.saya span{color:var(--lemah)}
+main{padding:clamp(18px,3vw,36px);max-width:1100px;width:100%}
+.mob{display:none}
+h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margin:0 0 22px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.t{background:var(--kad);border:1px solid var(--garis);border-radius:18px;padding:18px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:8px}
+.t .ib{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}.t b{font-size:15px}.t small{color:var(--lemah)}
+.t .tag{font-size:11px;font-weight:700;color:var(--lemah);margin-top:auto}
+.grp h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--lemah);margin:26px 0 10px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs .btn[aria-pressed=true]{background:var(--teks);color:var(--bg);border-color:var(--teks)}
+.cari{max-width:320px;margin-bottom:14px}
+.row{background:var(--kad);border:1px solid var(--garis);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;margin-bottom:10px}
+.row b{font-size:15px}.row .m{color:var(--lemah);font-size:13px;word-break:break-all}
+.row .act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.row select{width:auto;padding:6px 10px;font-size:13px;border-radius:10px}
+.pill{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:2px}
+.pill.aktif{background:var(--okbg);color:var(--ok)}.pill.menunggu{background:var(--ambbg);color:var(--amb)}.pill.ditolak,.pill.digantung{background:var(--nobg);color:var(--no)}
+.kosong{color:var(--lemah);padding:30px;text-align:center;background:var(--kad);border-radius:16px;border:1px dashed var(--garis)}
+.kad{background:var(--kad);border:1px solid var(--garis);border-radius:18px;padding:20px;margin-bottom:14px}
+@media (max-width:860px){.shell{grid-template-columns:1fr}.side{position:fixed;inset:0 30% 0 0;max-width:300px;z-index:20;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 60px #0007}.side.buka{transform:none}
+.mob{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--kad);border-bottom:1px solid var(--garis);position:sticky;top:0;z-index:10}.mob b{flex:1}
+.row{grid-template-columns:1fr}.row .act{justify-content:flex-start}}
+.ikon{background:none;border:0;padding:8px;border-radius:10px;cursor:pointer;color:inherit}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--teks);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:50}
+</style>
+</head>
+<body>
+<div class="muat" id="vMuat">Memuatkan...</div>
+
+<!-- log masuk / daftar / status -->
+<div class="gate" id="vPintu" hidden>
+ <div class="gbox">
+  <span class="mono">SL</span>
+  <div id="pMasuk">
+   <h1>Ruang Guru</h1>
+   <p>Untuk guru SMK Lajau. Log masuk dengan akaun DELIMa anda (@moe-dl.edu.my).</p>
+   <div id="gbtn"></div>
+   <button class="lain" id="bLain" type="button">Log masuk dengan akaun Google lain (pentadbir)</button>
+  </div>
+  <form id="pDaftar" hidden>
+   <h1>Daftar akaun</h1>
+   <p id="dEmel"></p>
+   <label for="dNama">Nama penuh</label><input id="dNama" required maxlength="100" autocomplete="name">
+   <label for="dJaw">Jawatan</label><input id="dJaw" maxlength="80" placeholder="cth. Guru Matematik, Ketua Panitia Sains">
+   <div style="display:flex;gap:8px;margin-top:18px"><button class="btn b" id="dHantar">Hantar pendaftaran</button><button class="btn" type="button" data-batal>Batal</button></div>
+   <p style="font-size:13px;margin:14px 0 0">Pendaftaran akan disahkan oleh PK Pentadbiran sebelum anda boleh masuk.</p>
+  </form>
+  <div id="pStatus" hidden>
+   <h1 id="sTajuk"></h1><div class="msg amb" id="sMesej"></div>
+   <div style="display:flex;gap:8px;margin-top:18px"><button class="btn b" type="button" id="sCuba">Cuba semula</button><button class="btn" type="button" data-batal>Kembali</button></div>
+  </div>
+  <div class="msg no" id="gRalat" hidden></div>
+  <p style="margin:20px 0 0;font-size:13px"><a href="../">Kembali ke laman utama</a></p>
+ </div>
+</div>
+
+<!-- aplikasi -->
+<div id="vApp" hidden>
+ <div class="mob"><button class="ikon" id="bMenu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><b>Ruang Guru</b><span class="mono" style="width:32px;height:32px;border-radius:10px;font-size:12px">SL</span></div>
+ <div class="shell">
+  <aside class="side" id="side">
+   <a class="brand" href="#utama"><span class="mono">SL</span><span><b>Ruang Guru</b><small>SMK Lajau</small></span></a>
+   <button class="nav" data-hal="utama"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Semua sistem</button>
+   <button class="nav" data-hal="urus" id="navUrus" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Urus guru<span class="bil" id="bilMenunggu" hidden></span></button>
+   <button class="nav" data-hal="akaun"><svg class="i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Akaun saya</button>
+   <div class="sp"></div>
+   <button class="nav" id="bTema" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Tukar tema</span></button>
+   <div class="saya"><b id="uNama"></b><span id="uPeranan"></span></div>
+   <button class="nav" id="bKeluar" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log keluar</button>
+  </aside>
+  <main>
+   <section id="hUtama">
+    <h2 id="salam"></h2><p class="sub" id="hari"></p>
+    <div id="alat"></div>
+   </section>
+   <section id="hUrus" hidden>
+    <h2>Urus guru</h2><p class="sub">Luluskan pendaftaran, tukar peranan dan set semula peranti.</p>
+    <div class="tabs"><button class="btn s" data-tapis="menunggu" aria-pressed="true">Menunggu</button><button class="btn s" data-tapis="aktif">Aktif</button><button class="btn s" data-tapis="lain">Ditolak / digantung</button></div>
+    <input class="cari" id="cari" type="search" placeholder="Cari nama atau e-mel">
+    <div id="senarai"></div>
+   </section>
+   <section id="hAkaun" hidden>
+    <h2>Akaun saya</h2><p class="sub">Satu akaun boleh digunakan pada <span id="maxP">2</span> peranti.</p>
+    <div class="kad" id="profil"></div>
+    <h3 style="margin:22px 0 10px">Peranti yang sedang log masuk</h3>
+    <div id="peranti"></div>
+   </section>
+  </main>
+ </div>
+</div>
+
+<script>
+/* ===== Tetapan ===== */
+let API_URL='';   // URL /exec Apps Script
+try{if(!API_URL)API_URL=(localStorage.getItem('ujian_api')||'').trim()}catch(e){} // sementara: guna URL yang disimpan oleh halaman ujian
+const CLIENT_ID='772270016705-otee1vcghu4sh9taifqsgmor9vabpvln.apps.googleusercontent.com';
+const DOMAIN='moe-dl.edu.my';
+const TOOLS=[
+ {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
+ {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:''},
+ {g:'Pengurusan',n:'Jadual Relief Guru',d:'Pilih guru tidak hadir, sistem jana guru ganti.',c:'#9f0e45',u:''},
+ {g:'Kemudahan',n:'Tempahan Amali Sains',d:'Tempah makmal untuk kelas amali.',c:'#6a3fd6',u:''}
+];
+/* ===================== */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const PERANAN={guru:'Guru',penyemak_rph:'Penyemak e-RPH',pk:'Penolong Kanan',pk_pentadbiran:'PK Pentadbiran',pengetua:'Pengetua',admin:'Super admin'};
+const LULUS=['pk_pentadbiran','admin'],TUKAR=['pengetua','admin'];
+let saya=null,cred=null,semuaAkaun=false,guru=[],tapis='menunggu';
+
+/* tema */
+const tema=LS.get('smklajau-tema');if(tema)document.documentElement.dataset.theme=tema;
+$('bTema').onclick=()=>{const gelap=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const t=gelap?'light':'dark';document.documentElement.dataset.theme=t;LS.set('smklajau-tema',t)};
+
+const perantiId=()=>{let id=LS.get('rg_peranti');if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'').slice(0,20);LS.set('rg_peranti',id)}return id};
+const namaPeranti=()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad|Macintosh.*Mobile/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Peranti';const br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'Pelayar';return os+' · '+br};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
+
+async function api(tindakan,data){
+ if(!API_URL)throw Object.assign(new Error('API_URL belum ditetapkan dalam halaman ini.'),{kod:'tiada_api'});
+ let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tindakan},data||{}))})}catch(e){throw Object.assign(new Error('Tidak dapat menghubungi pelayan. Semak sambungan internet.'),{kod:'rangkaian'})}
+ const j=await r.json();
+ if(!j.ok){if(j.kod==='perlu_masuk'||j.kod==='tidak_aktif'){LS.del('rg_token');saya=null;pintu()}throw Object.assign(new Error(j.mesej||'Ralat'),{kod:j.kod})}
+ return j;
+}
+const tok=()=>LS.get('rg_token');
+
+/* paparan */
+function papar(v){['vMuat','vPintu','vApp'].forEach(x=>$(x).hidden=x!==v)}
+function panel(p){['pMasuk','pDaftar','pStatus'].forEach(x=>$(x).hidden=x!==p);$('gRalat').hidden=true}
+function ralat(m){$('gRalat').textContent=m;$('gRalat').hidden=false}
+
+function pintu(){papar('vPintu');panel('pMasuk');butangGoogle()}
+function butangGoogle(){
+ if(!window.google||!google.accounts){setTimeout(butangGoogle,200);return}
+ const o={client_id:CLIENT_ID,callback:dariGoogle,ux_mode:'popup',auto_select:false,itp_support:true};
+ if(!semuaAkaun)o.hd=DOMAIN;
+ google.accounts.id.initialize(o);
+ $('gbtn').innerHTML='';
+ google.accounts.id.renderButton($('gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill',locale:'ms',width:300});
+}
+$('bLain').onclick=()=>{semuaAkaun=true;$('bLain').hidden=true;butangGoogle()};
+
+async function dariGoogle(r){
+ cred=r.credential;$('gRalat').hidden=true;
+ try{
+  const j=await api('google',{credential:cred,perantiId:perantiId(),peranti:namaPeranti()});
+  if(j.status==='baru'){panel('pDaftar');$('dEmel').textContent=j.email;$('dNama').value=j.nama||'';$('dNama').focus();return}
+  selesai(j);
+ }catch(e){ralat(e.message)}
+}
+$('pDaftar').onsubmit=async ev=>{
+ ev.preventDefault();const b=$('dHantar');b.disabled=true;
+ try{selesai(await api('google',{credential:cred,nama:$('dNama').value.trim(),jawatan:$('dJaw').value.trim(),perantiId:perantiId(),peranti:namaPeranti()}))}
+ catch(e){ralat(e.kod==='token_luput'||e.kod==='token_tidak_sah'?'Sesi Google tamat. Tekan Batal dan log masuk semula.':e.message)}
+ finally{b.disabled=false}
+};
+function selesai(j){
+ if(j.token){LS.set('rg_token',j.token);saya=j.pengguna;masukApp();return}
+ const T={menunggu:'Menunggu kelulusan',ditolak:'Pendaftaran tidak diluluskan',digantung:'Akaun digantung'};
+ panel('pStatus');$('sTajuk').textContent=T[j.status]||'Status akaun';$('sMesej').textContent=j.mesej||'';
+}
+$('sCuba').onclick=()=>{pintu();toast('Tekan butang Google sekali lagi')};
+document.querySelectorAll('[data-batal]').forEach(b=>b.onclick=()=>pintu());
+
+/* aplikasi */
+function masukApp(){
+ papar('vApp');
+ $('uNama').textContent=saya.nama||saya.email;$('uPeranan').textContent=PERANAN[saya.peranan]||saya.peranan;
+ $('navUrus').hidden=![...LULUS,...TUKAR].includes(saya.peranan);
+ const h=new Date().getHours();
+ $('salam').textContent=(h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam')+', '+(saya.nama||'Cikgu').split(' ').slice(0,2).join(' ');
+ $('hari').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const kump=[...new Set(TOOLS.map(t=>t.g))];
+ $('alat').innerHTML=kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u);return `<a class="t" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join('');
+ if(!$('navUrus').hidden)muatGuru(true);
+ laluan();
+}
+function laluan(){
+ const h=(location.hash.slice(1)||'utama');const hal=['utama','urus','akaun'].includes(h)?h:'utama';
+ if(hal==='urus'&&$('navUrus').hidden)return void(location.hash='utama');
+ $('hUtama').hidden=hal!=='utama';$('hUrus').hidden=hal!=='urus';$('hAkaun').hidden=hal!=='akaun';
+ document.querySelectorAll('.nav[data-hal]').forEach(n=>n.setAttribute('aria-current',n.dataset.hal===hal));
+ $('side').classList.remove('buka');
+ if(hal==='urus')muatGuru();if(hal==='akaun')muatAkaun();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav[data-hal]').forEach(n=>n.onclick=()=>{location.hash=n.dataset.hal});
+addEventListener('hashchange',()=>{if(saya)laluan()});
+$('bMenu').onclick=()=>$('side').classList.toggle('buka');
+
+$('bKeluar').onclick=async()=>{try{await api('keluar',{token:tok()})}catch(e){}LS.del('rg_token');saya=null;try{google.accounts.id.disableAutoSelect()}catch(e){}location.hash='';pintu()};
+
+/* urus guru */
+async function muatGuru(senyap){
+ if(!senyap)$('senarai').innerHTML='<p class="kosong">Memuatkan...</p>';
+ try{guru=(await api('senaraiGuru',{token:tok()})).guru;const n=guru.filter(g=>g.status==='menunggu').length;$('bilMenunggu').textContent=n;$('bilMenunggu').hidden=!n;lukisGuru()}
+ catch(e){if(!senyap)$('senarai').innerHTML=`<p class="kosong">${esc(e.message)}</p>`}
+}
+function lukisGuru(){
+ const q=$('cari').value.trim().toLowerCase();
+ const L=guru.filter(g=>(tapis==='lain'?['ditolak','digantung'].includes(g.status):g.status===tapis)&&(!q||(g.nama+' '+g.email).toLowerCase().includes(q)));
+ const bolehLulus=LULUS.includes(saya.peranan),bolehTukar=TUKAR.includes(saya.peranan);
+ $('senarai').innerHTML=L.length?L.map(g=>{
+  const diri=g.email===saya.email;
+  const pilih=bolehTukar&&g.status==='aktif'&&!diri?`<select data-peranan="${esc(g.email)}" aria-label="Peranan">${Object.entries(PERANAN).filter(([k])=>k!=='admin'||saya.peranan==='admin').map(([k,v])=>`<option value="${k}"${k===g.peranan?' selected':''}>${v}</option>`).join('')}</select>`:'';
+  let b='';
+  if(bolehLulus&&!diri){
+   if(g.status==='menunggu')b=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Lulus</button><button class="btn s no" data-x="tolak" data-e="${esc(g.email)}">Tolak</button>`;
+   else if(g.status==='aktif')b=`<button class="btn s" data-x="setSemulaPeranti" data-e="${esc(g.email)}">Set semula peranti</button><button class="btn s no" data-x="gantung" data-e="${esc(g.email)}">Gantung</button>`;
+   else b=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Aktifkan</button>`;
+  }
+  return `<div class="row"><div><b>${esc(g.nama||'(tiada nama)')}</b><span class="pill ${esc(g.status)}">${esc(g.status)}</span><div class="m">${esc(g.email)}${g.jawatan?' · '+esc(g.jawatan):''} · ${esc(PERANAN[g.peranan]||g.peranan)}</div></div><div class="act">${pilih}${b}</div></div>`}).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>';
+}
+document.querySelectorAll('[data-tapis]').forEach(t=>t.onclick=()=>{tapis=t.dataset.tapis;document.querySelectorAll('[data-tapis]').forEach(x=>x.setAttribute('aria-pressed',x===t));lukisGuru()});
+$('cari').oninput=lukisGuru;
+$('senarai').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-x]');if(!b)return;
+ const x=b.dataset.x,em=b.dataset.e,g=guru.find(v=>v.email===em)||{};
+ const soal={tolak:`Tolak pendaftaran ${g.nama}?`,gantung:`Gantung akaun ${g.nama}? Semua peranti akan dilog keluar.`,setSemulaPeranti:`Log keluar ${g.nama} dari semua peranti?`}[x];
+ if(soal&&!confirm(soal))return;
+ b.disabled=true;
+ try{await api(x==='gantung'?'tolak':x,{token:tok(),email:em,gantung:x==='gantung'});toast({lulus:'Diluluskan',tolak:'Ditolak',gantung:'Digantung',setSemulaPeranti:'Peranti diset semula'}[x]);await muatGuru(true)}
+ catch(err){toast(err.message);b.disabled=false}
+});
+$('senarai').addEventListener('change',async e=>{
+ const s=e.target.closest('select[data-peranan]');if(!s)return;
+ try{await api('tukarPeranan',{token:tok(),email:s.dataset.peranan,peranan:s.value});toast('Peranan dikemas kini');await muatGuru(true)}catch(err){toast(err.message);lukisGuru()}
+});
+
+/* akaun saya */
+async function muatAkaun(){
+ $('profil').innerHTML=`<b style="font-size:17px">${esc(saya.nama)}</b><div style="color:var(--lemah)">${esc(saya.email)}</div><div style="margin-top:6px">${esc(saya.jawatan||'')}${saya.jawatan?' · ':''}${esc(PERANAN[saya.peranan]||saya.peranan)}</div>`;
+ $('peranti').innerHTML='<p class="kosong">Memuatkan...</p>';
+ try{const p=(await api('peranti',{token:tok()})).peranti;
+  $('peranti').innerHTML=p.map(d=>`<div class="row"><div><b>${esc(d.nama||'Peranti')}</b>${d.ini?'<span class="pill aktif">peranti ini</span>':''}<div class="m">Aktif terakhir ${esc(new Date(d.terakhir).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}))}</div></div><div class="act">${d.ini?'':`<button class="btn s no" data-buang="${esc(d.id)}">Log keluar peranti</button>`}</div></div>`).join('');
+ }catch(e){$('peranti').innerHTML=`<p class="kosong">${esc(e.message)}</p>`}
+}
+$('peranti').addEventListener('click',async e=>{const b=e.target.closest('[data-buang]');if(!b)return;b.disabled=true;try{await api('buangPeranti',{token:tok(),id:b.dataset.buang});toast('Peranti dilog keluar');muatAkaun()}catch(err){toast(err.message);b.disabled=false}});
+
+/* mula */
+(async()=>{
+ if(!API_URL){pintu();ralat('Halaman ini belum disambung ke pelayan (API_URL kosong).');return}
+ if(!tok()){pintu();return}
+ try{saya=(await api('saya',{token:tok()})).pengguna;masukApp()}catch(e){if(e.kod!=='perlu_masuk'&&e.kod!=='tidak_aktif'){pintu();ralat(e.message)}}
+})();
+})();
+</script>
+</body>
+</html>
