@@ -187,7 +187,7 @@ function populateDropdowns() {
         gS.value = namaSaya;
     } else {
         gS.innerHTML = portalSaya
-            ? '<option value="">-- Nama anda belum dipadankan --</option>'
+            ? '<option value="">-- Akaun anda belum ada nama --</option>'
             : '<option value="">Memuat nama anda...</option>';
     }
     gS.disabled = true;
