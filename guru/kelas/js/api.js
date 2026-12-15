@@ -4,7 +4,18 @@
 // ============================================================
 // API CLIENT & UTILITIES
 // ============================================================
-const API_URL = 'https://script.google.com/macros/s/AKfycbzBDn2pO_4OdbRxGcBKgd0gB0kMFuHX_c79KFxz_Qxmxc20qyCeNzVz3oDvTo4bo2HBag/exec';
+// Kehadiran Kelas kini berjalan di server portal (Kelas.gs) dan guna log masuk Ruang Guru.
+const API_URL = 'https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5nVNIBMeRB9vxigfldBwcsG6qwuH8htXYroOYfwIJv9/exec';
+// Token sesi Ruang Guru (sama seperti ../index.html)
+const PORTAL_TOKEN = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
+// Maklumat guru yang log masuk, dihantar oleh server semasa 'bootstrap':
+// { nama, jawatan, peranan, staf, namaRasmi }
+let portalSaya = null;
+// Tiada sesi: pergi log masuk di Ruang Guru, kemudian kembali ke sini
+function keRuangGuru() {
+    try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {}
+    location.replace('../');
+}
 
 const ApiClient = {
     isEnabled() { return !!API_URL; },
@@ -13,7 +24,7 @@ const ApiClient = {
         // Hanya permintaan BACA diulang. Permintaan tulis dihantar sekali sahaja.
         const readOnly = ['ping','bootstrap','getAttendance','getAttendanceRange','getArchiveCount','adminData','getReads','markRead'];
         let retries = readOnly.includes(action) ? 2 : 0;
-        const body = JSON.stringify(Object.assign({ action }, authToken ? { token: authToken } : {}, payload));
+        const body = JSON.stringify(Object.assign({}, payload, { tindakan: 'kelas', action, token: PORTAL_TOKEN }));
         // 'SIBUK' = giliran penuh dan belum ada apa-apa ditulis, jadi selamat dihantar semula
         let busyRetries = ['submitAttendance','editAbsent'].includes(action) ? 2 : 0;
         for (;;) {
@@ -31,6 +42,10 @@ const ApiClient = {
                 throw Object.assign(new Error('Sambungan gagal. Semak internet, kemudian muat semula.'), { network: true });
             }
             if (json.success) return json.data;
+            // Jawapan format portal: server belum ada Kelas.gs
+            if (json.ok === false) throw new Error(json.kod === 'tiada_tindakan'
+                ? 'Server portal belum dikemas kini untuk Kehadiran Kelas. Sila maklumkan pentadbir.'
+                : (json.mesej || 'Ralat server'));
             if (json.error === 'SIBUK') {
                 if (busyRetries-- > 0) {
                     if (onBusy) onBusy();
@@ -96,6 +111,7 @@ async function bootstrapFromApi() {
     try {
         const data = await ApiClient.request('bootstrap');
         if (!data) return false;
+        if (data.saya) portalSaya = data.saya;
         if (Array.isArray(data.classes) && data.classes.length) appData.classes = data.classes;
         if (Array.isArray(data.teachers)) appData.teachers = data.teachers;
         if (data.studentsMap && typeof data.studentsMap === 'object') appData.studentsMap = data.studentsMap;
@@ -110,7 +126,7 @@ async function bootstrapFromApi() {
         return true;
     } catch (e) {
         console.error('[bootstrap]', e);
-        showToast('Gagal sambung ke server. Sila muat semula.', 'error');
+        showToast(e.network ? 'Gagal sambung ke server. Sila muat semula.' : (e.message || 'Ralat server'), 'error');
         return false;
     }
 }

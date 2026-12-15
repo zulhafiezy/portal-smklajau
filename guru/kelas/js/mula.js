@@ -87,6 +87,7 @@ async function refreshToday() {
 
 // ================= INIT =================
 window.onload = async function() {
+    if (!PORTAL_TOKEN) { keRuangGuru(); return; }   // belum log masuk Ruang Guru
     const loadingEl = document.getElementById('global-loading');
     const hideLoading = () => { loadingEl.classList.add('fade-out'); setTimeout(() => loadingEl.classList.add('hidden'), 500); };
     try { localStorage.removeItem('appUsers_v1'); } catch(e) {}   // buang data lama yang ada kata laluan
@@ -105,6 +106,10 @@ window.onload = async function() {
     dataReady = await bootstrapFromApi();
     initDataStructure();
     populateDropdowns();
+    if (!portalSaya) {
+        const gS = document.getElementById('select-guru');
+        if (gS) gS.innerHTML = '<option value="">Gagal memuat nama anda. Muat semula halaman.</option>';
+    }
     restoreRememberedTeacher();
     initDailyTracking();
     onClassChange();

@@ -61,7 +61,9 @@ async function downloadReport(id, btn) {
 }
 
 // ================= INGAT NAMA =================
+// Nama kini datang dari log masuk portal, jadi fungsi ini tidak buat apa-apa
 function saveRememberedTeacher() {
+    return;
     try {
         const name = document.getElementById('select-guru').value;
         if (document.getElementById('remember-guru').checked && name) localStorage.setItem('rememberTeacher', name);
@@ -69,6 +71,7 @@ function saveRememberedTeacher() {
     } catch(e) {}
 }
 function restoreRememberedTeacher() {
+    return;
     try {
         const name = localStorage.getItem('rememberTeacher');
         const sel = document.getElementById('select-guru');

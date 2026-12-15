@@ -178,11 +178,20 @@ function populateDropdowns() {
         groups[f].forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; g.appendChild(o); });
         cS.appendChild(g);
     });
-    gS.innerHTML = '<option value="">-- Sila Pilih Nama Guru --</option>';
-    const sT = [...appData.teachers].sort((a,b) => a.name.localeCompare(b.name));
-    const m = sT.filter(g => g.gender === 'L'), f = sT.filter(g => g.gender === 'P');
-    if (m.length) { const g = document.createElement('optgroup'); g.label = "--- GURU LELAKI ---"; m.forEach(x => { const o = document.createElement('option'); o.value = x.name; o.textContent = x.name; g.appendChild(o); }); gS.appendChild(g); }
-    if (f.length) { const g = document.createElement('optgroup'); g.label = "--- GURU PEREMPUAN ---"; f.forEach(x => { const o = document.createElement('option'); o.value = x.name; o.textContent = x.name; g.appendChild(o); }); gS.appendChild(g); }
+    // Nama guru datang dari log masuk portal. Hanya nama sendiri dipapar.
+    const namaSaya = portalSaya ? (portalSaya.namaRasmi || '') : '';
+    const nota = document.getElementById('nama-portal-nota');
+    if (namaSaya) {
+        gS.innerHTML = '';
+        const o = document.createElement('option'); o.value = namaSaya; o.textContent = namaSaya; gS.appendChild(o);
+        gS.value = namaSaya;
+    } else {
+        gS.innerHTML = portalSaya
+            ? '<option value="">-- Nama anda belum dipadankan --</option>'
+            : '<option value="">Memuat nama anda...</option>';
+    }
+    gS.disabled = true;
+    if (nota) nota.classList.toggle('hidden', !portalSaya || !!namaSaya);
     if (cK && [...cS.options].some(o => o.value === cK)) cS.value = cK;
     if (cG && [...gS.options].some(o => o.value === cG)) gS.value = cG;
     populateAdminClassDropdown();

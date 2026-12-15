@@ -3,9 +3,9 @@
 Sedang dibina.
 
 - `guru/` Ruang Guru: log masuk DELIMa, kelulusan PK Pentadbiran, clock in/out ikut lokasi sekolah, kehadiran guru.
-- `guru/kelas/` Kehadiran Kelas (sistem asal Cikgu Zul, dipindah dari Apps Script). Masih guna server Apps Script dan Sheet asal.
+- `guru/kelas/` Kehadiran Kelas (sistem asal Cikgu Zul, dipindah dari Apps Script). Server: `Kelas.gs` dalam projek Apps Script portal (sama dengan `Kod.gs`), Sheet Kehadiran asal. Log masuk guna sesi Ruang Guru (`rg_token`); nama guru diambil dari akaun portal, dan tab Pentadbiran ikut peranan portal (PK, PK Pentadbiran, Pengetua, Admin).
   - `index.html` skrin sahaja, `kelas.css` gaya.
-  - `js/` satu fail bagi setiap bahagian: `api.js` (sambungan server, data lalai), `akaun.js` (log masuk pentadbir, pengguna), `pengumuman.js`, `umum.js` (tarikh, tab), `jadual.js` (jadual, lokasi, waktu), `kehadiran.js` (borang guru), `guru-kelas.js`, `tetapan.js`, `statistik.js`, `urus.js` (guru, kelas, PIN, CSV), `laporan.js` (laporan, eksport, PDF), `mula.js` (toast, cache, permulaan).
+  - `js/` satu fail bagi setiap bahagian: `api.js` (sambungan server, data lalai), `akaun.js` (akses Pentadbiran ikut peranan portal), `pengumuman.js`, `umum.js` (tarikh, tab), `jadual.js` (jadual, lokasi, waktu), `kehadiran.js` (borang guru), `guru-kelas.js`, `tetapan.js`, `statistik.js`, `urus.js` (guru, kelas, PIN, CSV), `laporan.js` (laporan, eksport, PDF), `mula.js` (toast, cache, permulaan).
   - Susunan `<script>` dalam index.html penting: `api.js` dahulu, `mula.js` terakhir. Selepas ubah fail JS/CSS, naikkan `?v=` dalam index.html supaya telefon guru tidak guna salinan lama.
 - `index.html` halaman ujian log masuk.
 - `lib/leaflet/` Leaflet 1.9.4 (lesen BSD-2, lihat `lib/leaflet/LICENSE`) untuk peta lokasi. Jubin peta © OpenStreetMap contributors.

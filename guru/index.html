@@ -142,7 +142,9 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
   <form id="pDaftar" hidden>
    <h1>Daftar akaun</h1>
    <p id="dEmel"></p>
-   <label for="dNama">Nama penuh</label><input id="dNama" required maxlength="100" autocomplete="name">
+   <label for="dNama">Nama penuh</label><input id="dNama" required maxlength="100" autocomplete="name" list="dlNama">
+   <p id="dNamaNota" hidden style="font-size:13px;margin:6px 0 0;color:var(--lemah)">Pilih nama anda daripada senarai guru sekolah supaya Kehadiran Kelas mengenali anda.</p>
+   <datalist id="dlNama"></datalist>
    <label for="dJaw">Jawatan</label><input id="dJaw" maxlength="80" placeholder="cth. Guru Matematik, Ketua Panitia Sains">
    <div style="display:flex;gap:8px;margin-top:18px"><button class="btn b" id="dHantar">Hantar pendaftaran</button><button class="btn" type="button" data-batal>Batal</button></div>
    <p style="font-size:13px;margin:14px 0 0">Pendaftaran akan disahkan oleh PK Pentadbiran sebelum anda boleh masuk.</p>
@@ -230,6 +232,11 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
    <section id="hAkaun" hidden>
     <h2>Akaun saya</h2><p class="sub">Satu akaun boleh digunakan pada <span id="maxP">2</span> peranti.</p>
     <div class="kad" id="profil"></div>
+    <div class="kad" id="kNama" hidden>
+     <h3 class="kh">Nama rasmi</h3><p>Nama ini dipaparkan dalam Kehadiran Kelas. Pilih nama anda daripada senarai guru sekolah.</p>
+     <div class="alat2" style="margin:8px 0 0"><input id="aNama" list="dlNama" maxlength="100" autocomplete="off" aria-label="Nama rasmi" style="flex:1;min-width:220px"><button class="btn b" type="button" id="aNamaSimpan">Simpan nama</button></div>
+     <div class="msg amb" id="aNamaNota" hidden style="margin-top:10px">Nama anda belum sepadan dengan senarai guru. Kehadiran Kelas tidak dapat merekod nama anda sehingga anda memilih nama daripada senarai.</div>
+    </div>
     <h3 style="margin:22px 0 10px">Peranti yang sedang log masuk</h3>
     <div id="peranti"></div>
    </section>
@@ -316,11 +323,21 @@ function butangGoogle(){
 }
 $('bLain').onclick=()=>{semuaAkaun=true;$('bLain').hidden=true;butangGoogle()};
 
+/* nama rasmi guru (senarai Teachers Kehadiran Kelas) */
+const normNama=s=>String(s||'').toUpperCase().replace(/^\s*(CIKGU|CG\.?|PN\.?|EN\.?|PUAN|ENCIK|CIK|DR\.?|USTAZ|USTAZAH)\s+/,'').replace(/\s+/g,' ').trim();
+function isiSenaraiNama(L){$('dlNama').innerHTML=(L||[]).map(n=>`<option value="${esc(n)}">`).join('')}
+/* selepas log masuk, kembali ke alat yang menghantar ke sini (cth. Kehadiran Kelas) */
+function kembaliKeAlat(){
+ let b=null;try{b=sessionStorage.getItem('rg_balik');sessionStorage.removeItem('rg_balik')}catch(e){}
+ if(!b)return false;
+ try{const u=new URL(b,location.href),asas=location.pathname.replace(/[^/]*$/,'');if(u.origin===location.origin&&u.pathname.startsWith(asas)&&u.pathname!==location.pathname){location.replace(u.href);return true}}catch(e){}
+ return false;
+}
 async function dariGoogle(r){
  cred=r.credential;$('gRalat').hidden=true;$('gbtn').style.opacity='.5';
  try{
   const j=await api('google',{credential:cred,perantiId:perantiId(),peranti:namaPeranti()});
-  if(j.status==='baru'){panel('pDaftar');$('dEmel').textContent=j.email;$('dNama').value=j.nama||'';$('dNama').focus();return}
+  if(j.status==='baru'){panel('pDaftar');$('dEmel').textContent=j.email;isiSenaraiNama(j.namaRasmi);$('dNamaNota').hidden=!(j.namaRasmi&&j.namaRasmi.length);$('dNama').value=j.nama||'';$('dNama').focus();return}
   selesai(j);
  }catch(e){ralat(e.message)}finally{$('gbtn').style.opacity=''}
 }
@@ -331,7 +348,7 @@ $('pDaftar').onsubmit=async ev=>{
  finally{siap(b)}
 };
 function selesai(j){
- if(j.token){LS.set('rg_token',j.token);C.kosong();saya=j.pengguna;C.set('saya',saya);masukApp();return}
+ if(j.token){LS.set('rg_token',j.token);C.kosong();saya=j.pengguna;C.set('saya',saya);if(kembaliKeAlat())return;masukApp();return}
  const T={menunggu:'Menunggu kelulusan',ditolak:'Pendaftaran tidak diluluskan',digantung:'Akaun digantung'};
  panel('pStatus');$('sTajuk').textContent=T[j.status]||'Status akaun';$('sMesej').textContent=j.mesej||'';
 }
@@ -387,10 +404,11 @@ function lukisGuru(){
   const diri=g.email===saya.email;
   const pilih=bolehTukar&&g.status==='aktif'&&!diri?`<select data-peranan="${esc(g.email)}" aria-label="Peranan">${Object.entries(PERANAN).filter(([k])=>k!=='admin'||saya.peranan==='admin').map(([k,v])=>`<option value="${k}"${k===g.peranan?' selected':''}>${v}</option>`).join('')}</select>`:'';
   let b='';
+  if(bolehLulus&&['aktif','menunggu'].includes(g.status))b+=`<button class="btn s" data-x="nama" data-e="${esc(g.email)}">Nama</button>`;
   if(bolehLulus&&!diri){
-   if(g.status==='menunggu')b=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Lulus</button><button class="btn s no" data-x="tolak" data-e="${esc(g.email)}">Tolak</button>`;
-   else if(g.status==='aktif')b=`<button class="btn s" data-x="setSemulaPeranti" data-e="${esc(g.email)}">Set semula peranti</button><button class="btn s no" data-x="gantung" data-e="${esc(g.email)}">Gantung</button>`;
-   else b=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Aktifkan</button>`;
+   if(g.status==='menunggu')b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Lulus</button><button class="btn s no" data-x="tolak" data-e="${esc(g.email)}">Tolak</button>`;
+   else if(g.status==='aktif')b+=`<button class="btn s" data-x="setSemulaPeranti" data-e="${esc(g.email)}">Set semula peranti</button><button class="btn s no" data-x="gantung" data-e="${esc(g.email)}">Gantung</button>`;
+   else b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Aktifkan</button>`;
   }
   return `<div class="row"><div><b>${esc(g.nama||'(tiada nama)')}</b><span class="pill ${esc(g.status)}">${esc(g.status)}</span><div class="m">${esc(g.email)}${g.jawatan?' · '+esc(g.jawatan):''} · ${esc(PERANAN[g.peranan]||g.peranan)}</div></div><div class="act">${pilih}${b}</div></div>`}).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>');
 }
@@ -399,6 +417,14 @@ $('cari').oninput=lukisGuru;
 $('senarai').addEventListener('click',async e=>{
  const b=e.target.closest('button[data-x]');if(!b)return;
  const x=b.dataset.x,em=b.dataset.e,g=guru.find(v=>v.email===em)||{};
+ if(x==='nama'){
+  const n=prompt(`Nama rasmi untuk ${g.nama||em}.\nTaip nama seperti dalam senarai guru Kehadiran Kelas.`,g.nama||'');
+  if(n===null||!n.trim())return;
+  sibuk(b);
+  try{const r=await api('tukarNama',{token:tok(),email:em,nama:n.trim()});if(em===saya.email){saya=Object.assign({},saya,{nama:r.guru.nama});C.set('saya',saya);$('uNama').textContent=saya.nama}toast('Nama dikemas kini','ok');await muatGuru(true)}
+  catch(err){toast(err.message,'no');siap(b)}
+  return;
+ }
  const soal={tolak:`Tolak pendaftaran ${g.nama}?`,gantung:`Gantung akaun ${g.nama}? Semua peranti akan dilog keluar.`,setSemulaPeranti:`Log keluar ${g.nama} dari semua peranti?`}[x];
  if(soal&&!confirm(soal))return;
  sibuk(b);
@@ -625,7 +651,22 @@ $('fTetapan').onsubmit=async ev=>{
 function lukisPeranti(p){
  isi($('peranti'),p.map(d=>`<div class="row"><div><b>${esc(d.nama||'Peranti')}</b>${d.ini?'<span class="pill aktif">peranti ini</span>':''}<div class="m">Aktif terakhir ${esc(new Date(d.terakhir).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}))}</div></div><div class="act">${d.ini?'':`<button class="btn s no" data-buang="${esc(d.id)}">Log keluar peranti</button>`}</div></div>`).join(''));
 }
+async function muatNamaRasmi(){
+ try{
+  const L=(await api('namaRasmi',{token:tok()})).senarai||[];
+  isiSenaraiNama(L);$('kNama').hidden=!L.length;if(!L.length)return;
+  if(document.activeElement!==$('aNama'))$('aNama').value=saya.nama||'';
+  $('aNamaNota').hidden=L.some(n=>normNama(n)===normNama(saya.nama));
+ }catch(e){$('kNama').hidden=true}
+}
+$('aNamaSimpan').onclick=async()=>{
+ const b=$('aNamaSimpan'),nama=$('aNama').value.trim();if(!nama)return void toast('Sila isi nama','no');
+ sibuk(b,'Menyimpan...');
+ try{const r=await api('tukarNama',{token:tok(),nama});saya=Object.assign({},saya,{nama:r.guru.nama});C.set('saya',saya);$('aNama').value=saya.nama;$('aNamaNota').hidden=true;$('uNama').textContent=saya.nama;muatAkaun();toast('Nama disimpan','ok')}
+ catch(e){toast(e.message,'no')}finally{siap(b)}
+};
 async function muatAkaun(){
+ muatNamaRasmi();
  $('profil').innerHTML=`<b style="font-size:17px">${esc(saya.nama)}</b><div style="color:var(--lemah)">${esc(saya.email)}</div><div style="margin-top:6px">${esc(saya.jawatan||'')}${saya.jawatan?' · ':''}${esc(PERANAN[saya.peranan]||saya.peranan)}</div>`;
  const simpan=C.get('peranti');if(simpan)lukisPeranti(simpan);else tunggu($('peranti'),2);
  try{const p=(await api('peranti',{token:tok()})).peranti;C.set('peranti',p);lukisPeranti(p)}

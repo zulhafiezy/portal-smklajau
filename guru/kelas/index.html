@@ -63,7 +63,7 @@
             }
         }
     </script>
-    <link rel="stylesheet" href="kelas.css?v=1">
+    <link rel="stylesheet" href="kelas.css?v=2">
 </head>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
@@ -160,7 +160,8 @@
                         <div>
                             <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">1. Pilih Nama Cikgu <span class="text-rose-500">*</span></label>
                             <select id="select-guru" onchange="saveRememberedTeacher()" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-brand-500 focus:bg-white focus:outline-none transition shadow-sm"><option value="">-- Sila Pilih Nama Cikgu --</option></select>
-                            <label class="flex items-center gap-2 mt-2 text-[13px] font-semibold text-slate-600"><input type="checkbox" id="remember-guru" onchange="saveRememberedTeacher()" class="w-4 h-4">Ingat nama saya pada peranti ini</label>
+                            <p id="nama-portal-nota" class="hidden mt-2 text-[13px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"><i class="fa-solid fa-circle-info mr-1"></i>Nama dalam akaun portal anda tiada dalam senarai guru. Pilih nama rasmi anda di <a href="../#akaun" class="underline font-bold">Ruang Guru &gt; Akaun saya</a>.</p>
+                            <label class="hidden items-center gap-2 mt-2 text-[13px] font-semibold text-slate-600"><input type="checkbox" id="remember-guru" onchange="saveRememberedTeacher()" class="w-4 h-4">Ingat nama saya pada peranti ini</label>
                         </div>
                         <div>
                             <label class="block text-sm font-bold text-slate-700 uppercase tracking-wider mb-1.5">2. Pilih Kelas <span class="text-rose-500">*</span></label>
@@ -303,21 +304,10 @@
                     <div class="max-w-md mx-auto my-6 sm:my-10 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-8 rounded-3xl shadow-2xl border border-slate-800 space-y-5">
                         <div class="text-center space-y-2">
                             <div class="w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto shadow-lg shadow-amber-500/30"><i class="fa-solid fa-user-shield"></i></div>
-                            <h2 class="text-xl font-black text-white">Log Masuk Pentadbir</h2>
-                            <p class="text-[13px] text-slate-400">Hanya pengguna berdaftar boleh mengakses panel ini.</p>
+                            <h2 class="text-xl font-black text-white">Untuk Pentadbir Sahaja</h2>
+                            <p class="text-[13px] text-slate-400">Tab ini dibuka untuk PK, PK Pentadbiran dan Pengetua. Peranan diurus di Ruang Guru &gt; Urus guru.</p>
                         </div>
-                        <form onsubmit="handleLogin(event)" class="space-y-3">
-                            <div>
-                                <label class="block text-[13px] font-bold text-slate-300 uppercase tracking-wider mb-1">Username</label>
-                                <input type="text" id="login-username" required autocomplete="username" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none transition" placeholder="Masukkan username">
-                            </div>
-                            <div>
-                                <label class="block text-[13px] font-bold text-slate-300 uppercase tracking-wider mb-1">Kata Laluan</label>
-                                <input type="password" id="login-password" required autocomplete="current-password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:ring-2 focus:ring-amber-500 focus:border-amber-500 focus:outline-none transition" placeholder="••••••••">
-                            </div>
-                            <div id="login-error" class="hidden bg-rose-500/20 border border-rose-500/50 text-rose-300 text-[13px] font-bold p-2.5 rounded-xl items-center space-x-1.5"><i class="fa-solid fa-circle-exclamation"></i><span id="login-error-text"></span></div>
-                            <button type="submit" id="login-btn" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-extrabold py-3 rounded-xl shadow-lg transition flex items-center justify-center space-x-2"><i class="fa-solid fa-right-to-bracket"></i><span>Log Masuk</span></button>
-                        </form>
+                        <a href="../" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-extrabold py-3 rounded-xl shadow-lg transition flex items-center justify-center"><i class="fa-solid fa-arrow-left mr-2"></i>Kembali ke Ruang Guru</a>
                         
                     </div>
                 </div>
@@ -767,17 +757,17 @@
         </div>
     </div>
 
-    <script src="js/api.js?v=1"></script>
-    <script src="js/akaun.js?v=1"></script>
-    <script src="js/pengumuman.js?v=1"></script>
-    <script src="js/umum.js?v=1"></script>
-    <script src="js/jadual.js?v=1"></script>
-    <script src="js/kehadiran.js?v=1"></script>
-    <script src="js/guru-kelas.js?v=1"></script>
-    <script src="js/tetapan.js?v=1"></script>
-    <script src="js/statistik.js?v=1"></script>
-    <script src="js/urus.js?v=1"></script>
-    <script src="js/laporan.js?v=1"></script>
-    <script src="js/mula.js?v=1"></script>
+    <script src="js/api.js?v=2"></script>
+    <script src="js/akaun.js?v=2"></script>
+    <script src="js/pengumuman.js?v=2"></script>
+    <script src="js/umum.js?v=2"></script>
+    <script src="js/jadual.js?v=2"></script>
+    <script src="js/kehadiran.js?v=2"></script>
+    <script src="js/guru-kelas.js?v=2"></script>
+    <script src="js/tetapan.js?v=2"></script>
+    <script src="js/statistik.js?v=2"></script>
+    <script src="js/urus.js?v=2"></script>
+    <script src="js/laporan.js?v=2"></script>
+    <script src="js/mula.js?v=2"></script>
 </body>
 </html>

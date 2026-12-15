@@ -2,21 +2,25 @@
 // Fail ini sebahagian daripada guru/kelas/. Dimuat mengikut susunan dalam index.html.
 
 // ================= AUTH =================
-        function loadSession() {
-    try {
-        const s = JSON.parse(sessionStorage.getItem('session_v2') || 'null');
-        if (s && s.token) { currentUser = s.user; authToken = s.token; return true; }
-    } catch(e) {}
-    return false;
+// Akses tab Pentadbiran ikut peranan portal (PK, PK Pentadbiran, Pengetua, Admin).
+// Tiada lagi username dan kata laluan berasingan.
+function loadSession() {
+    if (!portalSaya || !portalSaya.staf) return false;
+    currentUser = {
+        username: '',
+        name: portalSaya.nama || '',
+        position: portalSaya.jawatan || '',
+        role: portalSaya.peranan === 'admin' ? 'admin' : 'pentadbir'
+    };
+    authToken = PORTAL_TOKEN;
+    return true;
 }
-function saveSession() {
-    try { sessionStorage.setItem('session_v2', JSON.stringify({ user: currentUser, token: authToken })); } catch(e) {}
-}
+function saveSession() {}
 function clearSession() {
     authToken = null; adminLoaded = false; adminPins = {}; appData.validPinPool = []; appData.users = [];
-    try { sessionStorage.removeItem('session_v2'); } catch(e) {}
 }
-function endSession() { currentUser = null; clearSession(); showLoginScreen(); }
+// Sesi portal tamat atau akaun digantung: log masuk semula di Ruang Guru
+function endSession() { currentUser = null; clearSession(); keRuangGuru(); }
 async function loadAdminData() {
     if (!authToken) return;
     try {
@@ -28,8 +32,10 @@ async function loadAdminData() {
     } catch (e) { showToast(e.message, 'error'); }
 }
 
+// Borang log masuk lama tidak digunakan lagi (log masuk melalui Ruang Guru)
 async function handleLogin(event) {
     event.preventDefault();
+    return;
     const btn = document.getElementById('login-btn');
     const username = document.getElementById('login-username').value.trim().toLowerCase();
     const password = document.getElementById('login-password').value;
@@ -67,23 +73,19 @@ async function handleLogin(event) {
 function initStatsFiltersIfEmpty() { if (!statsFilters.from) initStatsFilters(); }
 function logoutAdmin() {
     showCustomConfirmModal({
-        title: "Log Keluar?",
-        message: "Anda akan dikembalikan ke skrin log masuk.",
-        actionText: "Ya, Log Keluar",
-        actionClass: "bg-rose-600 hover:bg-rose-700",
-        onConfirm: () => {
-            currentUser = null;
-            clearSession();
-            showLoginScreen();
-            showToast("Anda telah log keluar.", "info");
-        }
+        title: "Kembali ke Ruang Guru?",
+        message: "Log keluar dibuat di Ruang Guru > Akaun saya.",
+        actionText: "Ya, Kembali",
+        actionClass: "bg-indigo-600 hover:bg-indigo-700",
+        onConfirm: () => { location.href = '../'; }
     });
 }
 function showLoginScreen() {
     document.getElementById('admin-login-screen').classList.remove('hidden');
     document.getElementById('admin-panel').classList.add('hidden');
-    const usernameInput = document.getElementById('login-username');
-    if (usernameInput && !document.getElementById('tab-admin').classList.contains('hidden')) setTimeout(() => usernameInput.focus(), 300);
+    // Guru biasa tidak perlu melihat tab Pentadbiran
+    const tabBtn = document.getElementById('btn-tab-admin');
+    if (tabBtn) tabBtn.classList.toggle('hidden', !!portalSaya && !portalSaya.staf);
 }
 function showAdminPanel() {
     document.getElementById('admin-login-screen').classList.add('hidden');
@@ -113,10 +115,10 @@ function renderUserBanner() {
     }
 }
 function updateAdminNavVisibility() {
-    const usersBtn = document.getElementById('admin-tab-users');
-    if (!usersBtn) return;
-    if (currentUser && currentUser.role === 'admin') usersBtn.classList.remove('hidden');
-    else usersBtn.classList.add('hidden');
+    // Pengguna dan kata laluan kini diurus di Ruang Guru > Urus guru
+    ['admin-tab-users', 'admin-tab-account'].forEach(id => {
+        const b = document.getElementById(id); if (b) b.classList.add('hidden');
+    });
 }
 
 // ================= USER MANAGEMENT =================
