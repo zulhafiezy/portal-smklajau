@@ -115,6 +115,13 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .petaS .dot{margin:0;background:var(--lemah)}.petaS.ok{color:var(--ok)}.petaS.ok .dot{background:var(--hijau);animation:denyut 2s infinite}.petaS.no{color:var(--no)}.petaS.no .dot{background:#ff5d7d}.petaS.amb{color:var(--amb)}.petaS.amb .dot{background:#f4b400}
 .pinU span{display:block;width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;animation:denyutB 2s infinite}
 .pinS span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fef102;color:#121833;font-weight:800;font-size:12px;border:2px solid #21409a;box-shadow:0 5px 14px #0005}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 18px}
+.kad h3.kh{margin:0 0 2px;font-size:16px}.kad .kh+p{margin:0 0 6px;color:var(--lemah);font-size:13px}
+.hint{display:block;font-size:12px;color:var(--lemah);margin-top:5px;line-height:1.4}
+#petaT{height:min(50vh,360px);background:var(--kad2);z-index:0}#petaT.leaflet-container{font:inherit}#petaT.gelap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
+.koord{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:4px 14px 14px}
+.simpanBar{position:sticky;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px;background:var(--kad);border:1px solid var(--garis);border-radius:16px;box-shadow:0 12px 30px #0a143826;z-index:5}
+.simpanBar span{color:var(--lemah);font-size:13px;margin-left:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -159,6 +166,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
    <button class="nav" data-hal="hadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Kehadiran saya</button>
    <button class="nav" data-hal="hadirguru" id="navHadirGuru" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Kehadiran guru</button>
    <button class="nav" data-hal="urus" id="navUrus" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Urus guru<span class="bil" id="bilMenunggu" hidden></span></button>
+   <button class="nav" data-hal="tetapan" id="navTetapan" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Tetapan</button>
    <button class="nav" data-hal="akaun"><svg class="i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Akaun saya</button>
    <div class="sp"></div>
    <button class="nav" id="bTema" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Tukar tema</span></button>
@@ -195,6 +203,30 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
     <input class="cari" id="cari" type="search" placeholder="Cari nama atau e-mel">
     <div id="senarai"></div>
    </section>
+   <section id="hTetapan" hidden>
+    <h2>Tetapan</h2><p class="sub">Hanya super admin boleh mengubah tetapan ini. Perubahan berkuat kuasa serta-merta untuk semua guru.</p>
+    <div id="tRalat"></div>
+    <form id="fTetapan" novalidate>
+     <div class="kad"><h3 class="kh">Kehadiran guru</h3><p>Peraturan clock in dan clock out.</p>
+      <div class="tgrid">
+       <div><label for="tLewat">Dikira lewat selepas</label><input type="time" id="tLewat" required><span class="hint">Clock in selepas masa ini ditanda lewat.</span></div>
+       <div><label for="tRadius">Radius kawasan sekolah (meter)</label><input type="number" id="tRadius" min="10" max="2000" step="0.01" inputmode="decimal" required><span class="hint">Bulatan biru pada peta.</span></div>
+       <div><label for="tTol">Kelonggaran GPS (meter)</label><input type="number" id="tTol" min="0" max="100" step="1" inputmode="numeric" required><span class="hint">Jarak tambahan di luar radius untuk ralat GPS. 0 bermaksud tiada kelonggaran.</span></div>
+       <div><label for="tKet">Ketepatan GPS paling lemah (meter)</label><input type="number" id="tKet" min="20" max="1000" step="1" inputmode="numeric" required><span class="hint">Lokasi yang kurang tepat daripada ini ditolak.</span></div>
+      </div>
+     </div>
+     <div class="kad petaK">
+      <div class="petaH"><b>Lokasi sekolah</b><button class="btn s" type="button" id="tLokasiSaya">Guna lokasi saya sekarang</button></div>
+      <div id="petaT" role="application" aria-label="Peta lokasi sekolah"></div>
+      <p class="hint" style="padding:10px 14px 0;margin:0">Seret penanda SL atau klik pada peta untuk alih pusat sekolah. Garis putus-putus ialah had sebenar (radius + kelonggaran GPS).</p>
+      <div class="koord"><div><label for="tLat">Latitud</label><input type="number" id="tLat" step="0.0000001" min="-90" max="90" inputmode="decimal" required></div><div><label for="tLng">Longitud</label><input type="number" id="tLng" step="0.0000001" min="-180" max="180" inputmode="decimal" required></div></div>
+     </div>
+     <div class="kad"><h3 class="kh">Akaun guru</h3><p>Had peranti bagi setiap akaun (super admin tidak terhad).</p>
+      <div class="tgrid"><div><label for="tPeranti">Bilangan peranti</label><input type="number" id="tPeranti" min="1" max="10" step="1" inputmode="numeric" required></div></div>
+     </div>
+     <div class="simpanBar"><button class="btn b" id="tSimpan">Simpan tetapan</button><button class="btn" type="button" id="tBatal">Batal perubahan</button><span id="tNota"></span></div>
+    </form>
+   </section>
    <section id="hAkaun" hidden>
     <h2>Akaun saya</h2><p class="sub">Satu akaun boleh digunakan pada <span id="maxP">2</span> peranti.</p>
     <div class="kad" id="profil"></div>
@@ -210,7 +242,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 const API_URL='https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5nVNIBMeRB9vxigfldBwcsG6qwuH8htXYroOYfwIJv9/exec';   // URL /exec Apps Script
 const CLIENT_ID='772270016705-otee1vcghu4sh9taifqsgmor9vabpvln.apps.googleusercontent.com';
 const DOMAIN='moe-dl.edu.my';
-const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:86.64};   // lalai; pelayan menghantar nilai sebenar
+const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:86.64,toleransi:20,ketepatanMaks:300};   // lalai; pelayan menghantar nilai sebenar
 const TOOLS=[
  {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
  {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:''},
@@ -233,7 +265,7 @@ let janjiLF=null,peta=null,lap={},pantau=null,posTerakhir=null,posMasa=0;   // p
 /* tema */
 const gelap=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const tema=LS.get('smklajau-tema');if(tema)document.documentElement.dataset.theme=tema;
-$('bTema').onclick=()=>{const t=gelap()?'light':'dark';document.documentElement.dataset.theme=t;LS.set('smklajau-tema',t);$('peta').classList.toggle('gelap',gelap())};
+$('bTema').onclick=()=>{const t=gelap()?'light':'dark';document.documentElement.dataset.theme=t;LS.set('smklajau-tema',t);$('peta').classList.toggle('gelap',gelap());$('petaT').classList.toggle('gelap',gelap())};
 
 const perantiId=()=>{let id=LS.get('rg_peranti');if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'').slice(0,20);LS.set('rg_peranti',id)}return id};
 const namaPeranti=()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad|Macintosh.*Mobile/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Peranti';const br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'Pelayar';return os+' · '+br};
@@ -312,6 +344,7 @@ function masukApp(){
  $('uNama').textContent=saya.nama||saya.email;$('uPeranan').textContent=PERANAN[saya.peranan]||saya.peranan;
  $('navUrus').hidden=![...LULUS,...TUKAR].includes(saya.peranan);
  $('navHadirGuru').hidden=!LIHAT_HADIR.includes(saya.peranan);
+ $('navTetapan').hidden=saya.peranan!=='admin';
  const h=new Date().getHours();
  $('salam').textContent=(h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam')+', '+(saya.nama||'Cikgu').split(' ').slice(0,2).join(' ');
  $('hari').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -321,17 +354,17 @@ function masukApp(){
  if(!$('navUrus').hidden){lencana();muatGuru(true)}
  halKini='';laluan();
 }
-const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',urus:'hUrus',akaun:'hAkaun'};
+const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',urus:'hUrus',tetapan:'hTetapan',akaun:'hAkaun'};
 function laluan(){
  const h=(location.hash.slice(1)||'utama');const hal=SEKSYEN[h]?h:'utama';
- if((hal==='urus'&&$('navUrus').hidden)||(hal==='hadirguru'&&$('navHadirGuru').hidden))return void(location.hash='utama');
+ if((hal==='urus'&&$('navUrus').hidden)||(hal==='hadirguru'&&$('navHadirGuru').hidden)||(hal==='tetapan'&&$('navTetapan').hidden))return void(location.hash='utama');
  Object.entries(SEKSYEN).forEach(([k,id])=>$(id).hidden=k!==hal);
  if(hal!==halKini){const el=$(SEKSYEN[hal]);el.classList.remove('masuk');void el.offsetWidth;el.classList.add('masuk');window.scrollTo(0,0)}
  if(hal!=='utama')tutupPeta();
  halKini=hal;
  document.querySelectorAll('.nav[data-hal]').forEach(n=>n.setAttribute('aria-current',n.dataset.hal===hal));
  $('side').classList.remove('buka');
- if(hal==='urus')muatGuru();if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();
+ if(hal==='urus')muatGuru();if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();if(hal==='tetapan')muatTetapan();
 }
 document.querySelectorAll('.nav[data-hal]').forEach(n=>n.onclick=()=>{location.hash=n.dataset.hal});
 addEventListener('hashchange',()=>{if(saya)laluan()});
@@ -381,7 +414,7 @@ $('senarai').addEventListener('change',async e=>{
 const hariIniKL=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 const tglPapar=t=>new Date(t+'T00:00:00').toLocaleDateString('ms-MY',{weekday:'short',day:'numeric',month:'short'});
 let hadir=C.get('hadir'),hadirMasa=0,janjiMula=null;
-function tetapanSek(t){if(!t)return;if(isFinite(t.lat)&&isFinite(t.lng)&&t.lat!==null){SEKOLAH.lat=+t.lat;SEKOLAH.lng=+t.lng}if(+t.radius>0)SEKOLAH.radius=+t.radius;if(peta)lukisSekolah()}
+function tetapanSek(t){if(!t)return;if(isFinite(t.lat)&&isFinite(t.lng)&&t.lat!==null){SEKOLAH.lat=+t.lat;SEKOLAH.lng=+t.lng}if(+t.radius>0)SEKOLAH.radius=+t.radius;if(isFinite(t.toleransi)&&t.toleransi!==null)SEKOLAH.toleransi=+t.toleransi;if(+t.ketepatanMaks>0)SEKOLAH.ketepatanMaks=+t.ketepatanMaks;if(peta)lukisSekolah()}
 if(hadir)tetapanSek(hadir.tetapan);
 function setHadir(j){hadir={hariIni:j.hariIni,sejarah:j.sejarah||[],tetapan:j.tetapan};hadirMasa=Date.now();C.set('hadir',hadir);tetapanSek(j.tetapan)}
 const hariIniSah=()=>hadir&&hadir.hariIni&&hadir.hariIni.tarikh===hariIniKL()?hadir.hariIni:null;
@@ -466,10 +499,11 @@ $('jPeta').onclick=()=>$('petaK').hidden?bukaPeta():tutupPeta();
 function lukisSekolah(){
  const L=window.L,ll=[SEKOLAH.lat,SEKOLAH.lng];
  if(!lap.sek){
+  lap.had=L.circle(ll,{radius:SEKOLAH.radius+SEKOLAH.toleransi,color:'#21409a',weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(peta);
   lap.sek=L.circle(ll,{radius:SEKOLAH.radius,color:'#21409a',weight:2,fillColor:'#3a5fd6',fillOpacity:.16}).addTo(peta);
   lap.sekPin=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinS',html:'<span>SL</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(peta);
- }else{lap.sek.setLatLng(ll).setRadius(SEKOLAH.radius);lap.sekPin.setLatLng(ll)}
- lap.sekPin.unbindTooltip().bindTooltip('SMK Lajau · kawasan clock in '+SEKOLAH.radius+' m',{direction:'top',offset:[0,-16]});
+ }else{lap.sek.setLatLng(ll).setRadius(SEKOLAH.radius);lap.had.setLatLng(ll).setRadius(SEKOLAH.radius+SEKOLAH.toleransi);lap.sekPin.setLatLng(ll)}
+ lap.sekPin.unbindTooltip().bindTooltip('SMK Lajau · kawasan clock in '+SEKOLAH.radius+' m (+'+SEKOLAH.toleransi+' m kelonggaran GPS)',{direction:'top',offset:[0,-16]});
 }
 function mulaPantau(){
  if(!navigator.geolocation){statusPeta('Peranti ini tidak menyokong lokasi.','no');return}
@@ -488,9 +522,9 @@ function lukisSaya(c,fokus){
   lap.acc=L.circle(ll,{radius:acc,color:'#1a73e8',weight:1,fillColor:'#1a73e8',fillOpacity:.12}).addTo(peta);
   lap.saya=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinU',html:'<span></span>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(peta).bindTooltip('Anda di sini',{direction:'top',offset:[0,-10]});
  }else{lap.saya.setLatLng(ll);lap.acc.setLatLng(ll).setRadius(acc);lap.garis.setLatLngs([ll,sk])}
- const j=jarakM(SEKOLAH.lat,SEKOLAH.lng,c.latitude,c.longitude),dalam=j<=SEKOLAH.radius+Math.min(acc,50);
+ const j=jarakM(SEKOLAH.lat,SEKOLAH.lng,c.latitude,c.longitude),dalam=j<=SEKOLAH.radius+Math.min(acc,SEKOLAH.toleransi);
  lap.garis.setStyle({opacity:dalam?0:.9});
- if(acc>300)statusPeta('Lokasi kurang tepat. Hidupkan GPS atau keluar sebentar dari bangunan.','amb');
+if(acc>SEKOLAH.ketepatanMaks)statusPeta('Lokasi kurang tepat. Hidupkan GPS atau keluar sebentar dari bangunan.','amb');
  else if(dalam)statusPeta('Anda di dalam kawasan sekolah. Boleh clock in.','ok');
  else statusPeta('Anda kira-kira '+fmtJ(j)+' dari sekolah. Clock in hanya dalam bulatan biru.','no');
  $('petaKetepatan').textContent='Ketepatan GPS ±'+fmtJ(acc);
@@ -529,6 +563,62 @@ $('hgCsv').onclick=()=>{
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv=['Nama,E-mel,Jawatan,Masuk,Keluar,Lewat',...hg.map(g=>[g.nama,g.email,g.jawatan,g.masuk,g.keluar,g.lewat?'Ya':''].map(q).join(','))].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='kehadiran-guru-'+$('hgTarikh').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+
+/* tetapan (super admin) */
+let tAsal=null,petaT=null,lapT={};
+const TMEDAN={lewat:'tLewat',radius:'tRadius',toleransi:'tTol',ketepatanMaks:'tKet',lat:'tLat',lng:'tLng',maxDevices:'tPeranti'};
+function bacaBorang(){const o={};Object.entries(TMEDAN).forEach(([k,id])=>o[k]=k==='lewat'?$(id).value:$(id).value===''?'':Number($(id).value));return o}
+function isiBorang(t){tAsal=t;Object.entries(TMEDAN).forEach(([k,id])=>$(id).value=t[k]??'');ubahNota();lukisPetaT(true)}
+function ubahNota(){const u=tAsal&&JSON.stringify(bacaBorang())!==JSON.stringify(Object.fromEntries(Object.keys(TMEDAN).map(k=>[k,tAsal[k]])));$('tNota').textContent=u?'Ada perubahan belum disimpan':'';$('tBatal').disabled=!u}
+async function muatTetapan(){
+ $('tRalat').innerHTML='';$('fTetapan').hidden=false;
+ const simpan=C.get('tetapan');if(simpan)isiBorang(simpan);
+ try{const t=(await api('tetapan',{token:tok()})).tetapan;C.set('tetapan',t);if(!$('tNota').textContent)isiBorang(t)}
+ catch(e){
+  if(e.kod==='tiada_tindakan'){$('fTetapan').hidden=true;isi($('tRalat'),'<p class="kosong">Halaman Tetapan perlukan versi pelayan terbaharu. Tampal Kod.gs baharu dalam Apps Script dan deploy sebagai versi baharu, kemudian muat semula halaman ini.</p>')}
+  else if(!simpan)isi($('tRalat'),`<p class="kosong">${esc(e.message)}</p>`);else toast(e.message,'no');
+ }
+}
+async function lukisPetaT(fokus){
+ if(halKini!=='tetapan'&&!fokus)return;
+ let L;try{L=await muatLeaflet()}catch(e){return}
+ const lat=Number($('tLat').value),lng=Number($('tLng').value),r=Number($('tRadius').value)||0,tol=Number($('tTol').value)||0;
+ if(!isFinite(lat)||!isFinite(lng)||$('tLat').value===''||$('tLng').value==='')return;
+ const ll=[lat,lng];
+ if(!petaT){
+  petaT=L.map('petaT').setView(ll,18);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(petaT);
+  lapT.had=L.circle(ll,{radius:r+tol,color:'#9f0e45',weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(petaT);
+  lapT.sek=L.circle(ll,{radius:r,color:'#21409a',weight:2,fillColor:'#3a5fd6',fillOpacity:.18,interactive:false}).addTo(petaT);
+  lapT.pin=L.marker(ll,{draggable:true,autoPan:true,icon:L.divIcon({className:'pinS',html:'<span>SL</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(petaT).bindTooltip('Seret untuk alih pusat sekolah',{direction:'top',offset:[0,-16]});
+  const set=p=>{$('tLat').value=p.lat.toFixed(7);$('tLng').value=p.lng.toFixed(7);lukisPetaT();ubahNota()};
+  lapT.pin.on('drag',e=>{const p=e.target.getLatLng();lapT.sek.setLatLng(p);lapT.had.setLatLng(p)});
+  lapT.pin.on('dragend',e=>set(e.target.getLatLng()));
+  petaT.on('click',e=>set(e.latlng));
+ }
+ $('petaT').classList.toggle('gelap',gelap());
+ lapT.pin.setLatLng(ll);lapT.sek.setLatLng(ll).setRadius(r);lapT.had.setLatLng(ll).setRadius(r+tol);
+ setTimeout(()=>{petaT.invalidateSize();if(fokus)petaT.fitBounds(lapT.had.getBounds(),{padding:[30,30],maxZoom:19})},60);
+}
+['tRadius','tTol','tLat','tLng'].forEach(id=>$(id).addEventListener('input',()=>{lukisPetaT();ubahNota()}));
+['tLewat','tKet','tPeranti'].forEach(id=>$(id).addEventListener('input',ubahNota));
+$('tBatal').onclick=()=>{if(tAsal)isiBorang(tAsal)};
+$('tLokasiSaya').onclick=()=>{
+ const b=$('tLokasiSaya');sibuk(b,'Mengesan lokasi...');
+ lokasi().then(c=>{$('tLat').value=c.latitude.toFixed(7);$('tLng').value=c.longitude.toFixed(7);lukisPetaT(true);ubahNota();
+  toast(c.accuracy>30?'Ketepatan ±'+Math.round(c.accuracy)+' m. Semak kedudukan penanda pada peta.':'Lokasi diisi. Semak sebelum simpan.',c.accuracy>30?'no':'ok')})
+ .catch(e=>toast(e.message,'no')).finally(()=>siap(b));
+};
+$('fTetapan').onsubmit=async ev=>{
+ ev.preventDefault();
+ const bad=Object.values(TMEDAN).map(id=>$(id)).find(i=>!i.checkValidity());
+ if(bad){bad.reportValidity();bad.focus();return}
+ const b=$('tSimpan');sibuk(b,'Menyimpan...');
+ try{const t=(await api('simpanTetapan',{token:tok(),tetapan:bacaBorang()})).tetapan;C.set('tetapan',t);isiBorang(t);tetapanSek(t);
+  if(hadir){hadir.tetapan=Object.assign({},hadir.tetapan,t);C.set('hadir',hadir)}
+  toast('Tetapan disimpan','ok')}
+ catch(e){toast(e.message,'no')}finally{siap(b);ubahNota()}
 };
 
 /* akaun saya */
