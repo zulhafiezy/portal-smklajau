@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Ruang Guru · SMK Lajau</title>
+<meta name="theme-color" content="#21409a">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <script src="https://accounts.google.com/gsi/client" async></script>
@@ -31,7 +34,6 @@ label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
 input,select{width:100%;padding:11px 12px;border:1px solid var(--garis);border-radius:12px;background:var(--kad2)}
 input:focus,select:focus{outline:2px solid var(--biru2);outline-offset:1px}
 .msg{border-radius:12px;padding:12px 14px;font-size:14px;margin:14px 0 0}.msg.ok{background:var(--okbg);color:var(--ok)}.msg.no{background:var(--nobg);color:var(--no)}.msg.amb{background:var(--ambbg);color:var(--amb)}
-.muat{display:grid;place-items:center;min-height:100vh;color:var(--lemah)}
 /* aplikasi */
 .shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
 .side{background:var(--kad);border-right:1px solid var(--garis);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
@@ -70,10 +72,55 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .alat2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.alat2 input{width:auto}
 @media (max-width:560px){.jam{grid-template-columns:1fr}.jam .btn{justify-content:center}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--teks);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:50}
+/* ===== gerak, muat & peta ===== */
+@keyframes naik{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes kilau{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes putar{to{transform:rotate(360deg)}}
+@keyframes jalur{0%{left:-35%;width:35%}60%{width:50%}100%{left:100%;width:35%}}
+@keyframes denyut{0%{box-shadow:0 0 0 0 #4fd58caa}70%{box-shadow:0 0 0 10px #4fd58c00}100%{box-shadow:0 0 0 0 #4fd58c00}}
+@keyframes denyutB{0%{box-shadow:0 0 0 0 #1a73e8aa}70%{box-shadow:0 0 0 16px #1a73e800}100%{box-shadow:0 0 0 0 #1a73e800}}
+@keyframes timbul{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
+.masuk{animation:naik .38s cubic-bezier(.2,.8,.2,1) both}
+.stag>*{animation:naik .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*38ms)}
+.sk{display:block;border-radius:9px;background:linear-gradient(90deg,var(--kad2) 30%,var(--garis) 50%,var(--kad2) 70%);background-size:200% 100%;animation:kilau 1.4s linear infinite}
+.sk.t2{background-image:linear-gradient(90deg,#ffffff14 30%,#ffffff33 50%,#ffffff14 70%)}
+.skrow{pointer-events:none}
+#prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
+#prog.on{opacity:1}#prog::before{content:"";position:absolute;top:0;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--kuning),var(--maroon));animation:jalur 1.1s ease-in-out infinite}
+.btn{transition:transform .15s,background-color .2s,box-shadow .2s,opacity .2s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px #0a143822}.btn:active:not(:disabled){transform:scale(.97);box-shadow:none}
+.btn.sibuk::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:putar .7s linear infinite;flex:none}
+.nav{transition:background-color .18s,color .18s,transform .15s}.nav:active{transform:scale(.98)}
+.t{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s}.t:hover{transform:translateY(-3px);box-shadow:0 14px 34px #0a14381f;border-color:var(--biru2)}
+.t .ib{transition:transform .25s}.t:hover .ib{transform:scale(1.08) rotate(-4deg)}
+.row{transition:border-color .2s,box-shadow .2s}.row:hover{border-color:var(--biru2)}
+.muat{display:grid;place-items:center;align-content:center;gap:14px;min-height:100vh;color:var(--lemah);font-weight:600}
+.muat .mono{animation:denyutK 1.6s ease-in-out infinite}
+@keyframes denyutK{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #fef10266}50%{transform:scale(1.06);box-shadow:0 0 0 14px #fef10200}}
+.toast{animation:timbul .25s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px #0005;max-width:min(92vw,460px)}
+.toast.ok::before,.toast.no::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:var(--hijau)}.toast.no::before{background:#ff5d7d}
+.toast.pergi{transition:opacity .3s,transform .3s;opacity:0;transform:translate(-50%,8px)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--kuning);margin-right:10px;vertical-align:.18em}.dot.on{background:#4fd58c;animation:denyut 2s infinite}
+#jKini{float:right;font-variant-numeric:tabular-nums;letter-spacing:.04em;color:#fff;opacity:.85}
+.jamB{display:flex;flex-direction:column;gap:8px}
+.jam .btn.jp{background:#ffffff17;border-color:#ffffff38;color:#fff;font-size:13px;padding:8px 14px;justify-content:center}
+.jam .btn.jp:hover{background:#ffffff2a}
+.jam{position:relative;overflow:hidden}.jam::after{content:"";position:absolute;right:-80px;top:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#fef10230,transparent 65%);pointer-events:none}
+.petaK{padding:0;overflow:hidden;margin-top:12px}
+.petaH{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--garis)}.petaH b{margin-right:auto}
+#peta{height:min(55vh,400px);background:var(--kad2);z-index:0}
+#peta.leaflet-container{font:inherit}
+#peta.gelap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
+.petaS{display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:14px;font-weight:600;flex-wrap:wrap}.petaS small{color:var(--lemah);font-weight:500;margin-left:auto}
+.petaS .dot{margin:0;background:var(--lemah)}.petaS.ok{color:var(--ok)}.petaS.ok .dot{background:var(--hijau);animation:denyut 2s infinite}.petaS.no{color:var(--no)}.petaS.no .dot{background:#ff5d7d}.petaS.amb{color:var(--amb)}.petaS.amb .dot{background:#f4b400}
+.pinU span{display:block;width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;animation:denyutB 2s infinite}
+.pinS span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fef102;color:#121833;font-weight:800;font-size:12px;border:2px solid #21409a;box-shadow:0 5px 14px #0005}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<div class="muat" id="vMuat">Memuatkan...</div>
+<div id="prog" aria-hidden="true"></div>
+<div class="muat" id="vMuat"><span class="mono">SL</span><span>Membuka Ruang Guru...</span></div>
 
 <!-- log masuk / daftar / status -->
 <div class="gate" id="vPintu" hidden>
@@ -121,7 +168,14 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
   <main>
    <section id="hUtama">
     <h2 id="salam"></h2><p class="sub" id="hari"></p>
-    <div class="jam" id="jam"><div><h3>Kehadiran hari ini</h3><div class="bsr" id="jStatus">...</div><p id="jInfo"></p></div><button class="btn" id="jBtn" type="button" hidden></button><div class="msg" id="jMsg" hidden></div></div>
+    <div class="jam" id="jam"><div><h3>Kehadiran hari ini <span id="jKini"></span></h3><div class="bsr" id="jStatus"><span class="sk t2" style="display:inline-block;width:190px;height:30px;vertical-align:middle"></span></div><p id="jInfo">&nbsp;</p></div>
+     <div class="jamB"><button class="btn" id="jBtn" type="button" hidden></button><button class="btn s jp" id="jPeta" type="button"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Lihat peta</span></button></div>
+     <div class="msg" id="jMsg" hidden></div></div>
+    <div class="kad petaK" id="petaK" hidden>
+     <div class="petaH"><b>Kawasan sekolah dan lokasi anda</b><button class="btn s" type="button" data-fly="sek">Sekolah</button><button class="btn s" type="button" data-fly="saya">Saya</button><button class="btn s" type="button" data-fly="semua">Kedua-dua</button></div>
+     <div id="peta" role="application" aria-label="Peta lokasi"></div>
+     <div class="petaS" id="petaS"><span class="dot"></span><span id="petaTeks">Memuatkan peta...</span><small id="petaKetepatan"></small></div>
+    </div>
     <div id="alat"></div>
    </section>
    <section id="hHadir" hidden>
@@ -156,6 +210,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 const API_URL='https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5nVNIBMeRB9vxigfldBwcsG6qwuH8htXYroOYfwIJv9/exec';   // URL /exec Apps Script
 const CLIENT_ID='772270016705-otee1vcghu4sh9taifqsgmor9vabpvln.apps.googleusercontent.com';
 const DOMAIN='moe-dl.edu.my';
+const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:200};   // lalai; pelayan menghantar nilai sebenar
 const TOOLS=[
  {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
  {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:''},
@@ -167,33 +222,58 @@ const TOOLS=[
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+/* simpanan data terakhir: halaman dibuka serta-merta, kemudian dikemas kini di latar */
+const C={get(k){try{const v=JSON.parse(LS.get('rg_c_'+k));return v?v.d:null}catch(e){return null}},set(k,d){LS.set('rg_c_'+k,JSON.stringify({t:Date.now(),d}))},
+ kosong(){try{Object.keys(localStorage).filter(k=>k.startsWith('rg_c_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}};
 const PERANAN={guru:'Guru',penyemak_rph:'Penyemak e-RPH',pk:'Penolong Kanan',pk_pentadbiran:'PK Pentadbiran',pengetua:'Pengetua',admin:'Super admin'};
 const LULUS=['pk_pentadbiran','admin'],TUKAR=['pengetua','admin'],LIHAT_HADIR=['pk','pk_pentadbiran','pengetua','admin'];
-let saya=null,cred=null,semuaAkaun=false,guru=[],tapis='menunggu';
+let saya=null,cred=null,semuaAkaun=false,guru=C.get('guru')||[],tapis='menunggu',halKini='';
+let janjiLF=null,peta=null,lap={},pantau=null,posTerakhir=null,posMasa=0;   // peta
 
 /* tema */
+const gelap=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 const tema=LS.get('smklajau-tema');if(tema)document.documentElement.dataset.theme=tema;
-$('bTema').onclick=()=>{const gelap=document.documentElement.dataset.theme?document.documentElement.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;const t=gelap?'light':'dark';document.documentElement.dataset.theme=t;LS.set('smklajau-tema',t)};
+$('bTema').onclick=()=>{const t=gelap()?'light':'dark';document.documentElement.dataset.theme=t;LS.set('smklajau-tema',t);$('peta').classList.toggle('gelap',gelap())};
 
 const perantiId=()=>{let id=LS.get('rg_peranti');if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now()).replace(/-/g,'').slice(0,20);LS.set('rg_peranti',id)}return id};
 const namaPeranti=()=>{const u=navigator.userAgent;const os=/iPhone/.test(u)?'iPhone':/iPad|Macintosh.*Mobile/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/Linux/.test(u)?'Linux':'Peranti';const br=/Edg\//.test(u)?'Edge':/CriOS|Chrome\//.test(u)?'Chrome':/FxiOS|Firefox/.test(u)?'Firefox':/Safari/.test(u)?'Safari':'Pelayar';return os+' · '+br};
-const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)};
+const toast=(m,jenis)=>{document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast'+(jenis?' '+jenis:'');t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.classList.add('pergi');setTimeout(()=>t.remove(),320)},2800)};
 
+/* isi senarai: animasi masuk berperingkat hanya bila kandungan baharu muncul */
+function isi(el,html){
+ if(el._html===html)return;
+ const animasi=!el._html||el.dataset.sk==='1';
+ el._html=html;el.dataset.sk='';el.innerHTML=html;
+ if(animasi){el.classList.remove('stag');void el.offsetWidth;el.classList.add('stag');[...el.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,12)))}
+}
+const rangka=n=>Array.from({length:n},(_,i)=>`<div class="row skrow"><div><span class="sk" style="width:${38+(i*23)%35}%;height:15px"></span><span class="sk" style="width:${55+(i*17)%35}%;height:11px;margin-top:9px"></span></div><span class="sk" style="width:96px;height:30px"></span></div>`).join('');
+function tunggu(el,n){el._html='';el.dataset.sk='1';el.classList.remove('stag');el.innerHTML=rangka(n||4)}
+
+/* butang sibuk: pusingan kecil + teks */
+function sibuk(b,teks){if(!b._asal)b._asal=b.innerHTML;b.disabled=true;b.classList.add('sibuk');if(teks)b.textContent=teks}
+function siap(b){b.disabled=false;b.classList.remove('sibuk');if(b._asal){b.innerHTML=b._asal;b._asal=null}}
+
+/* panggilan pelayan, dengan jalur kemajuan di atas skrin */
+let sedang=0;const prog=d=>{sedang=Math.max(0,sedang+d);$('prog').classList.toggle('on',sedang>0)};
 async function api(tindakan,data){
  if(!API_URL)throw Object.assign(new Error('API_URL belum ditetapkan dalam halaman ini.'),{kod:'tiada_api'});
- let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tindakan},data||{}))})}catch(e){throw Object.assign(new Error('Tidak dapat menghubungi pelayan. Semak sambungan internet.'),{kod:'rangkaian'})}
- const j=await r.json();
- if(!j.ok){if(j.kod==='perlu_masuk'||j.kod==='tidak_aktif'){LS.del('rg_token');saya=null;pintu()}throw Object.assign(new Error(j.mesej||'Ralat'),{kod:j.kod})}
- return j;
+ prog(1);const ab=new AbortController(),masa=setTimeout(()=>ab.abort(),30000);
+ try{
+  let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tindakan},data||{})),signal:ab.signal})}
+  catch(e){throw Object.assign(new Error(e.name==='AbortError'?'Pelayan lambat menjawab. Cuba lagi sebentar.':'Tidak dapat menghubungi pelayan. Semak sambungan internet.'),{kod:'rangkaian'})}
+  const j=await r.json();
+  if(!j.ok){if(j.kod==='perlu_masuk'||j.kod==='tidak_aktif'){LS.del('rg_token');C.kosong();saya=null;pintu()}throw Object.assign(new Error(j.mesej||'Ralat'),{kod:j.kod})}
+  return j;
+ }finally{clearTimeout(masa);prog(-1)}
 }
 const tok=()=>LS.get('rg_token');
 
 /* paparan */
-function papar(v){['vMuat','vPintu','vApp'].forEach(x=>$(x).hidden=x!==v)}
+function papar(v){['vMuat','vPintu','vApp'].forEach(x=>$(x).hidden=x!==v);const el=$(v);el.classList.remove('masuk');void el.offsetWidth;el.classList.add('masuk')}
 function panel(p){['pMasuk','pDaftar','pStatus'].forEach(x=>$(x).hidden=x!==p);$('gRalat').hidden=true}
 function ralat(m){$('gRalat').textContent=m;$('gRalat').hidden=false}
 
-function pintu(){papar('vPintu');panel('pMasuk');butangGoogle()}
+function pintu(){tutupPeta();papar('vPintu');panel('pMasuk');butangGoogle()}
 function butangGoogle(){
  if(!window.google||!google.accounts){setTimeout(butangGoogle,200);return}
  const o={client_id:CLIENT_ID,callback:dariGoogle,ux_mode:'popup',auto_select:false,itp_support:true};
@@ -205,21 +285,21 @@ function butangGoogle(){
 $('bLain').onclick=()=>{semuaAkaun=true;$('bLain').hidden=true;butangGoogle()};
 
 async function dariGoogle(r){
- cred=r.credential;$('gRalat').hidden=true;
+ cred=r.credential;$('gRalat').hidden=true;$('gbtn').style.opacity='.5';
  try{
   const j=await api('google',{credential:cred,perantiId:perantiId(),peranti:namaPeranti()});
   if(j.status==='baru'){panel('pDaftar');$('dEmel').textContent=j.email;$('dNama').value=j.nama||'';$('dNama').focus();return}
   selesai(j);
- }catch(e){ralat(e.message)}
+ }catch(e){ralat(e.message)}finally{$('gbtn').style.opacity=''}
 }
 $('pDaftar').onsubmit=async ev=>{
- ev.preventDefault();const b=$('dHantar');b.disabled=true;
+ ev.preventDefault();const b=$('dHantar');sibuk(b,'Menghantar...');
  try{selesai(await api('google',{credential:cred,nama:$('dNama').value.trim(),jawatan:$('dJaw').value.trim(),perantiId:perantiId(),peranti:namaPeranti()}))}
  catch(e){ralat(e.kod==='token_luput'||e.kod==='token_tidak_sah'?'Sesi Google tamat. Tekan Batal dan log masuk semula.':e.message)}
- finally{b.disabled=false}
+ finally{siap(b)}
 };
 function selesai(j){
- if(j.token){LS.set('rg_token',j.token);saya=j.pengguna;masukApp();return}
+ if(j.token){LS.set('rg_token',j.token);C.kosong();saya=j.pengguna;C.set('saya',saya);masukApp();return}
  const T={menunggu:'Menunggu kelulusan',ditolak:'Pendaftaran tidak diluluskan',digantung:'Akaun digantung'};
  panel('pStatus');$('sTajuk').textContent=T[j.status]||'Status akaun';$('sMesej').textContent=j.mesej||'';
 }
@@ -228,44 +308,49 @@ document.querySelectorAll('[data-batal]').forEach(b=>b.onclick=()=>pintu());
 
 /* aplikasi */
 function masukApp(){
- papar('vApp');
+ if($('vApp').hidden)papar('vApp');
  $('uNama').textContent=saya.nama||saya.email;$('uPeranan').textContent=PERANAN[saya.peranan]||saya.peranan;
  $('navUrus').hidden=![...LULUS,...TUKAR].includes(saya.peranan);
  $('navHadirGuru').hidden=!LIHAT_HADIR.includes(saya.peranan);
  const h=new Date().getHours();
  $('salam').textContent=(h<12?'Selamat pagi':h<15?'Selamat tengah hari':h<19?'Selamat petang':'Selamat malam')+', '+(saya.nama||'Cikgu').split(' ').slice(0,2).join(' ');
  $('hari').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- const kump=[...new Set(TOOLS.map(t=>t.g))];
- $('alat').innerHTML=kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u);return `<a class="t" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join('');
- if(!$('navUrus').hidden)muatGuru(true);
- laluan();
+ const kump=[...new Set(TOOLS.map(t=>t.g))];let i=0;
+ const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u);return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
+ if($('alat')._html!==htmlAlat){$('alat')._html=htmlAlat;$('alat').innerHTML=htmlAlat}
+ if(!$('navUrus').hidden){lencana();muatGuru(true)}
+ halKini='';laluan();
 }
+const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',urus:'hUrus',akaun:'hAkaun'};
 function laluan(){
- const h=(location.hash.slice(1)||'utama');const hal=['utama','hadir','hadirguru','urus','akaun'].includes(h)?h:'utama';
+ const h=(location.hash.slice(1)||'utama');const hal=SEKSYEN[h]?h:'utama';
  if((hal==='urus'&&$('navUrus').hidden)||(hal==='hadirguru'&&$('navHadirGuru').hidden))return void(location.hash='utama');
- $('hUtama').hidden=hal!=='utama';$('hUrus').hidden=hal!=='urus';$('hAkaun').hidden=hal!=='akaun';$('hHadir').hidden=hal!=='hadir';$('hHadirGuru').hidden=hal!=='hadirguru';
+ Object.entries(SEKSYEN).forEach(([k,id])=>$(id).hidden=k!==hal);
+ if(hal!==halKini){const el=$(SEKSYEN[hal]);el.classList.remove('masuk');void el.offsetWidth;el.classList.add('masuk');window.scrollTo(0,0)}
+ if(hal!=='utama')tutupPeta();
+ halKini=hal;
  document.querySelectorAll('.nav[data-hal]').forEach(n=>n.setAttribute('aria-current',n.dataset.hal===hal));
  $('side').classList.remove('buka');
  if(hal==='urus')muatGuru();if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();
- window.scrollTo(0,0);
 }
 document.querySelectorAll('.nav[data-hal]').forEach(n=>n.onclick=()=>{location.hash=n.dataset.hal});
 addEventListener('hashchange',()=>{if(saya)laluan()});
 $('bMenu').onclick=()=>$('side').classList.toggle('buka');
 
-$('bKeluar').onclick=async()=>{try{await api('keluar',{token:tok()})}catch(e){}LS.del('rg_token');saya=null;try{google.accounts.id.disableAutoSelect()}catch(e){}location.hash='';pintu()};
+$('bKeluar').onclick=async()=>{const b=$('bKeluar');sibuk(b,'Log keluar...');try{await api('keluar',{token:tok()})}catch(e){}siap(b);LS.del('rg_token');C.kosong();saya=null;hadir=null;try{google.accounts.id.disableAutoSelect()}catch(e){}location.hash='';pintu()};
 
 /* urus guru */
+function lencana(){const n=guru.filter(g=>g.status==='menunggu').length;$('bilMenunggu').textContent=n;$('bilMenunggu').hidden=!n}
 async function muatGuru(senyap){
- if(!senyap)$('senarai').innerHTML='<p class="kosong">Memuatkan...</p>';
- try{guru=(await api('senaraiGuru',{token:tok()})).guru;const n=guru.filter(g=>g.status==='menunggu').length;$('bilMenunggu').textContent=n;$('bilMenunggu').hidden=!n;lukisGuru()}
- catch(e){if(!senyap)$('senarai').innerHTML=`<p class="kosong">${esc(e.message)}</p>`}
+ if(!senyap){if(guru.length)lukisGuru();else tunggu($('senarai'),4)}
+ try{guru=(await api('senaraiGuru',{token:tok()})).guru;C.set('guru',guru);lencana();if(halKini==='urus')lukisGuru()}
+ catch(e){if(!senyap&&!guru.length)isi($('senarai'),`<p class="kosong">${esc(e.message)}</p>`);else if(!senyap)toast(e.message,'no')}
 }
 function lukisGuru(){
  const q=$('cari').value.trim().toLowerCase();
  const L=guru.filter(g=>(tapis==='lain'?['ditolak','digantung'].includes(g.status):g.status===tapis)&&(!q||(g.nama+' '+g.email).toLowerCase().includes(q)));
  const bolehLulus=LULUS.includes(saya.peranan),bolehTukar=TUKAR.includes(saya.peranan);
- $('senarai').innerHTML=L.length?L.map(g=>{
+ isi($('senarai'),L.length?L.map(g=>{
   const diri=g.email===saya.email;
   const pilih=bolehTukar&&g.status==='aktif'&&!diri?`<select data-peranan="${esc(g.email)}" aria-label="Peranan">${Object.entries(PERANAN).filter(([k])=>k!=='admin'||saya.peranan==='admin').map(([k,v])=>`<option value="${k}"${k===g.peranan?' selected':''}>${v}</option>`).join('')}</select>`:'';
   let b='';
@@ -274,87 +359,213 @@ function lukisGuru(){
    else if(g.status==='aktif')b=`<button class="btn s" data-x="setSemulaPeranti" data-e="${esc(g.email)}">Set semula peranti</button><button class="btn s no" data-x="gantung" data-e="${esc(g.email)}">Gantung</button>`;
    else b=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Aktifkan</button>`;
   }
-  return `<div class="row"><div><b>${esc(g.nama||'(tiada nama)')}</b><span class="pill ${esc(g.status)}">${esc(g.status)}</span><div class="m">${esc(g.email)}${g.jawatan?' · '+esc(g.jawatan):''} · ${esc(PERANAN[g.peranan]||g.peranan)}</div></div><div class="act">${pilih}${b}</div></div>`}).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>';
+  return `<div class="row"><div><b>${esc(g.nama||'(tiada nama)')}</b><span class="pill ${esc(g.status)}">${esc(g.status)}</span><div class="m">${esc(g.email)}${g.jawatan?' · '+esc(g.jawatan):''} · ${esc(PERANAN[g.peranan]||g.peranan)}</div></div><div class="act">${pilih}${b}</div></div>`}).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>');
 }
-document.querySelectorAll('[data-tapis]').forEach(t=>t.onclick=()=>{tapis=t.dataset.tapis;document.querySelectorAll('[data-tapis]').forEach(x=>x.setAttribute('aria-pressed',x===t));lukisGuru()});
+document.querySelectorAll('[data-tapis]').forEach(t=>t.onclick=()=>{tapis=t.dataset.tapis;document.querySelectorAll('[data-tapis]').forEach(x=>x.setAttribute('aria-pressed',x===t));$('senarai')._html='';lukisGuru()});
 $('cari').oninput=lukisGuru;
 $('senarai').addEventListener('click',async e=>{
  const b=e.target.closest('button[data-x]');if(!b)return;
  const x=b.dataset.x,em=b.dataset.e,g=guru.find(v=>v.email===em)||{};
  const soal={tolak:`Tolak pendaftaran ${g.nama}?`,gantung:`Gantung akaun ${g.nama}? Semua peranti akan dilog keluar.`,setSemulaPeranti:`Log keluar ${g.nama} dari semua peranti?`}[x];
  if(soal&&!confirm(soal))return;
- b.disabled=true;
- try{await api(x==='gantung'?'tolak':x,{token:tok(),email:em,gantung:x==='gantung'});toast({lulus:'Diluluskan',tolak:'Ditolak',gantung:'Digantung',setSemulaPeranti:'Peranti diset semula'}[x]);await muatGuru(true)}
- catch(err){toast(err.message);b.disabled=false}
+ sibuk(b);
+ try{await api(x==='gantung'?'tolak':x,{token:tok(),email:em,gantung:x==='gantung'});toast({lulus:'Diluluskan',tolak:'Ditolak',gantung:'Digantung',setSemulaPeranti:'Peranti diset semula'}[x],'ok');await muatGuru(true)}
+ catch(err){toast(err.message,'no');siap(b)}
 });
 $('senarai').addEventListener('change',async e=>{
- const s=e.target.closest('select[data-peranan]');if(!s)return;
- try{await api('tukarPeranan',{token:tok(),email:s.dataset.peranan,peranan:s.value});toast('Peranan dikemas kini');await muatGuru(true)}catch(err){toast(err.message);lukisGuru()}
+ const s=e.target.closest('select[data-peranan]');if(!s)return;s.disabled=true;
+ try{await api('tukarPeranan',{token:tok(),email:s.dataset.peranan,peranan:s.value});toast('Peranan dikemas kini','ok');await muatGuru(true)}catch(err){toast(err.message,'no');$('senarai')._html='';lukisGuru()}
 });
 
 /* kehadiran: clock in / out */
+const hariIniKL=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 const tglPapar=t=>new Date(t+'T00:00:00').toLocaleDateString('ms-MY',{weekday:'short',day:'numeric',month:'short'});
+let hadir=C.get('hadir'),hadirMasa=0,janjiMula=null;
+function tetapanSek(t){if(!t)return;if(isFinite(t.lat)&&isFinite(t.lng)&&t.lat!==null){SEKOLAH.lat=+t.lat;SEKOLAH.lng=+t.lng}if(+t.radius>0)SEKOLAH.radius=+t.radius;if(peta)lukisSekolah()}
+if(hadir)tetapanSek(hadir.tetapan);
+function setHadir(j){hadir={hariIni:j.hariIni,sejarah:j.sejarah||[],tetapan:j.tetapan};hadirMasa=Date.now();C.set('hadir',hadir);tetapanSek(j.tetapan)}
+const hariIniSah=()=>hadir&&hadir.hariIni&&hadir.hariIni.tarikh===hariIniKL()?hadir.hariIni:null;
+async function segarHadir(paksa){
+ if(janjiMula){try{await janjiMula}catch(e){}}
+ if(!paksa&&hadir&&Date.now()-hadirMasa<20000)return hadir;
+ setHadir(await api('kehadiranSaya',{token:tok()}));return hadir;
+}
 function lukisJam(h){
- const b=$('jBtn');b.hidden=false;b.disabled=false;b.classList.toggle('out',!!(h&&h.masuk));
- if(!h){$('jStatus').textContent='Belum clock in';$('jInfo').textContent='Tekan butang ketika anda berada di kawasan sekolah.';b.textContent='Clock in'}
- else if(!h.keluar){$('jStatus').textContent='Masuk '+h.masuk;$('jInfo').textContent=h.lewat?'Direkod sebagai lewat.':'Selamat bertugas.';b.textContent='Clock out'}
+ const b=$('jBtn');b.hidden=false;siap(b);b.classList.toggle('out',!!(h&&h.masuk));
+ if(!h){$('jStatus').innerHTML='<span class="dot"></span>Belum clock in';$('jInfo').textContent='Tekan butang ketika anda berada di kawasan sekolah.';b.textContent='Clock in'}
+ else if(!h.keluar){$('jStatus').innerHTML='<span class="dot on"></span>Masuk '+esc(h.masuk);$('jInfo').textContent=h.lewat?'Direkod sebagai lewat.':'Selamat bertugas.';b.textContent='Clock out'}
  else{$('jStatus').textContent=h.masuk+' – '+h.keluar;$('jInfo').textContent='Clock out boleh dikemas kini jika anda pulang lebih lewat.';b.textContent='Kemas kini clock out'}
  b.dataset.x=h&&h.masuk?'clockOut':'clockIn';
 }
-async function muatJam(){try{lukisJam((await api('kehadiranSaya',{token:tok()})).hariIni)}catch(e){$('jStatus').textContent='Tidak dapat dimuatkan';$('jInfo').textContent=e.message}}
+async function muatJam(){
+ if(hadir)lukisJam(hariIniSah());
+ try{await segarHadir();lukisJam(hariIniSah())}
+ catch(e){if(!hadir){$('jStatus').textContent='Tidak dapat dimuatkan';$('jInfo').textContent=e.message}}
+}
+/* jam masa nyata (waktu Malaysia) */
+const kini=()=>new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kuala_Lumpur',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+setInterval(()=>{if(!$('vApp').hidden&&halKini==='utama')$('jKini').textContent=kini()},1000);$('jKini').textContent=kini();
+
 const lokasi=()=>new Promise((ok,no)=>{
+ if(posBaru())return ok(posTerakhir);   // guna kedudukan dari peta jika baru dan tepat
  if(!navigator.geolocation)return no(new Error('Peranti ini tidak menyokong lokasi.'));
  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>no(new Error(e.code===1?'Akses lokasi ditolak. Benarkan lokasi untuk laman ini dalam tetapan pelayar, kemudian cuba lagi.':'Lokasi tidak dapat dikesan. Hidupkan GPS dan cuba lagi.')),{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 });
 $('jBtn').onclick=async()=>{
- const b=$('jBtn'),x=b.dataset.x,m=$('jMsg');b.disabled=true;m.hidden=true;const asal=b.textContent;b.textContent='Mengesan lokasi...';
+ const b=$('jBtn'),x=b.dataset.x,m=$('jMsg');m.hidden=true;sibuk(b,'Mengesan lokasi...');
  try{const c=await lokasi();b.textContent='Merekod...';
   const j=await api(x,{token:tok(),lat:c.latitude,lng:c.longitude,ketepatan:c.accuracy});
-  lukisJam(j.hariIni);toast(x==='clockIn'?'Clock in direkod '+j.hariIni.masuk:'Clock out direkod '+j.hariIni.keluar);
- }catch(e){m.className='msg no';m.textContent=e.message;m.hidden=false;b.textContent=asal;b.disabled=false}
+  if(hadir){hadir.hariIni=j.hariIni;hadir.sejarah=[j.hariIni,...hadir.sejarah.filter(r=>r.tarikh!==j.hariIni.tarikh)];C.set('hadir',hadir)}
+  lukisJam(j.hariIni);toast(x==='clockIn'?'Clock in direkod '+j.hariIni.masuk:'Clock out direkod '+j.hariIni.keluar,'ok');
+ }catch(e){siap(b);m.className='msg no masuk';m.textContent=e.message;m.hidden=false;if(e.kod==='luar_kawasan'||e.kod==='kurang_tepat')bukaPeta()}
 };
-async function muatSejarah(){
- $('sejarah').innerHTML='<p class="kosong">Memuatkan...</p>';
- try{const j=await api('kehadiranSaya',{token:tok()});
-  $('sejarah').innerHTML=j.sejarah.length?'<div class="jd h"><span>Tarikh</span><span>Masuk</span><span>Keluar</span></div>'+j.sejarah.map(r=>`<div class="jd"><span>${esc(tglPapar(r.tarikh))}</span><span>${esc(r.masuk)}${r.lewat?' <span class="pill ditolak">lewat</span>':''}</span><span>${esc(r.keluar||'–')}</span></div>`).join(''):'<p class="kosong" style="margin:0;border:0">Belum ada rekod.</p>';
- }catch(e){$('sejarah').innerHTML=`<p class="kosong">${esc(e.message)}</p>`}
+function lukisSejarah(){
+ isi($('sejarah'),hadir.sejarah.length?'<div class="jd h"><span>Tarikh</span><span>Masuk</span><span>Keluar</span></div>'+hadir.sejarah.map(r=>`<div class="jd"><span>${esc(tglPapar(r.tarikh))}</span><span>${esc(r.masuk)}${r.lewat?' <span class="pill ditolak">lewat</span>':''}</span><span>${esc(r.keluar||'–')}</span></div>`).join(''):'<p class="kosong" style="margin:0;border:0">Belum ada rekod.</p>');
 }
+async function muatSejarah(){
+ if(hadir)lukisSejarah();else{const el=$('sejarah');el._html='';el.dataset.sk='1';el.innerHTML='<div style="padding:16px;display:grid;gap:12px">'+Array.from({length:5},()=>'<span class="sk" style="height:16px"></span>').join('')+'</div>'}
+ try{await segarHadir();lukisSejarah()}catch(e){if(!hadir)isi($('sejarah'),`<p class="kosong">${esc(e.message)}</p>`)}
+}
+
+/* peta: kawasan sekolah + lokasi semasa */
+const posBaru=()=>posTerakhir&&Date.now()-posMasa<15000&&posTerakhir.accuracy<=100;
+function muatLeaflet(){
+ if(window.L)return Promise.resolve(window.L);
+ return janjiLF||(janjiLF=new Promise((ok,no)=>{
+  const l=document.createElement('link');l.rel='stylesheet';l.href='../lib/leaflet/leaflet.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src='../lib/leaflet/leaflet.js';s.onload=()=>ok(window.L);s.onerror=()=>{janjiLF=null;no(new Error('Peta tidak dapat dimuatkan. Semak sambungan internet.'))};document.head.appendChild(s);
+ }));
+}
+function statusPeta(teks,jenis){$('petaS').className='petaS'+(jenis?' '+jenis:'');$('petaTeks').textContent=teks}
+const jarakM=(a1,o1,a2,o2)=>{const R=6371000,r=x=>x*Math.PI/180,da=r(a2-a1),dO=r(o2-o1),h=Math.sin(da/2)**2+Math.cos(r(a1))*Math.cos(r(a2))*Math.sin(dO/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const fmtJ=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?1:0).replace('.',',')+' km';
+async function bukaPeta(){
+ const k=$('petaK');
+ if(k.hidden){k.hidden=false;k.classList.remove('masuk');void k.offsetWidth;k.classList.add('masuk')}
+ $('jPeta').querySelector('span').textContent='Tutup peta';
+ statusPeta('Memuatkan peta...','');
+ try{
+  const L=await muatLeaflet();
+  if(!peta){
+   peta=L.map('peta',{zoomControl:true}).setView([SEKOLAH.lat,SEKOLAH.lng],17);
+   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(peta);
+  }
+  $('peta').classList.toggle('gelap',gelap());
+  lukisSekolah();
+  setTimeout(()=>{peta.invalidateSize();if(!lap.saya)peta.setView([SEKOLAH.lat,SEKOLAH.lng],17)},60);
+  mulaPantau();
+ }catch(e){console.error(e);statusPeta(e.message,'no')}
+ setTimeout(()=>k.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'}),80);
+}
+function tutupPeta(){
+ if(pantau!==null){navigator.geolocation.clearWatch(pantau);pantau=null}
+ if($('petaK').hidden)return;
+ $('petaK').hidden=true;$('jPeta').querySelector('span').textContent='Lihat peta';
+}
+$('jPeta').onclick=()=>$('petaK').hidden?bukaPeta():tutupPeta();
+function lukisSekolah(){
+ const L=window.L,ll=[SEKOLAH.lat,SEKOLAH.lng];
+ if(!lap.sek){
+  lap.sek=L.circle(ll,{radius:SEKOLAH.radius,color:'#21409a',weight:2,fillColor:'#3a5fd6',fillOpacity:.16}).addTo(peta);
+  lap.sekPin=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinS',html:'<span>SL</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(peta);
+ }else{lap.sek.setLatLng(ll).setRadius(SEKOLAH.radius);lap.sekPin.setLatLng(ll)}
+ lap.sekPin.unbindTooltip().bindTooltip('SMK Lajau · kawasan clock in '+SEKOLAH.radius+' m',{direction:'top',offset:[0,-16]});
+}
+function mulaPantau(){
+ if(!navigator.geolocation){statusPeta('Peranti ini tidak menyokong lokasi.','no');return}
+ if(pantau!==null)return;
+ if(!lap.saya)statusPeta('Mengesan lokasi anda...','');
+ let pertama=!lap.saya;
+ pantau=navigator.geolocation.watchPosition(p=>{posTerakhir=p.coords;posMasa=Date.now();lukisSaya(p.coords,pertama);pertama=false},
+  e=>{statusPeta(e.code===1?'Akses lokasi ditolak. Benarkan lokasi untuk laman ini dalam tetapan pelayar.':'Lokasi tidak dapat dikesan. Hidupkan GPS dan cuba lagi.','no');if(pantau!==null){navigator.geolocation.clearWatch(pantau);pantau=null}},
+  {enableHighAccuracy:true,timeout:20000,maximumAge:5000});
+}
+function lukisSaya(c,fokus){
+ if(!peta)return;
+ const L=window.L,ll=[c.latitude,c.longitude],acc=Math.round(c.accuracy),sk=[SEKOLAH.lat,SEKOLAH.lng];
+ if(!lap.saya){
+  lap.garis=L.polyline([ll,sk],{color:'#9f0e45',weight:2,dashArray:'6 7'}).addTo(peta);
+  lap.acc=L.circle(ll,{radius:acc,color:'#1a73e8',weight:1,fillColor:'#1a73e8',fillOpacity:.12}).addTo(peta);
+  lap.saya=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinU',html:'<span></span>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(peta).bindTooltip('Anda di sini',{direction:'top',offset:[0,-10]});
+ }else{lap.saya.setLatLng(ll);lap.acc.setLatLng(ll).setRadius(acc);lap.garis.setLatLngs([ll,sk])}
+ const j=jarakM(SEKOLAH.lat,SEKOLAH.lng,c.latitude,c.longitude),dalam=j<=SEKOLAH.radius+Math.min(acc,50);
+ lap.garis.setStyle({opacity:dalam?0:.9});
+ if(acc>300)statusPeta('Lokasi kurang tepat. Hidupkan GPS atau keluar sebentar dari bangunan.','amb');
+ else if(dalam)statusPeta('Anda di dalam kawasan sekolah. Boleh clock in.','ok');
+ else statusPeta('Anda kira-kira '+fmtJ(j)+' dari sekolah. Clock in hanya dalam bulatan biru.','no');
+ $('petaKetepatan').textContent='Ketepatan GPS ±'+fmtJ(acc);
+ if(fokus)terbang('semua');
+}
+function terbang(ke){
+ if(!peta||!lap.sek)return;
+ if(ke==='sek')return void peta.flyTo([SEKOLAH.lat,SEKOLAH.lng],17,{duration:.8});
+ if(!lap.saya)return void toast('Lokasi anda belum dikesan');
+ if(ke==='saya')return void peta.flyTo(lap.saya.getLatLng(),Math.max(peta.getZoom(),16),{duration:.8});
+ peta.flyToBounds(lap.sek.getBounds().extend(lap.acc.getBounds()),{padding:[36,36],maxZoom:17,duration:.9});
+}
+document.querySelectorAll('[data-fly]').forEach(b=>b.onclick=()=>terbang(b.dataset.fly));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(pantau!==null){navigator.geolocation.clearWatch(pantau);pantau=null}}else if(!$('petaK').hidden&&peta)mulaPantau()});
+
+/* kehadiran semua guru */
 let hg=[],hgTapis='semua';
-const hariIniKL=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 async function muatHG(){
  if(!$('hgTarikh').value)$('hgTarikh').value=hariIniKL();
- $('hgSenarai').innerHTML='<p class="kosong">Memuatkan...</p>';
- try{hg=(await api('kehadiranGuru',{token:tok(),tarikh:$('hgTarikh').value})).guru;lukisHG()}catch(e){$('hgSenarai').innerHTML=`<p class="kosong">${esc(e.message)}</p>`}
+ const t=$('hgTarikh').value,simpan=C.get('hg_'+t);
+ if(simpan){hg=simpan;lukisHG()}else{$('hgRing').innerHTML=Array.from({length:4},()=>'<div><span class="sk" style="height:28px;width:50%"></span><span class="sk" style="height:12px;width:80%;margin-top:8px"></span></div>').join('');$('hgRing')._html='';tunggu($('hgSenarai'),5)}
+ sibuk($('hgMuat'));
+ try{const j=await api('kehadiranGuru',{token:tok(),tarikh:t});if($('hgTarikh').value!==t)return;hg=j.guru;C.set('hg_'+t,hg);lukisHG()}
+ catch(e){if(!simpan)isi($('hgSenarai'),`<p class="kosong">${esc(e.message)}</p>`);else toast(e.message,'no')}
+ finally{siap($('hgMuat'))}
 }
 function lukisHG(){
- const hadir=hg.filter(g=>g.masuk).length,lewat=hg.filter(g=>g.lewat).length;
- $('hgRing').innerHTML=`<div><b>${hg.length}</b><span>Guru aktif</span></div><div><b>${hadir}</b><span>Sudah clock in</span></div><div><b>${lewat}</b><span>Lewat</span></div><div><b>${hg.length-hadir}</b><span>Belum hadir</span></div>`;
+ const hadirN=hg.filter(g=>g.masuk).length,lewat=hg.filter(g=>g.lewat).length;
+ isi($('hgRing'),`<div><b>${hg.length}</b><span>Guru aktif</span></div><div><b>${hadirN}</b><span>Sudah clock in</span></div><div><b>${lewat}</b><span>Lewat</span></div><div><b>${hg.length-hadirN}</b><span>Belum hadir</span></div>`);
  const L=hg.filter(g=>hgTapis==='semua'||(hgTapis==='belum'?!g.masuk:g.lewat));
- $('hgSenarai').innerHTML=L.length?L.map(g=>`<div class="row"><div><b>${esc(g.nama)}</b>${g.lewat?'<span class="pill ditolak">lewat</span>':''}<div class="m">${esc(g.jawatan||g.email)}</div></div><div class="act" style="font-weight:700">${g.masuk?esc(g.masuk)+' – '+esc(g.keluar||'…'):'<span class="pill menunggu">belum hadir</span>'}</div></div>`).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>';
+ isi($('hgSenarai'),L.length?L.map(g=>`<div class="row"><div><b>${esc(g.nama)}</b>${g.lewat?'<span class="pill ditolak">lewat</span>':''}<div class="m">${esc(g.jawatan||g.email)}</div></div><div class="act" style="font-weight:700">${g.masuk?esc(g.masuk)+' – '+esc(g.keluar||'…'):'<span class="pill menunggu">belum hadir</span>'}</div></div>`).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>');
 }
-document.querySelectorAll('[data-hg]').forEach(t=>t.onclick=()=>{hgTapis=t.dataset.hg;document.querySelectorAll('[data-hg]').forEach(x=>x.setAttribute('aria-pressed',x===t));lukisHG()});
+document.querySelectorAll('[data-hg]').forEach(t=>t.onclick=()=>{hgTapis=t.dataset.hg;document.querySelectorAll('[data-hg]').forEach(x=>x.setAttribute('aria-pressed',x===t));$('hgSenarai')._html='';lukisHG()});
 $('hgTarikh').onchange=muatHG;$('hgMuat').onclick=muatHG;
 $('hgCsv').onclick=()=>{
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  const csv=['Nama,E-mel,Jawatan,Masuk,Keluar,Lewat',...hg.map(g=>[g.nama,g.email,g.jawatan,g.masuk,g.keluar,g.lewat?'Ya':''].map(q).join(','))].join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='kehadiran-guru-'+$('hgTarikh').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='kehadiran-guru-'+$('hgTarikh').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 
 /* akaun saya */
+function lukisPeranti(p){
+ isi($('peranti'),p.map(d=>`<div class="row"><div><b>${esc(d.nama||'Peranti')}</b>${d.ini?'<span class="pill aktif">peranti ini</span>':''}<div class="m">Aktif terakhir ${esc(new Date(d.terakhir).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}))}</div></div><div class="act">${d.ini?'':`<button class="btn s no" data-buang="${esc(d.id)}">Log keluar peranti</button>`}</div></div>`).join(''));
+}
 async function muatAkaun(){
  $('profil').innerHTML=`<b style="font-size:17px">${esc(saya.nama)}</b><div style="color:var(--lemah)">${esc(saya.email)}</div><div style="margin-top:6px">${esc(saya.jawatan||'')}${saya.jawatan?' · ':''}${esc(PERANAN[saya.peranan]||saya.peranan)}</div>`;
- $('peranti').innerHTML='<p class="kosong">Memuatkan...</p>';
- try{const p=(await api('peranti',{token:tok()})).peranti;
-  $('peranti').innerHTML=p.map(d=>`<div class="row"><div><b>${esc(d.nama||'Peranti')}</b>${d.ini?'<span class="pill aktif">peranti ini</span>':''}<div class="m">Aktif terakhir ${esc(new Date(d.terakhir).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}))}</div></div><div class="act">${d.ini?'':`<button class="btn s no" data-buang="${esc(d.id)}">Log keluar peranti</button>`}</div></div>`).join('');
- }catch(e){$('peranti').innerHTML=`<p class="kosong">${esc(e.message)}</p>`}
+ const simpan=C.get('peranti');if(simpan)lukisPeranti(simpan);else tunggu($('peranti'),2);
+ try{const p=(await api('peranti',{token:tok()})).peranti;C.set('peranti',p);lukisPeranti(p)}
+ catch(e){if(!simpan)isi($('peranti'),`<p class="kosong">${esc(e.message)}</p>`)}
 }
-$('peranti').addEventListener('click',async e=>{const b=e.target.closest('[data-buang]');if(!b)return;b.disabled=true;try{await api('buangPeranti',{token:tok(),id:b.dataset.buang});toast('Peranti dilog keluar');muatAkaun()}catch(err){toast(err.message);b.disabled=false}});
+$('peranti').addEventListener('click',async e=>{const b=e.target.closest('[data-buang]');if(!b)return;sibuk(b);try{await api('buangPeranti',{token:tok(),id:b.dataset.buang});toast('Peranti dilog keluar','ok');muatAkaun()}catch(err){toast(err.message,'no');siap(b)}});
 
-/* mula */
+/* mula: buka serta-merta dari data terakhir, sahkan sesi di latar */
+function mulaLatar(){
+ return janjiMula=(async()=>{
+  let j;
+  try{j=await api('mula',{token:tok()})}
+  catch(e){if(e.kod!=='tiada_tindakan')throw e;j=await api('saya',{token:tok()})}   // pelayan versi lama
+  if(j.hadir)setHadir(j.hadir);
+  return j;
+ })().finally(()=>{janjiMula=null});
+}
 (async()=>{
  if(!API_URL){pintu();ralat('Halaman ini belum disambung ke pelayan (API_URL kosong).');return}
  if(!tok()){pintu();return}
- try{saya=(await api('saya',{token:tok()})).pengguna;masukApp()}catch(e){if(e.kod!=='perlu_masuk'&&e.kod!=='tidak_aktif'){pintu();ralat(e.message)}}
+ const simpan=C.get('saya'),p=mulaLatar();
+ if(simpan){saya=simpan;masukApp()}else papar('vMuat');
+ try{
+  const j=await p;
+  const ubah=JSON.stringify(j.pengguna)!==JSON.stringify(saya);saya=j.pengguna;C.set('saya',saya);
+  if(ubah||!simpan)masukApp();
+ }catch(e){
+  if(e.kod==='perlu_masuk'||e.kod==='tidak_aktif')return;
+  if(!simpan){pintu();ralat(e.message)}else toast('Tiada sambungan. Memaparkan data terakhir yang disimpan.','no');
+ }
 })();
 })();
 </script>
