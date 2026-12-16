@@ -1,14 +1,20 @@
 /* Portal SMK Lajau: sambungan Penjana Jadual Relief ke pelayan portal.
  * 1. Semak log masuk Ruang Guru (token rg_token).
  * 2. Muat data relief daripada pelayan dan dapatkan akses (urus atau lihat sahaja).
- * 3. Sediakan google.script.run tiruan supaya kod relief asal berjalan tanpa diubah banyak:
+ *    Guru biasa hanya menerima jadual yang sudah diterbitkan (js/lihat.js).
+ * 3. Untuk pengurus relief, sediakan google.script.run tiruan supaya kod relief asal berjalan tanpa diubah banyak:
  *    loadAll, pollChanges dan saveKey dihantar ke pelayan portal (tindakan 'relief').
  * 4. Muatkan skrip relief mengikut turutan. */
 (function () {
 'use strict';
 const API_URL = 'https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5nVNIBMeRB9vxigfldBwcsG6qwuH8htXYroOYfwIJv9/exec';
-const SKRIP = ['js/parse.js', 'js/engine.js', 'js/pdfbaca.js', 'js/app.js', 'js/bacasahaja.js'];
-const VERSI = '1';
+// Pengurus relief: aplikasi penuh + butang terbit. Guru biasa: paparan jadual terbit sahaja.
+const SKRIP_URUS = ['js/parse.js', 'js/engine.js', 'js/pdfbaca.js', 'js/app.js', 'js/terbit.js'];
+const SKRIP_LIHAT = ['js/lihat.js'];
+const VERSI = '2';
+// ?lihat=1 : pengurus melihat halaman seperti guru biasa
+const MOD = /[?&]lihat=1/.test(location.search) ? 'lihat' : '';
+let SKRIP = SKRIP_URUS;
 
 const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
 function keRuangGuru() {
@@ -18,10 +24,11 @@ function keRuangGuru() {
 function stampsTempatan() { try { return JSON.parse(localStorage.getItem('rf:rg.stamps') || '{}'); } catch (e) { return {}; } }
 
 async function panggil(aksi, data) {
+  data = Object.assign({ mod: MOD }, data || {});
   const r = await fetch(API_URL, {
     method: 'POST', redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(Object.assign({ tindakan: 'relief', aksi, token }, data || {}))
+    body: JSON.stringify(Object.assign({ tindakan: 'relief', aksi, token }, data))
   });
   let j;
   try { j = await r.json(); } catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Cuba lagi.'); }
@@ -45,7 +52,13 @@ function runner() {
       if (hasilAwal) { const h = hasilAwal; hasilAwal = null; return jalan(Promise.resolve(h)); }
       jalan(panggil('muat', { stamps }).then(bersih));
     },
-    pollChanges(stamps) { jalan(panggil('semak', { stamps }).then(j => { tukarAkses(j.boleh); return bersih(j); })); },
+    pollChanges(stamps) {
+      jalan(panggil('semak', { stamps }).then(j => {
+        tukarAkses(j.boleh);
+        if (j.stampTerbit != null) window.dispatchEvent(new CustomEvent('rf-terbit', { detail: j.stampTerbit }));
+        return bersih(j);
+      }));
+    },
     saveKey(key, json, meta, base) { jalan(panggil('simpan', { key, json, meta, base }).then(j => ({ stamp: j.stamp, merged: j.merged }))); }
   };
   return r;
@@ -79,11 +92,14 @@ function gagalMula(mesej) {
 async function mula() {
   if (!token) { keRuangGuru(); return; }
   try {
-    const j = await panggil('muat', { stamps: stampsTempatan() });
+    const j = await panggil('muat', { stamps: stampsTempatan(), mod: MOD });
     window.RELIEF_RO = !j.boleh;
     window.RELIEF_NAMA = j.nama || '';
-    hasilAwal = bersih(j);
-    if (window.RELIEF_RO) document.documentElement.classList.add('rf-ro');
+    window.__rf = { panggil, boleh: !!j.boleh, nama: j.nama || '', mula: j };
+    if (window.RELIEF_RO || MOD === 'lihat') {
+      document.documentElement.classList.add('rf-ro');
+      SKRIP = SKRIP_LIHAT;
+    } else hasilAwal = bersih(j);
     muatSkrip(0);
   } catch (e) {
     if (e.kod !== 'perlu_masuk') gagalMula(e.message || String(e));

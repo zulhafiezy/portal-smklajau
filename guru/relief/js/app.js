@@ -1526,7 +1526,7 @@ function restoreData(saved) {
 const saved = store.get('rg.data');
 if (saved && (saved.xml || saved.pdfX)) restoreData(saved);
 loadToday();
-window.__app = { A, RO, teacherItems, tName, fmt, cancelAtT, pdprLine, pdList, buildPrintHtml, openData, handleXml, handleXlsx, handlePdf, generate, render };
+window.__app = { A, RO, teacherItems, tName, fmt, dateLabel, toast, allRows, esc, cancelAtT, pdprLine, pdList, buildPrintHtml, openData, handleXml, handleXlsx, handlePdf, generate, render };
 render();
 if (GAS) {
   syncPill('warn', 'Memuatkan data...');

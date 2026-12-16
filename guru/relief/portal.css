@@ -1,12 +1,36 @@
 /* Portal SMK Lajau: tambahan untuk Penjana Jadual Relief dalam Ruang Guru */
 .rg-link{color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
 .rg-link:hover{background:rgba(255,255,255,.24)}
-.rf-sorok{display:none!important}
-html.rf-ro #dataBtn,html.rf-ro .reltb,html.rf-ro .as-l,html.rf-ro .tradeform,html.rf-ro #cchips,html.rf-ro .row:has(> #cfilterIn),html.rf-ro .row:has(> #filterIn){display:none!important}
-html.rf-ro .abs-split{grid-template-columns:1fr!important}
-html.rf-ro td[data-gi],html.rf-ro [data-lockcol]{cursor:default!important}
-html.rf-ro select:disabled,html.rf-ro input:disabled{opacity:1;color:var(--ink);background:var(--surface2);cursor:default}
-.rf-nota{margin:0 0 14px}
-.rf-saya{border:2px solid var(--accent)}
-.rf-saya select{max-width:100%}
 .linkb{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
+
+/* Guru biasa: jadual terbit sahaja (tiada butang Data dan tab) */
+html.rf-ro #dataBtn,html.rf-ro nav.tabs{display:none!important}
+.rf-nota{margin:0 0 14px}
+.rf-nota a{color:inherit;font-weight:700}
+.rf-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.rf-nav .btn.small{min-width:40px;min-height:40px;font-size:16px}
+.rf-nav .btn.small[data-t]:not([aria-label]){font-size:13px}
+.rf-tarikh{font-size:17px;display:inline-flex;align-items:center;gap:8px}
+.rf-pill{background:var(--accent-soft);color:var(--accent)}
+.rf-kemaskini{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.rf-saya{border:2px solid var(--accent);margin-bottom:16px}
+.rf-saya select{max-width:100%}
+.rf-jadual .panel-head h2{margin:0}
+.rf-doc{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:#e9edf5;padding:10px}
+.rf-kertas{min-width:640px;max-width:794px;margin:0 auto;background:#fff;color:#111;padding:28px;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+@media (max-width:560px){.rf-kertas{padding:14px}}
+
+/* Pengurus relief: bar terbit */
+.rf-terbit{margin-bottom:16px;border:2px solid var(--line)}
+.rf-terbit.rf-warn,.rf-terbit:has(.rf-tbar.rf-warn){border-color:#f0c36b}
+.rf-terbit:has(.rf-tbar.rf-good){border-color:#7fd1a8}
+.rf-terbit .panel-head h2{margin:0}
+.rf-tbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rf-tteks{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 280px}
+.rf-tteks .pill{align-self:flex-start}
+.rf-tbtn{display:flex;gap:8px;flex-wrap:wrap}
+.rf-tbtn a.btn{text-decoration:none;color:inherit}
+.rf-tp.rf-good{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.rf-tp.rf-warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.rf-tp.rf-muted{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+#rfTPill{cursor:pointer;font:inherit;font-size:12px;font-weight:700}

@@ -7,9 +7,9 @@ Sedang dibina.
   - `index.html` skrin sahaja, `kelas.css` gaya.
   - `js/` satu fail bagi setiap bahagian: `api.js` (sambungan server, data lalai), `akaun.js` (akses Pentadbiran ikut peranan portal), `pengumuman.js`, `umum.js` (tarikh, tab), `jadual.js` (jadual, lokasi, waktu), `kehadiran.js` (borang guru), `guru-kelas.js`, `tetapan.js`, `statistik.js`, `urus.js` (guru, kelas, PIN, CSV), `laporan.js` (laporan, eksport, PDF), `mula.js` (toast, cache, permulaan).
   - Susunan `<script>` dalam index.html penting: `api.js` dahulu, `mula.js` terakhir. Selepas ubah fail JS/CSS, naikkan `?v=` dalam index.html supaya telefon guru tidak guna salinan lama.
-- `guru/relief/` Jadual Relief Guru (sistem asal Cikgu Zul, dipindah dari Apps Script). Server: `Relief.gs` dalam projek Apps Script portal, guna 2 Sheet relief asal (Script Properties `RELIEF_ID_DATA`, `RELIEF_ID_DB`). Semua guru boleh melihat; hanya Super Admin, PK Pentadbiran dan guru yang diberi "Urus relief" dalam Urus guru boleh mengubah (disemak di server).
+- `guru/relief/` Jadual Relief Guru (sistem asal Cikgu Zul, dipindah dari Apps Script). Server: `Relief.gs` dalam projek Apps Script portal, guna 2 Sheet relief asal (Script Properties `RELIEF_ID_DATA`, `RELIEF_ID_DB`). Super Admin, PK Pentadbiran dan guru yang diberi "Urus relief" dalam Urus guru menyediakan jadual (draf, dikongsi antara pengurus sahaja) dan menekan "Simpan & Terbitkan". Guru lain hanya menerima jadual yang diterbitkan (disemak di server), bersama nama PIC dan masa terbit.
   - `index.html`, `relief.css` (gaya asal), `portal.css` (tambahan portal).
-  - `js/api.js` sambungan server dan permulaan, `parse.js`, `engine.js`, `pdfbaca.js`, `app.js` (aplikasi asal), `bacasahaja.js` (mod lihat sahaja dan panel "Relief anda").
+  - `js/api.js` sambungan server dan permulaan. Pengurus: `parse.js`, `engine.js`, `pdfbaca.js`, `app.js` (aplikasi asal), `terbit.js` (butang terbit dan status). Guru biasa: `lihat.js` (panel "Relief anda" dan jadual terbit). `?lihat=1` menunjukkan paparan guru kepada pengurus.
 - `index.html` halaman ujian log masuk.
 - `lib/leaflet/` Leaflet 1.9.4 (lesen BSD-2, lihat `lib/leaflet/LICENSE`) untuk peta lokasi. Jubin peta © OpenStreetMap contributors.
 
