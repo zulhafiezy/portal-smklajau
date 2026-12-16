@@ -10,6 +10,8 @@ Sedang dibina.
 - `guru/relief/` Jadual Relief Guru (sistem asal Cikgu Zul, dipindah dari Apps Script). Server: `Relief.gs` dalam projek Apps Script portal, guna 2 Sheet relief asal (Script Properties `RELIEF_ID_DATA`, `RELIEF_ID_DB`). Super Admin, PK Pentadbiran dan guru yang diberi "Urus relief" dalam Urus guru menyediakan jadual (draf, dikongsi antara pengurus sahaja) dan menekan "Simpan & Terbitkan". Guru lain hanya menerima jadual yang diterbitkan (disemak di server), bersama masa terbit (nama PIC tidak dihantar kepada guru).
   - `index.html`, `relief.css` (gaya asal), `portal.css` (tambahan portal).
   - `js/api.js` sambungan server dan permulaan. Pengurus: `parse.js`, `engine.js`, `pdfbaca.js`, `app.js` (aplikasi asal), `terbit.js` (butang terbit dan status). Guru biasa: `lihat.js` (panel "Relief anda" dan jadual terbit). `?lihat=1` menunjukkan paparan guru kepada pengurus.
+- `guru/headcount/` Headcount (TOV, ETR, OTI1, OTI2, AR bagi setiap murid dan subjek). Server: `Headcount.gs` dalam projek Apps Script portal (sheet `HC_Markah`, `HC_Agihan`; tetapan dalam Script Property `HC_TETAPAN`). Murid dari Kehadiran Kelas, kelas dan subjek guru dari jadual waktu aSc dalam sistem relief. Tab: Kelas saya (isi markah, CSV), Analisis (GP, GPS, % lulus, taburan gred, PDF), Tetapan (pengurus headcount: tahun, lajur, kunci, julat gred, subjek, padanan kelas, tingkatan). Pengurus: Super Admin, PK Pentadbiran dan guru yang diberi "Urus headcount" dalam Urus guru. PK dan Pengetua boleh melihat semua kelas.
+  - `index.html`, `hc.css`, `js/hc.js`.
 - `index.html` halaman ujian log masuk.
 - `lib/leaflet/` Leaflet 1.9.4 (lesen BSD-2, lihat `lib/leaflet/LICENSE`) untuk peta lokasi. Jubin peta © OpenStreetMap contributors.
 

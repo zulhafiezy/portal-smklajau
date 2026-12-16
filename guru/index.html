@@ -254,6 +254,7 @@ const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:86.64,toleransi:20,ketepatan
 const TOOLS=[
  {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
  {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:'kelas/'},
+ {g:'Pengajaran',n:'Headcount',d:'Isi TOV, ETR dan keputusan murid, dan lihat analisis GP.',c:'#b35c00',u:'headcount/'},
  {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
  {g:'Kemudahan',n:'Tempahan Amali Sains',d:'Tempah makmal untuk kelas amali.',c:'#6a3fd6',u:''}
 ];
@@ -407,6 +408,8 @@ function lukisGuru(){
   const pentadbir=LULUS.includes(g.peranan);
   if(g.status==='aktif'&&bolehLulus)b+=pentadbir?`<span class="rf-sw" title="PK Pentadbiran dan super admin sentiasa boleh mengurus relief"><input type="checkbox" checked disabled> Urus relief</span>`:diri?'':`<label class="rf-sw" title="Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat."><input type="checkbox" data-relief="${esc(g.email)}"${g.relief?' checked':''}> Urus relief</label>`;
   else if(g.status==='aktif'&&(g.reliefUrus||pentadbir))b+=`<span class="pill aktif">Urus relief</span>`;
+  if(g.status==='aktif'&&bolehLulus)b+=pentadbir?`<span class="rf-sw" title="PK Pentadbiran dan super admin sentiasa boleh mengurus headcount"><input type="checkbox" checked disabled> Urus headcount</span>`:diri?'':`<label class="rf-sw" title="Benarkan guru ini mengurus headcount: tetapan, kunci lajur dan mengisi semua kelas."><input type="checkbox" data-hc="${esc(g.email)}"${g.headcount?' checked':''}> Urus headcount</label>`;
+  else if(g.status==='aktif'&&(g.headcountUrus||pentadbir))b+=`<span class="pill aktif">Urus headcount</span>`;
   if(bolehLulus&&['aktif','menunggu'].includes(g.status))b+=`<button class="btn s" data-x="nama" data-e="${esc(g.email)}">Nama</button>`;
   if(bolehLulus&&!diri){
    if(g.status==='menunggu')b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Lulus</button><button class="btn s no" data-x="tolak" data-e="${esc(g.email)}">Tolak</button>`;
@@ -435,6 +438,13 @@ $('senarai').addEventListener('click',async e=>{
  catch(err){toast(err.message,'no');siap(b)}
 });
 $('senarai').addEventListener('change',async e=>{
+ const h=e.target.closest('input[data-hc]');
+ if(h){
+  const em=h.dataset.hc,g=guru.find(v=>v.email===em)||{},urus=h.checked;h.disabled=true;
+  try{await api('tetapHeadcount',{token:tok(),email:em,urus});toast(urus?`${g.nama||em} kini boleh mengurus headcount`:`${g.nama||em} kini hanya mengisi kelas sendiri dalam headcount`,'ok');await muatGuru(true)}
+  catch(err){toast(err.kod==='tiada_tindakan'?'Pelayan belum dikemas kini. Tampal Kod.gs dan Headcount.gs baharu, kemudian deploy versi baharu.':err.message,'no');h.checked=!urus;h.disabled=false}
+  return;
+ }
  const k=e.target.closest('input[data-relief]');
  if(k){
   const em=k.dataset.relief,g=guru.find(v=>v.email===em)||{},urus=k.checked;k.disabled=true;
