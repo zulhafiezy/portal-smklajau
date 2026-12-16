@@ -1,5 +1,6 @@
 /* Portal SMK Lajau: paparan Jadual Relief untuk guru biasa.
  * Guru hanya menerima jadual yang sudah diterbitkan oleh pengurus relief (bukan draf).
+ * Nama PIC yang menerbitkan tidak dipaparkan (dan tidak dihantar oleh pelayan).
  * Paparan: masa kemas kini, panel "Relief anda", dan jadual relief penuh (seperti cetakan)
  * dengan butang Cetak / Simpan PDF. Halaman menyemak versi baharu setiap minit. */
 (function () {
@@ -176,7 +177,7 @@ function lukis() {
     v.innerHTML = s;
     return;
   }
-  s += '<div class="rf-kemaskini"><span>Dikemas kini: <b>' + esc(labelMasa(h.masa)) + '</b>' + (h.oleh ? ' oleh <b>' + esc(h.oleh) + '</b>' : '') + '</span>' +
+  s += '<div class="rf-kemaskini"><span>Dikemas kini: <b>' + esc(labelMasa(h.masa)) + '</b></span>' +
     (h.versi > 1 ? '<span class="pill rf-pill">Versi ' + esc(h.versi) + '</span>' : '') + '</div>';
   s += panelSaya();
   s += '<section class="panel rf-jadual"><div class="panel-head"><h2>Jadual relief penuh</h2><button class="btn small primary" type="button" data-rf="cetak">Cetak / Simpan PDF</button></div>' +

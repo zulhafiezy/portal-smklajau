@@ -11,7 +11,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3
 // Pengurus relief: aplikasi penuh + butang terbit. Guru biasa: paparan jadual terbit sahaja.
 const SKRIP_URUS = ['js/parse.js', 'js/engine.js', 'js/pdfbaca.js', 'js/app.js', 'js/terbit.js'];
 const SKRIP_LIHAT = ['js/lihat.js'];
-const VERSI = '2';
+const VERSI = '3';
 // ?lihat=1 : pengurus melihat halaman seperti guru biasa
 const MOD = /[?&]lihat=1/.test(location.search) ? 'lihat' : '';
 let SKRIP = SKRIP_URUS;
