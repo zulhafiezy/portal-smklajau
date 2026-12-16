@@ -2,7 +2,7 @@
  * Guru hanya menerima jadual yang sudah diterbitkan oleh pengurus relief (bukan draf).
  * Nama PIC yang menerbitkan tidak dipaparkan (dan tidak dihantar oleh pelayan).
  * Paparan: masa kemas kini, panel "Relief anda", dan jadual relief penuh (seperti cetakan)
- * dengan butang Cetak / Simpan PDF. Halaman menyemak versi baharu setiap minit. */
+ * dengan butang Muat turun PDF dan Cetak. Halaman menyemak versi baharu setiap minit. */
 (function () {
 'use strict';
 const RF = window.__rf;
@@ -107,6 +107,113 @@ function cetak() {
   try { window.print(); } catch (e) {}
 }
 
+
+/* ---------- Muat turun PDF terus (sama seperti butang Muat turun PDF pengurus relief) ---------- */
+const H2C_CDN = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+const JSPDF_CDN = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+const SEKOLAH = 'SMK LAJAU WP LABUAN';
+function muatSkrip(src) {
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('Tidak dapat memuat ' + src)); document.head.appendChild(sc); });
+}
+async function sediaPdf() {
+  if (!window.html2canvas) await muatSkrip(H2C_CDN);
+  if (!(window.jspdf && window.jspdf.jsPDF)) await muatSkrip(JSPDF_CDN);
+  if (!window.html2canvas || !(window.jspdf && window.jspdf.jsPDF)) throw new Error('Pustaka PDF tidak dapat dimuatkan.');
+}
+/* Unit yang tidak boleh dipotong: baris jadual, kumpulan guru, tajuk dan penerangannya. */
+function pdfAtoms(root) {
+  const rt = root.getBoundingClientRect().top, out = [];
+  const add = (el, keep, tag) => { const r = el.getBoundingClientRect(); out.push({ el, top: r.top - rt, bottom: r.bottom - rt, keep: !!keep, tag }); };
+  for (const el of root.children) {
+    if (el.tagName === 'H2') add(el, true, 'h2');
+    else if (el.tagName === 'P' && el.classList.contains('sub')) add(el, true, 'sub');
+    else if (el.tagName === 'TABLE') {
+      if (el.classList.contains('t4')) [...el.tBodies].forEach(tb => add(tb, false, 'grp'));
+      else { if (el.tHead) add(el.tHead, true, 'thead'); [...el.tBodies].forEach(tb => [...tb.rows].forEach(r => add(r, false, 'row'))); }
+    } else add(el, el.classList.contains('ph') || el.classList.contains('datebar') || el.classList.contains('sign'), 'blk');
+  }
+  return out;
+}
+function pdfPaginate(root, H) {
+  const pages = [];
+  let y0 = 0;
+  for (let guard = 0; guard < 300; guard++) {
+    const at = pdfAtoms(root);
+    const i0 = at.findIndex(a => a.top >= y0 - 1);
+    if (i0 < 0) break;
+    const limit = y0 + H;
+    let j = i0;
+    while (j + 1 < at.length && at[j + 1].bottom <= limit) j++;
+    if (j === at.length - 1) { pages.push({ y0, y1: at[j].bottom }); break; }
+    const b = at.findIndex((a, k) => k > i0 && a.tag === 'h2' && a.el.classList.contains('s4'));
+    if (b > 0 && b <= j && limit - at[b - 1].bottom < 0.4 * H) j = b - 1;
+    const c = at.findIndex((a, k) => k > i0 && a.tag === 'h2' && a.el.classList.contains('s5'));
+    if (c > 0 && c <= j) {
+      let e = c; while (e + 1 < at.length && at[e + 1].tag !== 'blk') e++;
+      if (at[e].bottom > limit && at[e].bottom - at[c].top <= H) j = c - 1;
+    }
+    while (j > i0 && at[j].keep) j--;
+    pages.push({ y0, y1: at[j].bottom });
+    const nx = at[j + 1];
+    if (nx.tag === 'row') {
+      const tbl = nx.el.closest('table');
+      const rep = tbl.tHead.rows[0].cloneNode(true); rep.classList.add('rep');
+      nx.el.parentNode.insertBefore(rep, nx.el);
+      y0 = rep.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    } else y0 = nx.top;
+  }
+  return pages;
+}
+let pdfSibuk = false;
+async function muatTurunPdf() {
+  const h = S.hari ? bersihHtml(S.hari.html) : '';
+  if (!h || pdfSibuk) return;
+  pdfSibuk = true; toast('Menyediakan PDF, sila tunggu sebentar...');
+  const root = $('#printDoc'); const st = document.createElement('style'); st.id = 'pdfStyle';
+  const W = 718, H = 1030, MM = 190 / W;
+  const tarikh = S.hari.tarikh, label = S.hari.label || labelTarikh(tarikh);
+  try {
+    await sediaPdf();
+    st.textContent = gayaCetak(true) + '\n#printDoc.stage{display:block;position:fixed;left:0;top:0;width:' + W + 'px;box-sizing:border-box;background:#fff;color:#111;z-index:-1;pointer-events:none}';
+    document.head.appendChild(st);
+    root.innerHTML = h; root.classList.add('stage');
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    await Promise.all([...root.querySelectorAll('img')].map(im => new Promise(res => {
+      const src = im.getAttribute('src'); const t = setTimeout(() => { im.remove(); res(); }, 4000);
+      const x = new Image(); x.crossOrigin = 'anonymous';
+      x.onload = () => { try { const c = document.createElement('canvas'); c.width = x.naturalWidth; c.height = x.naturalHeight; c.getContext('2d').drawImage(x, 0, 0); im.src = c.toDataURL('image/png'); } catch (e) { im.remove(); } clearTimeout(t); res(); };
+      x.onerror = () => { im.remove(); clearTimeout(t); res(); };
+      x.src = src;
+    })));
+    await new Promise(r => requestAnimationFrame(() => r()));
+    await new Promise(r => setTimeout(r, 60));
+    const pages = pdfPaginate(root, H);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    for (let i = 0; i < pages.length; i++) {
+      const pg = pages[i]; const hh = Math.max(4, Math.round(pg.y1 - pg.y0));
+      let cv;
+      try { cv = await window.html2canvas(root, { scale: 3, x: 0, y: Math.round(pg.y0), width: W, height: hh, windowWidth: W, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0 }); }
+      catch (e) { cv = await window.html2canvas(root, { scale: 2, x: 0, y: Math.round(pg.y0), width: W, height: hh, windowWidth: W, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0 }); }
+      if (i > 0) pdf.addPage('a4');
+      let wm = 190, hm = hh * MM; if (hm > 272) { wm = 190 * 272 / hm; hm = 272; }
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 10, 10, wm, hm, undefined, 'FAST');
+      pdf.setFontSize(8); pdf.setTextColor(110);
+      pdf.text(SEKOLAH + '  |  Jadual Relief ' + label, 10, 290);
+      pdf.text('Muka surat ' + (i + 1) + ' / ' + pages.length, 200, 290, { align: 'right' });
+      cv.width = cv.height = 0;
+      await new Promise(r => setTimeout(r, 0));
+    }
+    const name = 'Jadual_Relief_' + tarikh + '.pdf';
+    pdf.save(name);
+    toast('PDF dimuat turun: ' + name + ' (' + pages.length + ' muka surat)');
+  } catch (e) {
+    toast('PDF gagal dijana: ' + (e && e.message ? e.message : e) + '. Cuba butang Cetak.');
+  } finally {
+    root.classList.remove('stage'); root.innerHTML = ''; st.remove(); pdfSibuk = false;
+  }
+}
+
 /* ---------- Padankan nama guru yang log masuk ---------- */
 const BUANG = { BIN: 1, BINTI: 1, BT: 1, BTE: 1, B: 1, AL: 1, AP: 1, 'A/L': 1, 'A/P': 1, HJ: 1, HAJI: 1, HAJAH: 1, HJH: 1, CIKGU: 1, CG: 1, PN: 1, EN: 1, CIK: 1, PUAN: 1, ENCIK: 1, DR: 1 };
 const token = s => String(s || '').toUpperCase().replace(/[^A-Z0-9/ ]+/g, ' ').split(/\s+/).filter(w => w && !BUANG[w]);
@@ -180,7 +287,7 @@ function lukis() {
   s += '<div class="rf-kemaskini"><span>Dikemas kini: <b>' + esc(labelMasa(h.masa)) + '</b></span>' +
     (h.versi > 1 ? '<span class="pill rf-pill">Versi ' + esc(h.versi) + '</span>' : '') + '</div>';
   s += panelSaya();
-  s += '<section class="panel rf-jadual"><div class="panel-head"><h2>Jadual relief penuh</h2><button class="btn small primary" type="button" data-rf="cetak">Cetak / Simpan PDF</button></div>' +
+  s += '<section class="panel rf-jadual"><div class="panel-head"><h2>Jadual relief penuh</h2><div class="rf-tbtn"><button class="btn small gold" type="button" data-rf="pdf">Muat turun PDF</button><button class="btn small" type="button" data-rf="cetak">Cetak</button></div></div>' +
     '<div class="rf-doc"><div class="rf-kertas"><div id="rfDoc">' + bersihHtml(h.html) + '</div></div></div></section>';
   v.innerHTML = s;
 }
@@ -235,6 +342,7 @@ document.addEventListener('click', e => {
   const a = b.dataset.rf;
   if (a === 'pergi') pergi(b.dataset.t);
   else if (a === 'cetak') cetak();
+  else if (a === 'pdf') muatTurunPdf();
   else if (a === 'tukar') { LS.del('sayaNama'); RF.nama = ''; lukis(); }
 });
 document.addEventListener('change', e => {
