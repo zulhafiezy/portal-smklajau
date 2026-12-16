@@ -1,0 +1,12 @@
+/* Portal SMK Lajau: tambahan untuk Penjana Jadual Relief dalam Ruang Guru */
+.rg-link{color:#fff;text-decoration:none;font-weight:700;font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.rg-link:hover{background:rgba(255,255,255,.24)}
+.rf-sorok{display:none!important}
+html.rf-ro #dataBtn,html.rf-ro .reltb,html.rf-ro .as-l,html.rf-ro .tradeform,html.rf-ro #cchips,html.rf-ro .row:has(> #cfilterIn),html.rf-ro .row:has(> #filterIn){display:none!important}
+html.rf-ro .abs-split{grid-template-columns:1fr!important}
+html.rf-ro td[data-gi],html.rf-ro [data-lockcol]{cursor:default!important}
+html.rf-ro select:disabled,html.rf-ro input:disabled{opacity:1;color:var(--ink);background:var(--surface2);cursor:default}
+.rf-nota{margin:0 0 14px}
+.rf-saya{border:2px solid var(--accent)}
+.rf-saya select{max-width:100%}
+.linkb{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
