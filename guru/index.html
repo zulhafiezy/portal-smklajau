@@ -193,6 +193,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
      <div class="petaS" id="petaS"><span class="dot"></span><span id="petaTeks">Memuatkan peta...</span><small id="petaKetepatan"></small></div>
     </div>
     <a class="rphL" id="rphL" href="erph/" hidden></a>
+    <div id="kcL"></div>
     <div id="alat"></div>
    </section>
    <section id="hHadir" hidden>
@@ -262,6 +263,7 @@ const TOOLS=[
  {g:'Pengajaran',n:'e-RPH',d:'Status hantaran RPH anda di Google Classroom. Penyemak melihat semakan dan rekod mingguan.',c:'#1d6fb8',u:'erph/'},
  {g:'Pengajaran',n:'Headcount',d:'Isi TOV, ETR dan keputusan murid, dan lihat analisis GP.',c:'#b35c00',u:'headcount/'},
  {g:'Pengajaran',n:'Semakan Buku',d:'Tanda murid yang sudah menghantar buku. Pentadbir melihat ringkasan semua guru.',c:'#0b7f8a',u:'buku/'},
+ {g:'Pengurusan',n:'Keceriaan Kelas',d:'Penilai minggu ini memberi markah keceriaan setiap kelas dan mengumumkan 3 kelas terbaik dan 3 kelas terendah.',c:'#20b14a',u:'keceriaan/'},
  {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
  {g:'Kemudahan',n:'Tempahan Amali Sains',d:'Tempah makmal untuk kelas amali.',c:'#6a3fd6',u:''}
 ];
@@ -377,7 +379,7 @@ function masukApp(){
  const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u),dl=!!t.u&&!l;return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:dl?`href="${esc(t.u)}"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l||dl?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
  if($('alat')._html!==htmlAlat){$('alat')._html=htmlAlat;$('alat').innerHTML=htmlAlat}
  if(!$('navUrus').hidden){lencana();muatGuru(true)}
- muatRph();
+ muatRph();muatKc();
  halKini='';laluan();
 }
 const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',urus:'hUrus',tetapan:'hTetapan',akaun:'hAkaun'};
@@ -409,7 +411,8 @@ async function muatGuru(senyap){
 const SUIS=[['relief','Urus relief','Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat.'],
  ['headcount','Urus headcount','Benarkan guru ini mengurus headcount: tetapan, kunci lajur dan mengisi semua kelas.'],
  ['semakRph','Semak RPH','Benarkan guru ini melihat semakan dan rekod e-RPH semua guru.'],
- ['pantauBuku','Pantau semakan buku','Benarkan guru ini melihat ringkasan semakan buku semua guru (baca sahaja).']];
+ ['pantauBuku','Pantau semakan buku','Benarkan guru ini melihat ringkasan semakan buku semua guru (baca sahaja).'],
+ ['urusKeceriaan','Urus keceriaan kelas','Benarkan guru ini menetapkan jadual penilai, membetulkan markah, mengumumkan keputusan dan menukar item penilaian keceriaan kelas.']];
 function suisHtml(g,k,lbl,ttl,diri,bolehLulus){
  const on=!!g[k];
  if(!bolehLulus)return on?`<span class="pill aktif">${lbl}</span>`:'';
@@ -502,6 +505,19 @@ function lukisRph(r){
  el.hidden=false;
 }
 let rphMasa=0;
+/* peringatan Keceriaan Kelas (penilai minggu ini, serah tugas, minggu depan); senyap jika gagal */
+function lukisKc(L){
+ const el=$('kcL');if(!el)return;
+ if(!Array.isArray(L)||!L.length){el.innerHTML='';return}
+ const W={ketua:'H',ahli:'H',serah:'L',depan:'',urus:'B'};
+ el.innerHTML=L.slice(0,4).map(p=>`<a class="rphL ${W[p.jenis]||''}" href="keceriaan/${p.minggu?'#m='+encodeURIComponent(p.minggu):''}"><span class="rd"></span><span><b>Keceriaan Kelas</b> ${esc(p.teks)}</span><span class="rb">${p.jenis==='serah'||p.jenis==='urus'?'Tetapkan':'Buka'}</span></a>`).join('');
+}
+let kcMasa=0;
+async function muatKc(){
+ lukisKc(C.get('kc'));
+ if(Date.now()-kcMasa<5*60e3)return;kcMasa=Date.now();
+ try{const j=await api('keceriaan',{aksi:'peringatan',token:tok()});C.set('kc',j.peringatan||[]);lukisKc(j.peringatan)}catch(e){}
+}
 async function muatRph(){
  lukisRph(C.get('rph'));
  if(Date.now()-rphMasa<5*60e3)return;rphMasa=Date.now();
