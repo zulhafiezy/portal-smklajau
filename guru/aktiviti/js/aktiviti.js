@@ -122,7 +122,7 @@ function pergiTab(t) {
 }
 function lukis() {
   const v = $('#view');
-  if (S.opr) v.innerHTML = htmlOpr();
+  if (S.opr) { v.innerHTML = htmlOpr(); if (S.opr.mode === 'lihat' && !S.opr.muat) skalaOpr(); }
   else if (S.borang) v.innerHTML = htmlBorang();
   else if (S.imp) v.innerHTML = htmlImport();
   else if (S.lihat && cariAk(S.lihat)) v.innerHTML = htmlLihat(cariAk(S.lihat));
@@ -506,6 +506,7 @@ function taip(e) {
 async function tukar(e) {
   const t = e.target;
   if (t.dataset.ogambar !== undefined && S.opr) { tambahGambar(t); return; }
+  if (t.dataset.openyemak !== undefined && S.opr) { oprTaip(t); return; }
   if (t.dataset.pilih === 'tahun') {
     const v = t.value; $('#view').innerHTML = muatHtml('Memuatkan aktiviti ' + v + '...');
     try { const j = await panggil('mula', { tahun: v }); S.lihat = ''; segar(j); } catch (er) { toast(er.message, 'no'); lukis(); }
@@ -536,7 +537,7 @@ async function bukaOpr(id, mode) {
     const o = j.oprBaca;
     S.bantuKunci = j.bantuKunci;
     Object.assign(S.opr, { muat: false, a: o.aktiviti, ada: o.ada, f: { objektif: o.opr.objektif, ringkasan: o.opr.ringkasan, peserta: o.opr.peserta, kekuatan: o.opr.kekuatan, kelemahan: o.opr.kelemahan, cadangan: o.opr.cadangan },
-      olehNama: o.opr.olehNama || '', dikemas: o.opr.dikemas || '', gambar: o.opr.gambar.filter(g => g.data) });
+      olehNama: o.opr.olehNama || '', dikemas: o.opr.dikemas || '', penyemak: o.opr.penyemak || '', penyemakNama: o.opr.penyemakNama || '', gambar: o.opr.gambar.filter(g => g.data) });
     if (mode === 'borang' && !(o.aktiviti.boleh && (o.aktiviti.status !== 'disemak' || (S.d && S.d.saya.urus)))) S.opr.mode = 'lihat';
     lukis();
   } catch (e) {
@@ -554,36 +555,115 @@ function htmlOpr() {
   if (O.muat) return muatHtml('Memuatkan OPR...');
   return O.mode === 'borang' ? htmlOprBorang() : htmlOprLihat();
 }
-/** Isi Laporan Satu Muka (digunakan untuk paparan dan PDF). */
-function htmlDocOpr(kepala) {
-  const O = S.opr, a = O.a, f = O.f;
-  const sedia = a.picNama.join(', ');
-  const semak = a.status === 'disemak' ? (a.semakOleh || '') + (a.semakPada ? ', ' + tkh(a.semakPada) : '') : '';
-  const sek = (k, l) => `<div class="od-s"><h4>${l}</h4><p>${f[k] ? teksBr(f[k]) : '<span class="od-k">-</span>'}</p></div>`;
-  return `<div class="oprDoc">
-    ${kepala ? `<div class="od-h"><img src="${LOGO}" alt=""><div><b>${SEKOLAH}</b><span>LAPORAN SATU MUKA (ONE PAGE REPORT)</span></div></div>` : ''}
-    <h3 class="od-t">${esc(a.nama)}</h3>
-    <table class="od-i"><tbody>
-      <tr><th>Tarikh</th><td>${esc(julat(a.mula, a.tamat))}</td><th>Masa</th><td>${esc(a.masa || '-')}</td></tr>
-      <tr><th>Tempat</th><td>${esc(a.tempat || '-')}</td><th>Anjuran</th><td>${esc(a.unit || '-')}</td></tr>
-      <tr><th>Sasaran</th><td>${esc(a.sasaran || '-')}</td><th>Peserta</th><td>${esc(f.peserta || '-')}</td></tr>
-    </tbody></table>
-    ${sek('objektif', 'Objektif')}${sek('ringkasan', 'Ringkasan aktiviti')}
-    ${O.gambar.length ? `<div class="od-g n${O.gambar.length}">${O.gambar.map(g => `<img src="${g.data}" alt="">`).join('')}</div>` : ''}
-    <div class="od-3">${sek('kekuatan', 'Kekuatan')}${sek('kelemahan', 'Kelemahan')}${sek('cadangan', 'Cadangan penambahbaikan')}</div>
-    <div class="od-f"><div><span>Disediakan oleh</span><b>${esc(sedia)}</b></div><div><span>Disemak oleh</span><b>${esc(semak) || '&nbsp;'}</b></div></div>
+const TEMA_OPR = [['biru', 'Biru', '#21409a'], ['maroon', 'Maroon', '#9f0e45'], ['hijau', 'Hijau', '#0f7a45'], ['ungu', 'Ungu', '#6b2fb3'], ['jingga', 'Jingga', '#d4541c']];
+const temaOpr = () => { let t = ''; try { t = localStorage.getItem('opr-tema') || ''; } catch (e) {} return TEMA_OPR.some(x => x[0] === t) ? t : 'biru'; };
+const IKON = {
+  tarikh: '<path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+  masa: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  tempat: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  anjuran: '<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6M3 20h18"/>',
+  sasaran: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  peserta: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5M16 5.2a3 3 0 0 1 0 5.6M18 14c1.6.6 2.7 2.4 3 5"/>',
+  objektif: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  ringkasan: '<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h7M9 17h7"/>',
+  kekuatan: '<path d="M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/>',
+  kelemahan: '<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  cadangan: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>'
+};
+const ikon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k]}</svg>`;
+/** Teks berbaris: baris bernombor atau bertitik menjadi senarai dengan inden tergantung. */
+function teksOpr(t) {
+  t = String(t || '').trim();
+  if (!t) return '<p class="od-k">-</p>';
+  return t.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(\d{1,2}[.)]|[•\-–*])\s+(.*)$/);
+    return m ? `<div class="li"><span>${/\d/.test(m[1]) ? esc(m[1].replace(')', '.')) : '•'}</span><p>${esc(m[2])}</p></div>` : `<p>${esc(l)}</p>`;
+  }).join('');
+}
+const BULAN_P = ['JAN', 'FEB', 'MAC', 'APR', 'MEI', 'JUN', 'JUL', 'OGO', 'SEP', 'OKT', 'NOV', 'DIS'];
+/** Laporan Satu Muka gaya poster, saiz tetap A4 (794 x 1123 piksel). */
+function htmlDocOpr() {
+  const O = S.opr, a = O.a, f = O.f, g = O.gambar.slice(0, 4);
+  const semak = O.penyemakNama || (a.status === 'disemak' ? a.semakOleh || '' : '');
+  const hb = a.mula ? `<div class="od-hb"><b>${Number(a.mula.slice(8, 10))}</b><span>${BULAN_P[Number(a.mula.slice(5, 7)) - 1] || ''} ${a.mula.slice(0, 4)}</span></div>` : '';
+  const info = [['tarikh', 'Tarikh', julat(a.mula, a.tamat)], ['masa', 'Masa', a.masa], ['tempat', 'Tempat', a.tempat], ['anjuran', 'Anjuran', a.unit], ['sasaran', 'Sasaran', a.sasaran], ['peserta', 'Peserta', f.peserta]];
+  const kad = (k, l, c) => `<div class="od-kad ${c}"><div class="od-kh">${ikon(k)}<span>${l}</span></div><div class="od-kb">${teksOpr(f[k])}</div></div>`;
+  return `<div class="oprDoc tema-${temaOpr()}" lang="ms">
+    <div class="od-band"><i class="b1"></i><i class="b2"></i>
+      <img class="od-logo" src="${LOGO}" alt="" crossorigin="anonymous">
+      <div class="od-bt"><span class="od-sk">${SEKOLAH}</span><span class="od-lbl">Laporan Satu Muka &middot; One Page Report</span></div>${hb}</div>
+    <div class="od-tw"><h1 class="od-t">${esc(a.nama)}</h1><i class="od-garis"></i></div>
+    <div class="od-info">${info.map(([k, l, v]) => `<div>${ikon(k)}<span><small>${l}</small><b>${esc(v || '-')}</b></span></div>`).join('')}</div>
+    <div class="od-2">
+      <div class="od-sek"><div class="od-sh">${ikon('objektif')}<span>Objektif</span></div><div class="od-sb">${teksOpr(f.objektif)}</div></div>
+      <div class="od-sek"><div class="od-sh">${ikon('ringkasan')}<span>Ringkasan aktiviti</span></div><div class="od-sb">${teksOpr(f.ringkasan)}</div></div>
+    </div>
+    ${g.length ? `<div class="od-g n${g.length}">${g.map(x => `<div class="gi" style="background-image:url('${x.data}')"></div>`).join('')}</div>` : ''}
+    <div class="od-3${g.length ? '' : ' isi'}">${kad('kekuatan', 'Kekuatan', 'hj')}${kad('kelemahan', 'Kelemahan', 'kn')}${kad('cadangan', 'Cadangan penambahbaikan', 'bi')}</div>
+    <div class="od-f">
+      <div><small>Disediakan oleh</small><i></i><b>${esc(a.picNama.join(', '))}</b></div>
+      <div><small>Disemak oleh</small><i></i><b>${esc(semak) || '&nbsp;'}</b></div>
+    </div>
+    <div class="od-kaki"><span>${SEKOLAH}</span><span>Portal SMK Lajau</span></div>
   </div>`;
 }
+/** Kecilkan saiz tulisan sehingga laporan muat satu muka A4. */
+function muatSatuMuka(doc) {
+  if (!doc) return;
+  let s = 1; doc.style.setProperty('--s', s);
+  for (let i = 0; i < 12 && doc.scrollHeight > doc.clientHeight + 1; i++) { s = Math.round((s - 0.04) * 100) / 100; doc.style.setProperty('--s', s); }
+  doc.classList.toggle('padat', s < 0.86);
+  return doc.scrollHeight <= doc.clientHeight + 1;
+}
+/** Paparan skrin: laporan A4 dikecilkan mengikut lebar skrin. */
+function skalaOpr() {
+  const L = $('.od-luar'), d = L && L.querySelector('.oprDoc'); if (!d) return;
+  d.style.transform = ''; const muat = muatSatuMuka(d), m = $('#oLebih'); if (m) m.hidden = muat;
+  const k = Math.min(1, (L.clientWidth || 794) / 794);
+  d.style.transform = 'scale(' + k + ')'; L.style.height = Math.ceil(1123 * k) + 'px';
+}
+window.addEventListener('resize', () => { if (S.opr && S.opr.mode === 'lihat') skalaOpr(); });
 function htmlOprLihat() {
-  const O = S.opr, a = O.a;
+  const O = S.opr, a = O.a, t = temaOpr();
   const bolehUbah = a.boleh && !a.batal && (a.status !== 'disemak' || (S.d && S.d.saya.urus));
   let h = `<div class="alat"><button class="btn s" type="button" data-x="${O.pratonton ? 'kembaliBorang' : 'tutupOpr'}">&lsaquo; ${O.pratonton ? 'Kembali ke borang' : 'Kembali'}</button><span class="sp"></span>
     ${!O.pratonton && bolehUbah ? '<button class="btn s" type="button" data-x="ubahOpr">Ubah OPR</button>' : ''}
-    <button class="btn s b" type="button" data-x="pdfOpr">Muat turun PDF</button></div>`;
+    <button class="btn s b" type="button" data-x="pdfOpr">Muat turun PDF</button></div>
+    <div class="tema-p"><span>Warna</span>${TEMA_OPR.map(([k, l, c]) => `<button type="button" data-x="temaOpr" data-k="${k}" class="${k === t ? 'on' : ''}" style="background:${c}" title="${l}" aria-label="Warna ${l}"></button>`).join('')}</div>`;
   if (O.pratonton) h += `<div class="msg amb">Pratonton${O.ubah ? '. Perubahan belum disimpan.' : ''}</div>`;
   else if (!O.ada) h += `<div class="msg amb">OPR bagi aktiviti ini belum diisi dalam portal.</div>`;
   else if (a.status !== 'dihantar' && a.status !== 'disemak' && a.status !== 'dikembalikan') h += `<div class="msg amb">Draf OPR. Belum dihantar untuk semakan.</div>`;
-  return h + `<div class="od-luar">${htmlDocOpr(true)}</div>`;
+  return h + `<div class="msg amb" id="oLebih" hidden>Teks terlalu panjang untuk satu muka. Ringkaskan sedikit ringkasan atau senarai supaya semua teks kelihatan.</div><div class="od-luar">${htmlDocOpr()}</div>`;
+}
+/** PDF satu muka A4: laporan poster dirakam terus tanpa pengepala tambahan. */
+async function pdfOpr(btn) {
+  if (pdfSibuk) return;
+  pdfSibuk = true; sibuk(btn, true); toast('Menyediakan PDF, sila tunggu sebentar...');
+  const root = $('#pdfStage'), O = S.opr;
+  try {
+    await sediaPdf();
+    root.innerHTML = htmlDocOpr(); root.style.width = '794px'; root.classList.add('on', 'opr');
+    await Promise.all([...root.querySelectorAll('img')].filter(im => !/^data:/.test(im.getAttribute('src') || '')).map(im => new Promise(res => {
+      const t = setTimeout(() => { im.remove(); res(); }, 4000);
+      const x = new Image(); x.crossOrigin = 'anonymous';
+      x.onload = () => { try { const c = document.createElement('canvas'); c.width = x.naturalWidth; c.height = x.naturalHeight; c.getContext('2d').drawImage(x, 0, 0); im.src = c.toDataURL('image/png'); } catch (e) { im.remove(); } clearTimeout(t); res(); };
+      x.onerror = () => { im.remove(); clearTimeout(t); res(); };
+      x.src = im.getAttribute('src');
+    })));
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    const doc = root.querySelector('.oprDoc'); muatSatuMuka(doc);
+    doc.querySelectorAll('svg').forEach(sv => { const c = getComputedStyle(sv), r = sv.getBoundingClientRect(); sv.setAttribute('stroke', c.color); sv.setAttribute('width', Math.round(r.width)); sv.setAttribute('height', Math.round(r.height)); });
+    await new Promise(r => setTimeout(r, 80));
+    const cv = await window.html2canvas(doc, { scale: 2.5, width: 794, height: 1123, windowWidth: 794, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0 });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    cv.width = cv.height = 0;
+    const nama = ('OPR_' + O.a.nama + '_' + O.a.mula).replace(/[^\w\-]+/g, '_') + '.pdf';
+    pdf.save(nama);
+    toast('PDF dimuat turun: ' + nama);
+  } catch (e) { toast('PDF gagal dijana: ' + (e && e.message ? e.message : e), 'no'); }
+  finally { root.classList.remove('on', 'opr'); root.innerHTML = ''; root.style.width = ''; pdfSibuk = false; sibuk(btn, false); }
 }
 function htmlOprBorang() {
   const O = S.opr, a = O.a, f = O.f;
@@ -603,6 +683,7 @@ function htmlOprBorang() {
     <div class="alat" style="margin:8px 0 0"><button class="btn b" type="button" data-x="isiGemini">Isi borang dari jawapan</button></div></div>`;
   h += `<details class="arahan-d"><summary>Lihat arahan untuk Gemini</summary><textarea readonly data-oarahan>${esc(arahanOpr())}</textarea></details></div>`;
   h += `<div class="kad"><div class="borang-p">
+    <div><label class="f" for="o_penyemak">Disemak oleh</label><select id="o_penyemak" data-openyemak><option value="">Pilih guru penyemak</option>${(S.d.guru || []).slice().sort((x, y) => x.n.localeCompare(y.n)).map(g => `<option value="${esc(g.e)}"${g.e === O.penyemak ? ' selected' : ''}>${esc(g.n)}</option>`).join('')}</select></div>
     <div class="penuh"><label class="f" for="o_peserta">Bilangan peserta</label><input id="o_peserta" data-o="peserta" maxlength="120" value="${esc(f.peserta)}" placeholder="Contoh: 40 murid Tingkatan 5 dan 4 guru"></div>
     ${OPR_MEDAN.map(([k, l]) => `<div class="penuh"><label class="f" for="o_${k}">${l}</label>
       <textarea id="o_${k}" data-o="${k}" maxlength="${k === 'ringkasan' ? 2000 : 1200}"${k === 'ringkasan' ? ' style="min-height:120px"' : ''}>${esc(f[k])}</textarea>
@@ -691,7 +772,7 @@ async function simpanOpr(btn, hantar) {
   if (O.gambarSibuk) { toast('Tunggu gambar selesai dimuat naik.', 'no'); return; }
   sibuk(btn, true);
   try {
-    const j = await panggil('oprSimpan', { id: O.id, hantar: !!hantar, opr: f });
+    const j = await panggil('oprSimpan', { id: O.id, hantar: !!hantar, opr: f, penyemak: O.penyemak });
     O.ubah = false;
     if (hantar) { S.opr = null; S.lihat = O.id; terima(j); setHash(); lukis(); window.scrollTo(0, 0); toast('OPR dihantar untuk semakan'); }
     else { terima(j); O.ada = true; const x = cariAk(O.id); if (x) O.a = Object.assign(O.a, { status: x.status, oprPortal: x.oprPortal, oprDraf: true }); sibuk(btn, false); toast('Draf OPR disimpan'); }
@@ -731,7 +812,8 @@ function oprKlik(x, b) {
   }
   else if (x === 'simpanOpr') simpanOpr(b, false);
   else if (x === 'hantarOprPortal') simpanOpr(b, true);
-  else if (x === 'pdfOpr') janaPdf(b, 'Laporan Satu Muka (OPR)', O.a.nama, [{ html: htmlDocOpr(false) }], 'OPR_' + O.a.nama + '_' + O.a.mula);
+  else if (x === 'pdfOpr') pdfOpr(b);
+  else if (x === 'temaOpr') { try { localStorage.setItem('opr-tema', b.dataset.k); } catch (e) {} lukis(); }
   else return false;
   return true;
 }
@@ -740,6 +822,7 @@ function oprTaip(t) {
   if (t.dataset.o !== undefined) { O.f[t.dataset.o] = t.value; O.ubah = true; return true; }
   if (t.dataset.onota !== undefined) { O.nota = t.value; const d = $('[data-oarahan]'); if (d) d.value = arahanOpr(); return true; }
   if (t.dataset.otampal !== undefined) { O.tampal = t.value; return true; }
+  if (t.dataset.openyemak !== undefined) { O.penyemak = t.value; const g = (S.d.guru || []).find(x => x.e === t.value); O.penyemakNama = g ? g.n : ''; O.ubah = true; return true; }
   return false;
 }
 
