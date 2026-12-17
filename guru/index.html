@@ -404,19 +404,29 @@ async function muatGuru(senyap){
  try{guru=(await api('senaraiGuru',{token:tok()})).guru;C.set('guru',guru);lencana();if(halKini==='urus')lukisGuru()}
  catch(e){if(!senyap&&!guru.length)isi($('senarai'),`<p class="kosong">${esc(e.message)}</p>`);else if(!senyap)toast(e.message,'no')}
 }
+/* suis akses: [kunci, label, penerangan]. Super admin sentiasa hidup; suis PK Pentadbiran hanya diubah oleh super admin. */
+const SUIS=[['relief','Urus relief','Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat.'],
+ ['headcount','Urus headcount','Benarkan guru ini mengurus headcount: tetapan, kunci lajur dan mengisi semua kelas.'],
+ ['semakRph','Semak RPH','Benarkan guru ini melihat semakan dan rekod e-RPH semua guru.']];
+function suisHtml(g,k,lbl,ttl,diri,bolehLulus){
+ const on=!!g[k];
+ if(!bolehLulus)return on?`<span class="pill aktif">${lbl}</span>`:'';
+ let kunci='';
+ if(g.peranan==='admin')kunci='Super admin sentiasa ada semua akses';
+ else if(diri)kunci='Anda tidak boleh menukar suis akaun sendiri';
+ else if(g.peranan==='pk_pentadbiran'&&saya.peranan!=='admin')kunci='Hanya super admin boleh menukar suis PK Pentadbiran';
+ if(kunci)return `<span class="rf-sw" title="${esc(kunci)}"><input type="checkbox"${on?' checked':''} disabled> ${lbl}</span>`;
+ return `<label class="rf-sw" title="${esc(ttl)}"><input type="checkbox" data-suis="${k}" data-e="${esc(g.email)}"${on?' checked':''}> ${lbl}</label>`;
+}
 function lukisGuru(){
  const q=$('cari').value.trim().toLowerCase();
  const L=guru.filter(g=>(tapis==='lain'?['ditolak','digantung'].includes(g.status):g.status===tapis)&&(!q||(g.nama+' '+g.email).toLowerCase().includes(q)));
  const bolehLulus=LULUS.includes(saya.peranan),bolehTukar=TUKAR.includes(saya.peranan);
  isi($('senarai'),L.length?L.map(g=>{
   const diri=g.email===saya.email;
-  const pilih=bolehTukar&&g.status==='aktif'&&!diri?`<select data-peranan="${esc(g.email)}" aria-label="Peranan">${Object.entries(PERANAN).filter(([k])=>k!=='admin'||saya.peranan==='admin').map(([k,v])=>`<option value="${k}"${k===g.peranan?' selected':''}>${v}</option>`).join('')}</select>`:'';
+  const pilih=bolehTukar&&g.status==='aktif'&&!diri?`<select data-peranan="${esc(g.email)}" aria-label="Peranan">${Object.entries(PERANAN).filter(([k])=>(k!=='admin'||saya.peranan==='admin')&&(k!=='penyemak_rph'||g.peranan==='penyemak_rph')).map(([k,v])=>`<option value="${k}"${k===g.peranan?' selected':''}>${v}</option>`).join('')}</select>`:'';
   let b='';
-  const pentadbir=LULUS.includes(g.peranan);
-  if(g.status==='aktif'&&bolehLulus)b+=pentadbir?`<span class="rf-sw" title="PK Pentadbiran dan super admin sentiasa boleh mengurus relief"><input type="checkbox" checked disabled> Urus relief</span>`:diri?'':`<label class="rf-sw" title="Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat."><input type="checkbox" data-relief="${esc(g.email)}"${g.relief?' checked':''}> Urus relief</label>`;
-  else if(g.status==='aktif'&&(g.reliefUrus||pentadbir))b+=`<span class="pill aktif">Urus relief</span>`;
-  if(g.status==='aktif'&&bolehLulus)b+=pentadbir?`<span class="rf-sw" title="PK Pentadbiran dan super admin sentiasa boleh mengurus headcount"><input type="checkbox" checked disabled> Urus headcount</span>`:diri?'':`<label class="rf-sw" title="Benarkan guru ini mengurus headcount: tetapan, kunci lajur dan mengisi semua kelas."><input type="checkbox" data-hc="${esc(g.email)}"${g.headcount?' checked':''}> Urus headcount</label>`;
-  else if(g.status==='aktif'&&(g.headcountUrus||pentadbir))b+=`<span class="pill aktif">Urus headcount</span>`;
+  if(g.status==='aktif')SUIS.forEach(([k,lbl,ttl])=>{b+=suisHtml(g,k,lbl,ttl,diri,bolehLulus)});
   if(bolehLulus&&['aktif','menunggu'].includes(g.status))b+=`<button class="btn s" data-x="nama" data-e="${esc(g.email)}">Nama</button>`;
   if(bolehLulus&&!diri){
    if(g.status==='menunggu')b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Lulus</button><button class="btn s no" data-x="tolak" data-e="${esc(g.email)}">Tolak</button>`;
@@ -445,18 +455,11 @@ $('senarai').addEventListener('click',async e=>{
  catch(err){toast(err.message,'no');siap(b)}
 });
 $('senarai').addEventListener('change',async e=>{
- const h=e.target.closest('input[data-hc]');
+ const h=e.target.closest('input[data-suis]');
  if(h){
-  const em=h.dataset.hc,g=guru.find(v=>v.email===em)||{},urus=h.checked;h.disabled=true;
-  try{await api('tetapHeadcount',{token:tok(),email:em,urus});toast(urus?`${g.nama||em} kini boleh mengurus headcount`:`${g.nama||em} kini hanya mengisi kelas sendiri dalam headcount`,'ok');await muatGuru(true)}
-  catch(err){toast(err.kod==='tiada_tindakan'?'Pelayan belum dikemas kini. Tampal Kod.gs dan Headcount.gs baharu, kemudian deploy versi baharu.':err.message,'no');h.checked=!urus;h.disabled=false}
-  return;
- }
- const k=e.target.closest('input[data-relief]');
- if(k){
-  const em=k.dataset.relief,g=guru.find(v=>v.email===em)||{},urus=k.checked;k.disabled=true;
-  try{await api('tetapRelief',{token:tok(),email:em,urus});toast(urus?`${g.nama||em} kini boleh mengurus jadual relief`:`${g.nama||em} kini hanya boleh melihat jadual relief`,'ok');await muatGuru(true)}
-  catch(err){toast(err.kod==='tiada_tindakan'?'Pelayan belum dikemas kini. Tampal Kod.gs dan Relief.gs baharu, kemudian deploy versi baharu.':err.message,'no');k.checked=!urus;k.disabled=false}
+  const em=h.dataset.e,k=h.dataset.suis,g=guru.find(v=>v.email===em)||{},hidup=h.checked,lbl=(SUIS.find(x=>x[0]===k)||[])[1]||k;h.disabled=true;
+  try{await api('tetapSuis',{token:tok(),email:em,suis:k,hidup});toast(`${lbl} ${hidup?'dihidupkan':'dimatikan'} untuk ${g.nama||em}`,'ok');await muatGuru(true)}
+  catch(err){toast(err.kod==='tiada_tindakan'?'Pelayan belum dikemas kini. Tampal Kod.gs baharu, kemudian deploy versi baharu.':err.message,'no');h.checked=!hidup;h.disabled=false}
   return;
  }
  const s=e.target.closest('select[data-peranan]');if(!s)return;s.disabled=true;

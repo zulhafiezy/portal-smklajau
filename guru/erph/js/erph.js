@@ -259,7 +259,7 @@ function lukisTetapan() {
    <li>Jalankan fungsi <code>pasangJambatan</code> sekali dan benarkan akses. Ia mencipta Sheet jambatan dan pencetus setiap jam. Pautan Sheet dipaparkan dalam log.</li>
    <li>Kongsi Sheet itu sebagai <b>Viewer</b> dengan akaun DELIMa yang menjalankan pelayan portal.</li>
    <li>Tampal pautan Sheet di atas dan tekan Sambung.</li></ol></div>`;
-  h += `<div class="kad"><h3>Siapa boleh melihat semakan</h3><p class="sub" style="margin:0">Guru yang diberi peranan <b>Penyemak e-RPH</b>, Penolong Kanan, PK Pentadbiran, Pengetua dan super admin. Tukar peranan guru di Ruang Guru &gt; Urus guru. Guru lain hanya melihat status RPH sendiri.</p></div>`;
+  h += `<div class="kad"><h3>Siapa boleh melihat semakan</h3><p class="sub" style="margin:0">Guru yang suis <b>Semak RPH</b> dihidupkan di Ruang Guru &gt; Urus guru. Suis ini hidup secara lalai bagi Penolong Kanan, PK Pentadbiran dan Pengetua, dan super admin sentiasa boleh melihat. Guru lain hanya melihat status RPH sendiri.</p></div>`;
   $('#view').innerHTML = h + '</div>';
 }
 async function simpanTetapan(b, putus) {
