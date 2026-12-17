@@ -74,6 +74,20 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .ring{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0 0 16px}.ring div{background:var(--kad);border:1px solid var(--garis);border-radius:14px;padding:12px 14px}.ring b{display:block;font-size:24px}.ring span{color:var(--lemah);font-size:13px}
 .jd{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;padding:10px 14px;border-bottom:1px solid var(--garis);font-size:14px}.jd:last-child{border:0}.jd.h{font-weight:700;color:var(--lemah);font-size:12px;text-transform:uppercase}
 .rf-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border:1px solid var(--garis,#d6dbe6);border-radius:999px;cursor:pointer;white-space:nowrap}.rf-sw input{width:auto;margin:0}
+.gu{display:block;padding:16px 18px}
+.gu-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.gu-av{width:42px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.02em;color:#fff;background:linear-gradient(150deg,var(--biru),var(--navy))}
+.gu-id{flex:1;min-width:200px}.gu-n{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0}.gu-n b{line-height:1.3}
+.row.gu .m{word-break:normal;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;margin-top:3px}.gu .m span+span::before{content:"·";margin:0 7px;opacity:.6}
+.gu-p{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--lemah);flex:none}.row .gu-p select{min-width:160px;padding:8px 10px}
+.gu-s{margin-top:14px;padding-top:12px;border-top:1px solid var(--garis)}
+.gu-l{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--lemah);margin-bottom:8px}
+.gu-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.gu-sw .rf-sw{border-radius:10px;padding:8px 12px;white-space:normal;transition:border-color .15s,background .15s}.gu-sw .rf-sw:has(input:checked){border-color:var(--biru2);background:color-mix(in srgb,var(--biru2) 9%,transparent)}.gu-sw .rf-sw:has(input:disabled){opacity:.7;cursor:not-allowed}
+.gu-sw .pill{margin:0;justify-self:start;font-size:12px;padding:5px 11px}
+.gu-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+@media (max-width:600px){.gu-p{width:100%}.row .gu-p select{flex:1}.gu-a{justify-content:flex-start}.gu-sw{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.gu-sw{grid-template-columns:1fr}}
 .alat2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.alat2 input{width:auto}
 @media (max-width:560px){.jam{grid-template-columns:1fr}.jam .btn{justify-content:center}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--teks);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:50}
@@ -433,15 +447,16 @@ function lukisGuru(){
  isi($('senarai'),L.length?L.map(g=>{
   const diri=g.email===saya.email;
   const pilih=bolehTukar&&g.status==='aktif'&&!diri?`<select data-peranan="${esc(g.email)}" aria-label="Peranan">${Object.entries(PERANAN).filter(([k])=>(k!=='admin'||saya.peranan==='admin')&&(k!=='penyemak_rph'||g.peranan==='penyemak_rph')).map(([k,v])=>`<option value="${k}"${k===g.peranan?' selected':''}>${v}</option>`).join('')}</select>`:'';
-  let b='';
-  if(g.status==='aktif')SUIS.forEach(([k,lbl,ttl])=>{b+=suisHtml(g,k,lbl,ttl,diri,bolehLulus)});
+  let b='',sw='';
+  if(g.status==='aktif')SUIS.forEach(([k,lbl,ttl])=>{sw+=suisHtml(g,k,lbl,ttl,diri,bolehLulus)});
   if(bolehLulus&&['aktif','menunggu'].includes(g.status))b+=`<button class="btn s" data-x="nama" data-e="${esc(g.email)}">Nama</button>`;
   if(bolehLulus&&!diri){
    if(g.status==='menunggu')b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Lulus</button><button class="btn s no" data-x="tolak" data-e="${esc(g.email)}">Tolak</button>`;
    else if(g.status==='aktif')b+=`<button class="btn s" data-x="setSemulaPeranti" data-e="${esc(g.email)}">Set semula peranti</button><button class="btn s no" data-x="gantung" data-e="${esc(g.email)}">Gantung</button>`;
    else b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Aktifkan</button>`;
   }
-  return `<div class="row"><div><b>${esc(g.nama||'(tiada nama)')}</b><span class="pill ${esc(g.status)}">${esc(g.status)}</span><div class="m">${esc(g.email)}${g.jawatan?' · '+esc(g.jawatan):''} · ${esc(PERANAN[g.peranan]||g.peranan)}</div></div><div class="act">${pilih}${b}</div></div>`}).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>');
+  const per=esc(PERANAN[g.peranan]||g.peranan),av=esc(((g.nama||g.email||'?').match(/[A-Za-z]+/g)||['?']).slice(0,2).map(w=>w[0]).join('').toUpperCase());
+  return `<div class="row gu"><div class="gu-h"><span class="gu-av" aria-hidden="true">${av}</span><div class="gu-id"><div class="gu-n"><b>${esc(g.nama||'(tiada nama)')}</b><span class="pill ${esc(g.status)}">${esc(g.status)}</span></div><div class="m"><span>${esc(g.email)}</span>${g.jawatan?'<span>'+esc(g.jawatan)+'</span>':''}${pilih?'':'<span>'+per+'</span>'}</div></div>${pilih?`<label class="gu-p"><span>Peranan</span>${pilih}</label>`:''}</div>${sw?`<div class="gu-s"><span class="gu-l">Akses</span><div class="gu-sw">${sw}</div></div>`:''}${b?`<div class="gu-a">${b}</div>`:''}</div>`}).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>');
 }
 document.querySelectorAll('[data-tapis]').forEach(t=>t.onclick=()=>{tapis=t.dataset.tapis;document.querySelectorAll('[data-tapis]').forEach(x=>x.setAttribute('aria-pressed',x===t));$('senarai')._html='';lukisGuru()});
 $('cari').oninput=lukisGuru;
