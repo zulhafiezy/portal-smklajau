@@ -613,6 +613,8 @@ function muatSatuMuka(doc) {
   let s = 1; doc.style.setProperty('--s', s);
   for (let i = 0; i < 12 && doc.scrollHeight > doc.clientHeight + 1; i++) { s = Math.round((s - 0.04) * 100) / 100; doc.style.setProperty('--s', s); }
   doc.classList.toggle('padat', s < 0.86);
+  const g = doc.querySelector('.od-g');
+  if (g) g.classList.toggle('kotak', (g.classList.contains('n4') && g.clientHeight > 330) || (g.classList.contains('n3') && g.clientHeight > 300));
   return doc.scrollHeight <= doc.clientHeight + 1;
 }
 /** Paparan skrin: laporan A4 dikecilkan mengikut lebar skrin. */
