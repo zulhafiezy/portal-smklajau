@@ -209,6 +209,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
     <a class="rphL" id="rphL" href="erph/" hidden></a>
     <div id="kcL"></div>
     <div id="ktL"></div>
+    <div id="akL"></div>
     <div id="alat"></div>
    </section>
    <section id="hHadir" hidden>
@@ -280,6 +281,7 @@ const TOOLS=[
  {g:'Pengajaran',n:'Semakan Buku',d:'Tanda murid yang sudah menghantar buku. Pentadbir melihat ringkasan semua guru.',c:'#0b7f8a',u:'buku/'},
  {g:'Pengurusan',n:'Keceriaan Kelas',d:'Penilai minggu ini memberi markah keceriaan setiap kelas dan mengumumkan 3 kelas terbaik dan 3 kelas terendah.',c:'#20b14a',u:'keceriaan/'},
  {g:'Pengurusan',n:'Kantin',d:'Pemeriksaan kebersihan kantin, tindakan susulan, rekod pengendali makanan dan aduan guru tentang kantin.',c:'#d9480f',u:'kantin/'},
+ {g:'Pengurusan',n:'Aktiviti dan OPR',d:'Senarai aktiviti sekolah dan status OPR. Guru bertanggungjawab menghantar pautan OPR selepas aktiviti; penyelaras menyemak dan melihat ringkasan mengikut unit.',c:'#7048e8',u:'aktiviti/'},
  {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
  {g:'Kemudahan',n:'Tempahan Amali Sains',d:'Tempah makmal untuk kelas amali.',c:'#6a3fd6',u:''}
 ];
@@ -395,7 +397,7 @@ function masukApp(){
  const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u),dl=!!t.u&&!l;return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:dl?`href="${esc(t.u)}"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l||dl?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
  if($('alat')._html!==htmlAlat){$('alat')._html=htmlAlat;$('alat').innerHTML=htmlAlat}
  if(!$('navUrus').hidden){lencana();muatGuru(true)}
- muatRph();muatKc();muatKt();
+ muatRph();muatKc();muatKt();muatAk();
  halKini='';laluan();
 }
 const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',urus:'hUrus',tetapan:'hTetapan',akaun:'hAkaun'};
@@ -429,7 +431,8 @@ const SUIS=[['relief','Urus relief','Benarkan guru ini mengurus jadual relief. J
  ['semakRph','Semak RPH','Benarkan guru ini melihat semakan dan rekod e-RPH semua guru.'],
  ['pantauBuku','Pantau semakan buku','Benarkan guru ini melihat ringkasan semakan buku semua guru (baca sahaja).'],
  ['urusKeceriaan','Urus keceriaan kelas','Benarkan guru ini menetapkan jadual penilai, membetulkan markah, mengumumkan keputusan dan menukar item penilaian keceriaan kelas.'],
- ['urusKantin','Urus kantin','Benarkan guru ini memeriksa kantin, mengurus tindakan susulan, rekod pengendali makanan, aduan guru dan laporan kantin.']];
+ ['urusKantin','Urus kantin','Benarkan guru ini memeriksa kantin, mengurus tindakan susulan, rekod pengendali makanan, aduan guru dan laporan kantin.'],
+ ['urusAktiviti','Urus aktiviti','Benarkan guru ini menambah aktiviti bagi guru lain, mengimport senarai aktiviti, menyemak OPR dan melihat ringkasan OPR.']];
 function suisHtml(g,k,lbl,ttl,diri,bolehLulus){
  const on=!!g[k];
  if(!bolehLulus)return on?`<span class="pill aktif">${lbl}</span>`:'';
@@ -548,6 +551,20 @@ async function muatKt(){
  lukisKt(C.get('kt'));
  if(Date.now()-ktMasa<5*60e3)return;ktMasa=Date.now();
  try{const j=await api('kantin',{aksi:'peringatan',token:tok()});C.set('kt',j.peringatan||[]);lukisKt(j.peringatan)}catch(e){}
+}
+/* peringatan Aktiviti (OPR hampir, lewat, dikembalikan; OPR menunggu semakan); senyap jika gagal */
+function lukisAk(L){
+ const el=$('akL');if(!el)return;
+ if(!Array.isArray(L)||!L.length){el.innerHTML='';return}
+ const W={kembali:'B',lewat:'B',hampir:'L',semak:'L'},B={kembali:'Betulkan',lewat:'Hantar',hampir:'Hantar',semak:'Semak'};
+ const h=p=>p.id?'#a='+encodeURIComponent(p.id):p.tab?'#t='+encodeURIComponent(p.tab)+(p.tapis?'&s='+encodeURIComponent(p.tapis):''):'';
+ el.innerHTML=L.slice(0,4).map(p=>`<a class="rphL ${W[p.jenis]||''}" href="aktiviti/${h(p)}"><span class="rd"></span><span><b>OPR</b> ${esc(p.teks)}</span><span class="rb">${B[p.jenis]||'Buka'}</span></a>`).join('');
+}
+let akMasa=0;
+async function muatAk(){
+ lukisAk(C.get('ak'));
+ if(Date.now()-akMasa<5*60e3)return;akMasa=Date.now();
+ try{const j=await api('aktiviti',{aksi:'peringatan',token:tok()});C.set('ak',j.peringatan||[]);lukisAk(j.peringatan)}catch(e){}
 }
 async function muatRph(){
  lukisRph(C.get('rph'));
