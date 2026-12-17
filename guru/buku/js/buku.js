@@ -1,6 +1,7 @@
 /* Portal SMK Lajau: Semakan Buku
  * Disediakan oleh: Cikgu Zul Hafiezy Zulkifly (SMK Lajau WP Labuan)
- * Guru menanda murid yang sudah menghantar buku. Guru hanya melihat semakan sendiri.
+ * Guru menanda murid yang sudah menghantar buku: grid bab bagi setiap kelas (Kelas saya) atau semakan biasa.
+ * Guru hanya melihat semakan sendiri.
  * Pengguna dengan suis "Pantau semakan buku" melihat ringkasan semua guru (baca sahaja).
  * Semua data disimpan di pelayan portal (Buku.gs). */
 (function () {
@@ -19,7 +20,7 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
 
-const S = { mula: null, tab: 'saya', buka: null, ubah: {}, borang: false, lain: false, rekod: null, rekodPilih: '', pantau: null, bulan: '', dari: 'saya', simpanT: null, menyimpan: false };
+const S = { mula: null, tab: 'kelas', grid: null, gUbah: {}, fokus: '', edit: null, gMenyimpan: false, gSimpanT: null, lainKelas: false, buka: null, ubah: {}, borang: false, lain: false, rekod: null, rekodPilih: '', pantau: null, bulan: '', dari: 'saya', simpanT: null, menyimpan: false };
 window.__buku = S;
 
 /* ---------- pelayan ---------- */
@@ -79,22 +80,25 @@ function terima(j) {
   $('#hSub').textContent = j.saya.nama || '';
   $('[data-tab=pantau]').hidden = !j.saya.pantau;
 }
-function adaUbah() { return Object.keys(S.ubah).length > 0 || S.menyimpan; }
+function adaUbah() { return Object.keys(S.ubah).length > 0 || S.menyimpan || gAdaUbah() || S.gMenyimpan || !!S.edit; }
 async function pergiTab(t) {
-  if (t === S.tab && !S.buka) return;
+  if (t === S.tab && !S.buka && !S.grid) return;
   if (!(await lepas())) return;
-  S.buka = null; S.tab = t; S.borang = false;
+  S.buka = null; S.grid = null; S.fokus = ''; S.edit = null; S.tab = t; S.borang = false;
   $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
   lukis(); window.scrollTo(0, 0);
 }
 /** Simpan tanda yang belum dihantar sebelum meninggalkan skrin semakan. */
 async function lepas() {
-  if (!Object.keys(S.ubah).length) return true;
-  try { await simpan(); return true; } catch (e) { return confirm('Tanda terakhir belum disimpan (' + e.message + '). Tinggalkan juga?'); }
+  if (S.edit && !confirm('Perubahan senarai bab belum disimpan. Tinggalkan tanpa menyimpan?')) return false;
+  if (!Object.keys(S.ubah).length && !gAdaUbah()) return true;
+  try { await simpan(); await gSimpan(); return true; } catch (e) { return confirm('Tanda terakhir belum disimpan (' + e.message + '). Tinggalkan juga?'); }
 }
 function lukis() {
   const v = $('#view');
   if (S.buka) v.innerHTML = htmlSemak();
+  else if (S.grid) v.innerHTML = htmlGrid();
+  else if (S.tab === 'kelas') v.innerHTML = htmlKelas();
   else if (S.tab === 'saya') v.innerHTML = htmlSaya();
   else if (S.tab === 'rekod') lukisRekod();
   else if (S.tab === 'pantau') lukisPantau();
@@ -103,8 +107,8 @@ function lukis() {
 /* ---------- Semakan saya ---------- */
 function htmlSaya() {
   const M = S.mula;
-  let h = M.amaran.map(a => `<div class="msg amb">${esc(a)}</div>`).join('');
-  h += `<div class="alat"><h2 style="margin:0">Semakan saya</h2><span class="sp"></span>${S.borang ? '' : '<button class="btn b" type="button" data-x="borang">+ Semakan baharu</button>'}</div>`;
+  let h = '<p class="sub">Semakan sekali sahaja, contohnya buku nota pada satu tarikh. Untuk menanda mengikut bab, guna <b>Kelas saya</b>.</p>';
+  h += `<div class="alat"><h2 style="margin:0">Semakan biasa</h2><span class="sp"></span>${S.borang ? '' : '<button class="btn b" type="button" data-x="borang">+ Semakan baharu</button>'}</div>`;
   if (S.borang) h += htmlBorang();
   if (!M.semakan.length) h += `<div class="kosong">Belum ada semakan buku. Tekan <b>Semakan baharu</b>, pilih kelas, kemudian tanda murid yang sudah menghantar buku.</div>`;
   else {
@@ -173,7 +177,7 @@ async function buka(id, dari) {
   catch (e) { toast(e.message, 'no'); S.buka = null; lukis(); }
 }
 function kodPapar(m) { return S.ubah[m.nama] !== undefined ? S.ubah[m.nama] : m.k; }
-function kodLukis(k) { return k === 'H' && lewat(S.buka.semakan) ? 'L' : k; }
+function kodLukis(k) { return k === 'H' && (S.buka.semakan.set ? S.buka.semakan.lewat : lewat(S.buka.semakan)) ? 'L' : k; }
 function kiraKini() {
   const c = { H: 0, L: 0, B: 0, K: 0 };
   S.buka.murid.forEach(m => { c[kodLukis(kodPapar(m))]++; });
@@ -182,17 +186,17 @@ function kiraKini() {
 }
 function htmlSemak() {
   const B = S.buka, s = B.semakan, k = kiraKini(), ro = !B.bolehUbah;
-  const balik = S.dari === 'pantau' ? 'Pantau' : (S.dari === 'rekod' ? 'Rekod kelas' : 'Semakan saya');
+  const balik = S.dari === 'pantau' ? 'Pantau' : (S.dari === 'rekod' ? 'Rekod kelas' : 'Semakan biasa');
   let h = `<div class="alat"><button class="btn s" type="button" data-x="tutup">&lsaquo; ${balik}</button><span class="sp"></span><span class="simpan-st" id="simpanSt">${simpanTeks()}</span></div>
   <div class="kad"><h2 style="margin:0">${esc(s.kelas)} &middot; ${esc(s.subjek)}</h2>
    <p class="sub" style="margin:4px 0 0">${esc(tajukSemakan(s))} &middot; ${esc(tarikhLabel(s.tarikh))}${ro ? ' &middot; ' + esc(s.guru) : ''}</p>
    <div class="kiraan" id="kiraan">${htmlKira(k)}</div>
-   ${ro ? '<p class="petunjuk">Paparan sahaja. Hanya guru yang membuat semakan ini boleh menandanya.</p>' : `<p class="petunjuk">Tekan nama murid untuk menukar: Belum, Hantar, Dikecualikan.${lewat(s) ? ' Semakan ini bertarikh ' + esc(tarikhLabel(s.tarikh)) + ', jadi buku yang ditanda hari ini direkod sebagai hantar lewat.' : ''}</p>`}
+   ${s.set ? '<p class="petunjuk">Bab ini sebahagian daripada grid bab guru.</p>' : ''}${ro ? '<p class="petunjuk">Paparan sahaja. Hanya guru yang membuat semakan ini boleh menandanya.</p>' : `<p class="petunjuk">Tekan nama murid untuk menukar: Belum, Hantar, Dikecualikan.${!s.set && lewat(s) ? ' Semakan ini bertarikh ' + esc(tarikhLabel(s.tarikh)) + ', jadi buku yang ditanda hari ini direkod sebagai hantar lewat.' : ''}</p>`}
    <div class="alat" style="margin:12px 0 0">
     ${ro ? '' : '<button class="btn b" type="button" data-x="semua">Tanda semua hantar</button>'}
     <button class="btn" type="button" data-x="salin">Salin nama belum hantar</button>
     <button class="btn emas" type="button" data-x="pdfSemak">PDF</button>
-    ${ro ? '' : '<span class="sp"></span><button class="btn s" type="button" data-x="padam">Padam semakan</button>'}
+    ${ro || s.set ? '' : '<span class="sp"></span><button class="btn s" type="button" data-x="padam">Padam semakan</button>'}
    </div></div>`;
   if (!B.murid.length) h += '<div class="kosong">Tiada murid dalam senarai kelas ini. Semak senarai murid dalam Kehadiran Kelas.</div>';
   h += '<div class="murid" id="murid">' + B.murid.map((m, i) => htmlMurid(m, i, ro)).join('') + '</div>';
@@ -416,6 +420,219 @@ function pdfPantau(btn) {
   janaPdf(btn, `Pantau Semakan Buku: ${bulanLabel(S.pantau.bulan)}`, `${S.pantau.semakan.length} semakan`, blok, `Pantau_Semakan_Buku_${S.pantau.bulan}`);
 }
 
+/* ---------- Kelas saya: grid bab ---------- */
+function senaraiKelas() {
+  const M = S.mula, ada = {}, out = [];
+  const add = (k, s, bil) => { const key = k + '|' + s; if (ada[key]) return; ada[key] = { kelas: k, subjek: s, bil }; out.push(ada[key]); };
+  M.kelasSaya.forEach(x => add(x.kelas, x.subjek, x.bil));
+  M.set.forEach(x => add(x.kelas, x.subjek, null));
+  return out;
+}
+function htmlKelas() {
+  const M = S.mula;
+  let h = M.amaran.map(a => `<div class="msg amb">${esc(a)}</div>`).join('');
+  h += `<div class="alat"><h2 style="margin:0">Kelas saya</h2><span class="sp"></span><button class="btn" type="button" data-x="lainKelas">${S.lainKelas ? 'Tutup' : '+ Kelas lain'}</button></div>`;
+  if (S.lainKelas) h += `<div class="kad"><div class="borang" style="margin:0">
+    <div><label class="f" for="lkKelas">Kelas</label><select id="lkKelas"><option value="">Pilih kelas</option>${M.kelasSemua.map(k => `<option>${esc(k)}</option>`).join('')}</select></div>
+    <div><label class="f" for="lkSubjek">Subjek</label><input id="lkSubjek" maxlength="60" list="dlSubjek2" placeholder="Contoh: Matematik"><datalist id="dlSubjek2">${M.subjekSemua.map(s => `<option value="${esc(s)}">`).join('')}</datalist></div>
+   </div><div class="alat" style="margin:12px 0 0"><button class="btn b" type="button" data-x="lainBuka">Buka grid</button></div></div>`;
+  const L = senaraiKelas();
+  if (!L.length) return h + '<div class="kosong">Tiada kelas daripada jadual waktu. Tekan <b>+ Kelas lain</b> untuk memilih kelas.</div>';
+  h += '<p class="sub">Tekan kelas untuk membuka grid bab: nama murid di kiri, bab di atas. Tekan petak untuk menanda.</p>';
+  h += L.map(x => {
+    const sets = M.set.filter(z => z.kelas === x.kelas && z.subjek === x.subjek);
+    const chip = sets.length ? sets.map(z => `<span class="${z.pct == null ? '' : (z.pct >= 80 ? 'penuh' : 'sedikit')}">${esc(z.jenis)}: ${z.bab.length} bab${z.pct == null ? '' : ', ' + z.pct + '% hantar'}</span>`).join('') : '<span>Grid bab belum disediakan</span>';
+    return `<button class="kk" type="button" data-x="kelasBuka" data-k="${esc(x.kelas)}" data-s="${esc(x.subjek)}" data-j="${esc(sets[0] ? sets[0].jenis : '')}" style="width:100%;margin:0 0 8px">
+      <b>${esc(x.kelas)} &middot; ${esc(x.subjek)}</b>${x.bil != null ? `<span class="m">${x.bil} murid</span>` : ''}<span class="chip">${chip}</span></button>`;
+  }).join('');
+  return h;
+}
+async function bukaGrid(q) {
+  if (!(await lepas())) return;
+  const jenis = q.jenis || 'Buku latihan';
+  $('#view').innerHTML = '<div class="muat"><span class="spin"></span>Membuka grid...</div>';
+  try { const j = await panggil('grid', { kelas: q.kelas, subjek: q.subjek, jenis, set: q.set || '' }); S.grid = j; S.gUbah = {}; S.fokus = ''; S.edit = null; lukis(); window.scrollTo(0, 0); }
+  catch (e) { toast(e.message, 'no'); S.grid = null; lukis(); }
+}
+function gAdaUbah() { return Object.keys(S.gUbah).some(b => Object.keys(S.gUbah[b]).length); }
+function gKod(babId, nama) { const u = S.gUbah[babId]; if (u && u[nama] !== undefined) return u[nama]; const c = S.grid.sel[babId]; return (c && c.st[nama]) || 'B'; }
+function gLukisKod(babId, k) { return k === 'H' && S.grid.sel[babId] && S.grid.sel[babId].lewat ? 'L' : k; }
+function gAktif(babId) { const c = S.grid.sel[babId]; if (c && c.aktif) return true; const u = S.grid.murid.concat(S.grid.keluar).some(n => gKod(babId, n) !== 'B'); return u; }
+function gNama() { return S.grid.murid.map(n => ({ nama: n })).concat(S.grid.keluar.map(n => ({ nama: n, keluar: true }))); }
+function gKira(babId) {
+  const c = { H: 0, L: 0, B: 0, K: 0 };
+  gNama().forEach(m => { if (m.keluar && gKod(babId, m.nama) === 'B') return; c[gLukisKod(babId, gKod(babId, m.nama))]++; });
+  const patut = c.H + c.L + c.B;
+  return Object.assign(c, { pct: patut ? Math.round((c.H + c.L) * 100 / patut) : null, patut });
+}
+function gSimpanTeks() { return S.gMenyimpan ? 'Menyimpan...' : (gAdaUbah() ? 'Belum disimpan' : (S.grid && S.grid.bolehUbah && S.grid.grid.bab.length ? 'Semua tanda disimpan' : '')); }
+function htmlGrid() {
+  const G = S.grid, g = G.grid, ro = !G.bolehUbah;
+  if (S.edit) return htmlEdit();
+  if (S.fokus) return htmlFokus();
+  const sets = S.mula.set.filter(z => z.kelas === g.kelas && z.subjek === g.subjek);
+  let h = `<div class="alat"><button class="btn s" type="button" data-x="gTutup">&lsaquo; Kelas saya</button><span class="sp"></span><span class="simpan-st" id="gSimpanSt">${gSimpanTeks()}</span></div>
+  <div class="kad"><h2 style="margin:0">${esc(g.kelas)} &middot; ${esc(g.subjek)}</h2>${ro ? `<p class="sub" style="margin:4px 0 0">${esc(g.guru)} &middot; paparan sahaja</p>` : ''}
+   ${ro ? `<p class="sub" style="margin:4px 0 0">${esc(g.jenis)}</p>` : `<div class="jenis-p">${S.mula.jenis.map(j => `<button type="button" data-x="gJenis" data-j="${esc(j)}" aria-pressed="${j === g.jenis}">${esc(j)}${sets.some(z => z.jenis === j) ? '<span class="ada"></span>' : ''}</button>`).join('')}</div>`}`;
+  if (!g.bab.length) {
+    if (ro) return h + '<p class="petunjuk">Grid ini belum disediakan.</p></div>';
+    const lain = S.mula.set.filter(z => !(z.kelas === g.kelas && z.subjek === g.subjek && z.jenis === g.jenis));
+    lain.sort((a, b) => (b.subjek === g.subjek) - (a.subjek === g.subjek));
+    h += `<h3 style="margin:16px 0 4px">Sediakan grid ${esc(g.jenis.toLowerCase())}</h3><div class="borang">
+      <div><label class="f" for="gBil">Berapa bab?</label><input id="gBil" type="number" min="1" max="${S.mula.babMaks}" value="10"></div>
+      ${lain.length ? `<div><label class="f" for="gSalin">Atau salin senarai bab daripada</label><select id="gSalin"><option value="">Tidak</option>${lain.map(z => `<option value="${esc(z.id)}">${esc(z.kelas)} &middot; ${esc(z.subjek)} &middot; ${esc(z.jenis)} (${z.bab.length} bab)</option>`).join('')}</select></div>` : ''}
+     </div><div class="alat" style="margin:14px 0 0"><button class="btn b" type="button" data-x="gSedia">Sediakan grid</button></div>
+     <p class="petunjuk">Bab dinamakan Bab 1, Bab 2 dan seterusnya. Selepas itu anda boleh menukar nama, menambah tarikh akhir, atau menambah dan membuang bab.</p></div>`;
+    return h;
+  }
+  h += `<div class="alat" style="margin:12px 0 0">${ro ? '' : '<button class="btn" type="button" data-x="gEdit">Ubah senarai bab</button>'}<button class="btn emas" type="button" data-x="pdfGrid">PDF</button></div></div>`;
+  h += `<div class="tbw" id="gWrap">${htmlJadual(false)}</div>
+   <p class="petunjuk">${ro ? '' : 'Tekan petak untuk menukar: kosong atau ✗ belum, ✓ hantar, - dikecualikan. '}L bermaksud hantar selepas tarikh akhir. Tekan nama bab untuk menanda satu bab dengan butang besar. Bab yang belum dimulakan dipaparkan pudar dan belum dikira dalam laporan.</p>`;
+  return h;
+}
+function htmlJadual(pdf) {
+  const G = S.grid, bab = G.grid.bab, ro = !G.bolehUbah || pdf, nama = gNama();
+  const aktif = {}; bab.forEach(b => { aktif[b.id] = gAktif(b.id); });
+  const th = bab.map(b => `<th class="${aktif[b.id] ? '' : 'pudar'}">${pdf ? esc(b.n) : `<button class="bh" type="button" data-x="fokus" data-b="${esc(b.id)}">${esc(b.n)}</button>`}${b.akhir ? `<small>${esc(tarikhPendek(b.akhir))}</small>` : ''}</th>`).join('');
+  const kira = bab.map(b => { const k = gKira(b.id); return `<th class="${aktif[b.id] ? '' : 'pudar'}">${aktif[b.id] ? (k.H + k.L) + '/' + k.patut : '-'}</th>`; }).join('');
+  const rows = nama.map((m, i) => {
+    let h = 0, p = 0;
+    const sel = bab.map(b => {
+      const k = gLukisKod(b.id, gKod(b.id, m.nama)), a = aktif[b.id];
+      if (a) { if (k === 'H' || k === 'L') { h++; p++; } else if (k === 'B') p++; }
+      const papar = k === 'B' && !a ? '' : HURUF[k];
+      const cls = (k === 'B' && !a ? '' : k) + (a ? '' : ' pudar');
+      return pdf ? `<td>${papar}</td>` : `<td><button class="sel ${cls}" type="button" data-x="sel" data-b="${esc(b.id)}" data-i="${i}"${ro ? ' disabled' : ''} title="${esc(m.nama)}: ${esc(b.n)}">${papar}</button></td>`;
+    }).join('');
+    return `<tr><td>${esc(m.nama)}${m.keluar ? '<small>Tiada lagi dalam kelas</small>' : ''}</td>${sel}<td class="jum">${p ? h + '/' + p : '-'}</td></tr>`;
+  }).join('');
+  return `<table class="gt"><thead><tr><th>Nama murid</th>${th}<th>Jumlah</th></tr><tr class="kira"><th>Hantar</th>${kira}<th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function gKemasPaparan() {
+  if (S.fokus) { const v = $('#view'); const y = window.scrollY; v.innerHTML = htmlFokus(); window.scrollTo(0, y); return; }
+  const w = $('#gWrap'); if (w) { const x = w.scrollLeft; w.innerHTML = htmlJadual(false); w.scrollLeft = x; }
+  const st = $('#gSimpanSt'); if (st) st.textContent = gSimpanTeks();
+}
+function gTanda(babId, i) {
+  if (!S.grid.bolehUbah) return;
+  const m = gNama()[i]; if (!m) return;
+  const asal = (S.grid.sel[babId] && S.grid.sel[babId].st[m.nama]) || 'B', kini = gKod(babId, m.nama);
+  const seterus = { B: 'H', H: 'K', L: 'K', K: 'B' }[kini] || 'H';
+  const u = S.gUbah[babId] = S.gUbah[babId] || {};
+  if (seterus === asal || (seterus === 'H' && asal === 'L')) delete u[m.nama]; else u[m.nama] = seterus;
+  gKemasPaparan(); gJadualSimpan();
+}
+function gJadualSimpan() { clearTimeout(S.gSimpanT); S.gSimpanT = setTimeout(() => gSimpan().catch(e => toast('Tanda belum disimpan: ' + e.message, 'no')), 1200); }
+let gJanji = null;
+async function gSimpan() {
+  clearTimeout(S.gSimpanT);
+  if (gJanji) await gJanji.catch(() => {});
+  if (!S.grid || !gAdaUbah()) return;
+  const id = S.grid.grid.id, ubah = JSON.parse(JSON.stringify(S.gUbah));
+  S.gMenyimpan = true; gKemasPaparan();
+  gJanji = (async () => {
+    try {
+      const j = await panggil('gridTanda', { set: id, ubah });
+      if (!S.grid || S.grid.grid.id !== id) return;
+      Object.keys(ubah).forEach(b => Object.keys(ubah[b]).forEach(n => { if (S.gUbah[b] && S.gUbah[b][n] === ubah[b][n]) delete S.gUbah[b][n]; }));
+      S.grid.sel = j.sel; S.grid.keluar = j.keluar; S.grid.murid = j.murid;
+      Object.keys(S.gUbah).forEach(b => Object.keys(S.gUbah[b]).forEach(n => { const k = (j.sel[b] && j.sel[b].st[n]) || 'B'; if (k === S.gUbah[b][n] || (S.gUbah[b][n] === 'H' && k === 'L')) delete S.gUbah[b][n]; }));
+      gSegarSet(j);
+    } finally { S.gMenyimpan = false; }
+  })();
+  try { await gJanji; } finally { gJanji = null; if (S.grid && S.grid.grid.id === id) { gKemasPaparan(); if (gAdaUbah()) gJadualSimpan(); } }
+}
+/** Kemas kini ringkasan grid dalam Kelas saya selepas menyimpan. */
+function gSegarSet(j) {
+  if (!j.bolehUbah || !j.grid.id) return;
+  let h = 0, p = 0, mula = 0;
+  j.grid.bab.forEach(b => { const c = j.sel[b.id]; if (!c || !c.aktif) return; mula++; Object.keys(c.st).forEach(n => { const k = c.st[n]; if (k === 'H' || k === 'L') { h++; p++; } else if (k === 'B') p++; }); });
+  const r = { id: j.grid.id, kelas: j.grid.kelas, subjek: j.grid.subjek, jenis: j.grid.jenis, bab: j.grid.bab, mula, pct: p ? Math.round(h * 100 / p) : null };
+  const L = S.mula.set, i = L.findIndex(x => x.id === r.id);
+  if (i >= 0) L[i] = r; else L.push(r);
+}
+async function gTutup() { if (!(await lepas())) return; S.grid = null; S.fokus = ''; S.edit = null; S.tab = 'kelas'; lukis(); window.scrollTo(0, 0); }
+async function gTukarJenis(j) {
+  if (j === S.grid.grid.jenis) return;
+  const g = S.grid.grid;
+  await bukaGrid({ kelas: g.kelas, subjek: g.subjek, jenis: j });
+}
+async function gSedia(btn) {
+  const g = S.grid.grid, salin = $('#gSalin') && $('#gSalin').value;
+  let bab;
+  if (salin) { const z = S.mula.set.find(x => x.id === salin); bab = z.bab.map(b => ({ n: b.n, akhir: '' })); }
+  else {
+    const n = Math.round(Number($('#gBil').value));
+    if (!(n >= 1 && n <= S.mula.babMaks)) return toast('Bilangan bab mesti 1 hingga ' + S.mula.babMaks + '.', 'no');
+    bab = Array.from({ length: n }, (_, i) => ({ n: 'Bab ' + (i + 1) }));
+  }
+  sibuk(btn, true);
+  try { const j = await panggil('setSimpan', { kelas: g.kelas, subjek: g.subjek, jenis: g.jenis, bab }); S.grid = j; S.gUbah = {}; gSegarSet(j); lukis(); toast('Grid disediakan. Tekan petak untuk menanda.'); }
+  catch (e) { toast(e.message, 'no'); sibuk(btn, false); }
+}
+/* satu bab dengan butang besar */
+function htmlFokus() {
+  const G = S.grid, b = G.grid.bab.find(z => z.id === S.fokus), ro = !G.bolehUbah;
+  if (!b) { S.fokus = ''; return htmlGrid(); }
+  const k = gKira(b.id), nama = gNama();
+  return `<div class="alat"><button class="btn s" type="button" data-x="fokusTutup">&lsaquo; Grid ${esc(G.grid.kelas)}</button><span class="sp"></span><span class="simpan-st" id="gSimpanSt">${gSimpanTeks()}</span></div>
+  <div class="kad"><h2 style="margin:0">${esc(b.n)}</h2><p class="sub" style="margin:4px 0 0">${esc(G.grid.kelas)} &middot; ${esc(G.grid.subjek)} &middot; ${esc(G.grid.jenis)}${b.akhir ? ' &middot; tarikh akhir ' + esc(tarikhLabel(b.akhir)) : ''}</p>
+   <div class="kiraan">${htmlKira(k)}</div>
+   <div class="alat" style="margin:12px 0 0">${ro ? '' : '<button class="btn b" type="button" data-x="fSemua">Tanda semua hantar</button>'}<button class="btn" type="button" data-x="fSalin">Salin nama belum hantar</button></div></div>
+  <div class="murid">${nama.map((m, i) => { const c = gLukisKod(b.id, gKod(b.id, m.nama)); return `<button class="mr ${c}" type="button" data-x="fSel" data-i="${i}"${ro ? ' disabled' : ''}><span class="no">${i + 1}</span><span class="nm">${esc(m.nama)}${m.keluar ? '<small>Tiada lagi dalam senarai kelas</small>' : ''}</span><span class="st ${c}">${LABEL[c]}</span></button>`; }).join('')}</div>`;
+}
+function gSemua() {
+  const b = S.fokus, u = S.gUbah[b] = S.gUbah[b] || {};
+  S.grid.murid.forEach(n => { if (gKod(b, n) !== 'B') return; const asal = (S.grid.sel[b] && S.grid.sel[b].st[n]) || 'B'; if (asal === 'H' || asal === 'L') delete u[n]; else u[n] = 'H'; });
+  gKemasPaparan(); gJadualSimpan();
+}
+async function gSalin() {
+  const G = S.grid, b = G.grid.bab.find(z => z.id === S.fokus);
+  const n = G.murid.filter(x => gKod(b.id, x) === 'B');
+  if (!n.length) return toast('Semua murid sudah menghantar buku.');
+  const teks = `Belum hantar ${G.grid.jenis.toLowerCase()} ${b.n}, ${G.grid.kelas} ${G.grid.subjek}:\n` + n.map((x, i) => (i + 1) + '. ' + x).join('\n');
+  try { await navigator.clipboard.writeText(teks); }
+  catch (e) { const t = document.createElement('textarea'); t.value = teks; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (x) {} t.remove(); }
+  toast(n.length + ' nama disalin. Tampal dalam WhatsApp atau Google Classroom.');
+}
+/* ubah senarai bab */
+function htmlEdit() {
+  const g = S.grid.grid;
+  return `<div class="alat"><h2 style="margin:0">Senarai bab: ${esc(g.kelas)} &middot; ${esc(g.subjek)} &middot; ${esc(g.jenis)}</h2></div>
+  <div class="kad"><div class="bab-ed" style="margin-bottom:4px"><span></span><b style="font-size:12px">Nama bab</b><b style="font-size:12px">Tarikh akhir (pilihan)</b><span></span></div>
+   ${S.edit.map((b, i) => `<div class="bab-ed"><span class="no">${i + 1}</span><input data-e="n" data-i="${i}" maxlength="60" value="${esc(b.n)}"><input data-e="akhir" data-i="${i}" type="date" value="${esc(b.akhir || '')}"><button class="btn s" type="button" data-x="eBuang" data-i="${i}" title="Buang bab ini" aria-label="Buang bab ini">&times;</button></div>`).join('')}
+   <div class="alat" style="margin:10px 0 0"><button class="btn" type="button" data-x="eTambah"${S.edit.length >= S.mula.babMaks ? ' disabled' : ''}>+ Tambah bab</button></div>
+   <p class="petunjuk">Tarikh akhir: buku yang ditanda selepas tarikh itu direkod sebagai hantar lewat, dan bab itu dikira dalam laporan mulai tarikh itu. Membuang bab akan memadam tanda bab itu.</p>
+   <div class="alat" style="margin:14px 0 0"><button class="btn b" type="button" data-x="eSimpan">Simpan senarai bab</button><button class="btn" type="button" data-x="eBatal">Batal</button><span class="sp"></span><button class="btn s" type="button" data-x="gPadam">Padam grid ini</button></div></div>`;
+}
+function eBaca() { $$('[data-e]').forEach(el => { const b = S.edit[Number(el.dataset.i)]; if (b) b[el.dataset.e] = el.value; }); }
+async function eSimpan(btn) {
+  eBaca();
+  if (!S.edit.length) return toast('Tambah sekurang-kurangnya satu bab.', 'no');
+  const kekal = {}; S.edit.forEach(b => { if (b.id) kekal[b.id] = 1; });
+  const hilang = S.grid.grid.bab.filter(b => !kekal[b.id] && S.grid.sel[b.id] && Object.keys(S.grid.sel[b.id].st).some(n => S.grid.sel[b.id].st[n] !== 'B'));
+  if (hilang.length && !confirm('Tanda bagi ' + hilang.map(b => b.n).join(', ') + ' akan dipadam. Teruskan?')) return;
+  sibuk(btn, true);
+  try {
+    await gSimpan();
+    const j = await panggil('setSimpan', { set: S.grid.grid.id, bab: S.edit.map(b => ({ id: b.id || '', n: String(b.n || '').trim(), akhir: b.akhir || '' })) });
+    S.edit = null; S.grid = j; S.gUbah = {}; gSegarSet(j); lukis(); toast('Senarai bab disimpan.');
+  } catch (e) { toast(e.message, 'no'); sibuk(btn, false); }
+}
+async function gPadam(btn) {
+  const g = S.grid.grid;
+  if (!confirm(`Padam grid ${g.jenis.toLowerCase()} ${g.kelas} ${g.subjek}? Semua bab dan tandanya akan hilang.`)) return;
+  sibuk(btn, true);
+  try { S.gUbah = {}; const j = await panggil('setPadam', { set: g.id }); terima(j); S.edit = null; S.grid = null; S.tab = 'kelas'; lukis(); toast('Grid dipadam.'); }
+  catch (e) { toast(e.message, 'no'); sibuk(btn, false); }
+}
+async function pdfGrid(btn) {
+  await gSimpan().catch(() => {});
+  const g = S.grid.grid;
+  janaPdf(btn, `Semakan Buku: ${g.kelas} ${g.subjek}`, `${g.jenis} · ${g.guru} · ✓ hantar, L lewat, ✗ belum, - dikecualikan`,
+    [{ h2: '', html: htmlJadual(true) }], `Grid_Semakan_Buku_${g.kelas}_${g.subjek}_${g.jenis}`, g.bab.length > 8);
+}
+
 /* ---------- peristiwa ---------- */
 function klik(e) {
   const b = e.target.closest('[data-x]'); if (!b || b.disabled) return;
@@ -433,6 +650,25 @@ function klik(e) {
   else if (x === 'pdfRekod') pdfRekod(b);
   else if (x === 'pdfPantau') pdfPantau(b);
   else if (x === 'segarPantau') { S.pantau = null; lukisPantau(); }
+  else if (x === 'kelasBuka') bukaGrid({ kelas: b.dataset.k, subjek: b.dataset.s, jenis: b.dataset.j || '' });
+  else if (x === 'lainKelas') { S.lainKelas = !S.lainKelas; lukis(); }
+  else if (x === 'lainBuka') { const k = $('#lkKelas').value, sj = $('#lkSubjek').value.trim(); if (!k) return toast('Pilih kelas.', 'no'); if (!sj) return toast('Isi subjek.', 'no'); bukaGrid({ kelas: k, subjek: sj, jenis: '' }); }
+  else if (x === 'gTutup') gTutup();
+  else if (x === 'gJenis') gTukarJenis(b.dataset.j);
+  else if (x === 'gSedia') gSedia(b);
+  else if (x === 'sel') gTanda(b.dataset.b, Number(b.dataset.i));
+  else if (x === 'fokus') { S.fokus = b.dataset.b; lukis(); window.scrollTo(0, 0); }
+  else if (x === 'fokusTutup') { S.fokus = ''; lukis(); }
+  else if (x === 'fSel') gTanda(S.fokus, Number(b.dataset.i));
+  else if (x === 'fSemua') gSemua();
+  else if (x === 'fSalin') gSalin();
+  else if (x === 'gEdit') { S.edit = S.grid.grid.bab.map(z => Object.assign({}, z)); lukis(); }
+  else if (x === 'eTambah') { eBaca(); S.edit.push({ id: '', n: 'Bab ' + (S.edit.length + 1), akhir: '' }); lukis(); }
+  else if (x === 'eBuang') { eBaca(); S.edit.splice(Number(b.dataset.i), 1); lukis(); }
+  else if (x === 'eBatal') { S.edit = null; lukis(); }
+  else if (x === 'eSimpan') eSimpan(b);
+  else if (x === 'gPadam') gPadam(b);
+  else if (x === 'pdfGrid') pdfGrid(b);
 }
 function tukar(e) {
   const t = e.target;

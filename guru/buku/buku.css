@@ -126,3 +126,27 @@ td.baik{color:var(--ok);font-weight:800}td.lemah{color:var(--no);font-weight:800
 .grid th.s{font-size:10px;min-width:34px;white-space:nowrap}
 .petunjuk{font-size:12px;color:var(--lemah);margin-top:8px}
 .borang{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px}
+/* grid bab */
+.jenis-p{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.jenis-p button{border:1px solid var(--garis);background:var(--kad2);border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer}
+.jenis-p button[aria-pressed=true]{background:var(--biru);border-color:var(--biru);color:#fff}
+.jenis-p button .ada{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-left:6px;vertical-align:middle}
+.gt{font-size:13px}
+.gt th,.gt td{padding:0;border:1px solid var(--garis);text-align:center}
+.gt th:first-child,.gt td:first-child{position:sticky;left:0;z-index:2;background:var(--kad);text-align:left;padding:6px 10px;min-width:170px;max-width:240px}
+.gt thead th:first-child{background:var(--kad2);z-index:3}
+.gt thead th{padding:6px 4px;vertical-align:bottom;text-transform:none;letter-spacing:0}
+.gt thead th .bh{display:block;max-width:96px;min-width:46px;margin:0 auto;white-space:normal;line-height:1.2;font-size:12px;color:var(--biru2);text-decoration:underline;background:none;border:0;cursor:pointer;font-weight:700;padding:0}
+.gt thead th small{display:block;font-size:10px;color:var(--lemah);font-weight:600}
+.gt thead tr.kira th{font-size:11px;color:var(--lemah);padding:3px}
+.gt td .sel{width:100%;min-width:44px;height:36px;border:0;background:transparent;font-weight:800;font-size:15px;cursor:pointer;color:var(--lemah)}
+.gt td .sel:disabled{cursor:default}
+.gt td .sel.H{color:var(--ok);background:var(--okbg)}.gt td .sel.L{color:light-dark(#1d4ed8,#93b4ff);background:light-dark(#e0ecff,#1e2c4d)}
+.gt td .sel.B{color:var(--amb)}.gt td .sel.K{color:var(--lemah);background:var(--kad2)}
+.gt .pudar{opacity:.55}
+.gt td.jum{font-weight:700;font-size:12px;color:var(--lemah);padding:0 8px;white-space:nowrap}
+.gt td:first-child small{display:block;color:var(--lemah);font-size:11px;font-weight:500}
+.bab-ed{display:grid;grid-template-columns:28px 1fr 150px 40px;gap:8px;align-items:center;margin:0 0 8px}
+.bab-ed .no{color:var(--lemah);font-weight:700;font-size:12px;text-align:right}
+.bab-ed button{height:38px}
+#pdfStage .gt th,#pdfStage .gt td{position:static;padding:3px 4px;min-width:0;max-width:none;background:none}#pdfStage .gt thead th{background:#eef1f8}#pdfStage .gt td:first-child small{display:inline;color:#777;font-size:9px;margin-left:4px}
