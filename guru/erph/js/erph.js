@@ -2,6 +2,7 @@
  * Disediakan oleh: Cikgu Zul Hafiezy Zulkifly (SMK Lajau WP Labuan)
  * Guru terus menghantar RPH di Google Classroom seperti biasa. Halaman ini hanya MEMBACA status hantaran
  * (melalui Sheet jambatan yang dikemas kini setiap jam oleh skrip Jambatan e-RPH dalam akaun admin sekolah).
+ * Butang "Kemas kini dari Classroom" meminta skrip jambatan membaca Classroom serta-merta (jika web app jambatan disediakan).
  * Tiada apa yang dihantar atau diubah di Google Classroom dari sini. Pelayan: Erph.gs. */
 (function () {
 'use strict';
@@ -74,6 +75,10 @@ function pilihKursus(d) {
   const L = d.kursusSenarai || [];
   if (L.length < 2) return '';
   return `<select id="pKursus" aria-label="Kelas Google Classroom">${L.map(k => `<option value="${esc(k.id)}"${k.id === d.kursus ? ' selected' : ''}>${esc(k.nama)}</option>`).join('')}</select>`;
+}
+function btnSegerak() {
+  const seg = S.mula && S.mula.saya.segera;
+  return `<button class="btn s" type="button" data-x="segerak" title="${seg ? 'Baca status terkini terus dari Google Classroom' : 'Muat semula data dari Sheet jambatan'}">${seg ? 'Kemas kini dari Classroom' : 'Muat semula'}</button>`;
 }
 function sumber(d) {
   let h = `<p class="sumber">Data dari Google Classroom${d.dikemas ? ', dikemas kini ' + esc(masaLabel(d.dikemas)) : ''}. Hantar RPH seperti biasa di Google Classroom; halaman ini hanya membaca status.</p>`;
@@ -194,7 +199,7 @@ function htmlSemakan() {
   const d = S.sem, t = d.tugasan.find(x => x.id === d.pilih);
   let h = `<div class="masuk"><h2>Semakan RPH</h2>` + sumber(d);
   h += `<div class="alat">${pilihKursus(d)}<select id="pTug" aria-label="Tugasan">${d.tugasan.map(x => `<option value="${esc(x.id)}"${x.id === d.pilih ? ' selected' : ''}>${esc(x.jenis === 'rph' ? tajukPendek(x) + (x.mula ? ' (' + julat(x.mula, x.akhir) + ')' : '') : x.tajuk)} &middot; ${x.kira.H + x.kira.L}/${x.bil}</option>`).join('')}</select><span class="sp"></span>
-   <button class="btn s" type="button" data-x="salinBelum">Salin nama belum hantar</button><button class="btn s emas" type="button" data-x="pdfSem"${t ? '' : ' disabled'}>Muat turun PDF</button><button class="btn s" type="button" data-x="muatSemula">Muat semula</button></div>`;
+   <button class="btn s" type="button" data-x="salinBelum">Salin nama belum hantar</button><button class="btn s emas" type="button" data-x="pdfSem"${t ? '' : ' disabled'}>Muat turun PDF</button>${btnSegerak()}</div>`;
   if (!t) return h + '<div class="kosong">Tiada tugasan dalam kelas ini lagi.</div></div>';
   const k = t.kira, bil = d.baris.length;
   const btn = (kod, n, lbl, cls) => `<button type="button" class="${cls || ''}" data-tapis="${kod}" aria-pressed="${S.tapis === kod}"><b>${n}</b><span>${lbl}</span></button>`;
@@ -227,7 +232,7 @@ function kiraRekod(b) {
 function htmlRekod() {
   const d = S.rek, hari = d.kini.slice(0, 10);
   let h = `<div class="masuk"><h2>Rekod mingguan</h2>` + sumber(d);
-  h += `<div class="alat">${pilihKursus(d)}<span class="sp"></span><button class="btn s emas" type="button" data-x="pdfRek"${d.baris.length ? '' : ' disabled'}>Muat turun PDF</button><button class="btn s" type="button" data-x="muatSemula">Muat semula</button></div>`;
+  h += `<div class="alat">${pilihKursus(d)}<span class="sp"></span><button class="btn s emas" type="button" data-x="pdfRek"${d.baris.length ? '' : ' disabled'}>Muat turun PDF</button>${btnSegerak()}</div>`;
   if (!d.minggu.length || !d.baris.length) return h + '<div class="kosong">Belum ada tugasan RPH mingguan dalam kelas ini.</div></div>';
   h += `<div class="tbw rk"><table><thead><tr><th class="nm">Guru</th>${d.minggu.map(w => `<th class="w${w.mula && w.mula > hari ? ' akan' : ''}" title="${esc(w.tajuk)}">${esc(tajukPendek(w))}</th>`).join('')}<th class="c">Tepat</th><th class="c">Lewat</th><th class="c">Belum</th><th class="c">% tepat</th></tr></thead><tbody>${d.baris.map(b => {
     const c = kiraRekod(b);
@@ -259,6 +264,20 @@ function lukisTetapan() {
    <li>Jalankan fungsi <code>pasangJambatan</code> sekali dan benarkan akses. Ia mencipta Sheet jambatan dan pencetus setiap jam. Pautan Sheet dipaparkan dalam log.</li>
    <li>Kongsi Sheet itu sebagai <b>Viewer</b> dengan akaun DELIMa yang menjalankan pelayan portal.</li>
    <li>Tampal pautan Sheet di atas dan tekan Sambung.</li></ol></div>`;
+  const web = m.webUrl || '';
+  h += `<div class="kad"><h3>Butang "Kemas kini dari Classroom" (pilihan)</h3>
+   <p class="sub">Tanpa ini, data dikemas kini setiap jam dan butang dalam Semakan hanya memuat semula dari Sheet. Dengan web app jambatan, penyemak boleh mengambil status terkini dari Classroom bila-bila masa.</p>
+   ${web ? '<div class="msg ok">Web app jambatan disambungkan.</div>' : ''}
+   <label class="f" for="tWeb">URL web app jambatan</label>
+   <input id="tWeb" type="url" style="width:100%" placeholder="https://script.google.com/macros/s/.../exec" value="${esc(web)}">
+   <label class="f" for="tKunci" style="margin-top:10px">Kunci jambatan</label>
+   <input id="tKunci" type="password" autocomplete="off" style="width:100%" placeholder="${web ? 'Kunci tersimpan. Biarkan kosong untuk kekalkan.' : 'Kunci dari log janaKunci'}">
+   <div class="baris" style="margin-top:10px"><button class="btn b" type="button" data-x="simpanWeb">Simpan</button>${web ? '<button class="btn no" type="button" data-x="putusWeb">Putuskan</button>' : ''}</div>
+   <ol class="langkah" style="margin-top:12px">
+   <li>Dalam projek <b>Jambatan e-RPH</b> (akaun admin sekolah), tampal <code>Jambatan.gs</code> terkini, jalankan fungsi <code>janaKunci</code> dan salin kunci dari log.</li>
+   <li>Klik <b>Deploy &gt; New deployment</b>, pilih jenis <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy dan salin URL yang berakhir dengan <code>/exec</code>.</li>
+   <li>Tampal URL dan kunci di atas, tekan Simpan.</li></ol>
+   <p class="tolong" style="margin:0">Web app hanya mengemas kini Sheet jambatan dari Classroom dan tidak memulangkan data RPH. Panggilan tanpa kunci yang betul ditolak. Kunci tidak dipaparkan semula di sini.</p></div>`;
   h += `<div class="kad"><h3>Siapa boleh melihat semakan</h3><p class="sub" style="margin:0">Guru yang suis <b>Semak RPH</b> dihidupkan di Ruang Guru &gt; Urus guru. Suis ini hidup secara lalai bagi Penolong Kanan, PK Pentadbiran dan Pengetua, dan super admin sentiasa boleh melihat. Guru lain hanya melihat status RPH sendiri.</p></div>`;
   $('#view').innerHTML = h + '</div>';
 }
@@ -273,6 +292,36 @@ async function simpanTetapan(b, putus) {
     toast(putus ? 'e-RPH diputuskan' : 'e-RPH disambungkan ke Sheet jambatan');
     lukisTetapan();
   } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
+}
+
+async function simpanWeb(b, putus) {
+  const url = putus ? '' : $('#tWeb').value.trim(), kunci = putus ? '' : $('#tKunci').value.trim();
+  if (!putus && !url) { toast('Tampal URL web app jambatan dahulu.', 'no'); return; }
+  if (putus && !confirm('Putuskan web app jambatan? Butang dalam Semakan akan kembali memuat semula dari Sheet sahaja.')) return;
+  sibuk(b, true);
+  try {
+    terima(await panggil('tetapan', { bahagian: 'webapp', url, kunci }));
+    toast(putus ? 'Web app jambatan diputuskan' : 'Web app jambatan disimpan');
+    lukisTetapan();
+  } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
+}
+async function segerak(b) {
+  const seg = S.mula && S.mula.saya.segera, rekod = S.tab === 'rekod';
+  sibuk(b, true);
+  if (seg) { b.textContent = 'Mengemas kini...'; toast(rekod ? 'Mengambil data terkini seluruh kelas dari Classroom. Ini boleh mengambil masa sehingga 1 minit.' : 'Mengambil data terkini dari Classroom...'); }
+  let j;
+  try { j = await panggil('segerak', { kursus: S.kursus, tugasan: rekod ? '' : S.semTug }); }
+  catch (err) {
+    if (err.kod === 'tiada_tindakan') { // pelayan lama: muat semula dari Sheet
+      try { terima(await panggil('muatSemula', { kursus: S.kursus })); j = { segera: false }; } catch (e2) { toast(e2.message, 'no'); sibuk(b, false); return; }
+    } else { toast(err.message, 'no'); sibuk(b, false); if (seg) b.textContent = 'Kemas kini dari Classroom'; return; }
+  }
+  S.sem = null; S.rek = null;
+  toast(!j.segera ? 'Dimuat semula dari Sheet jambatan'
+    : j.dilangkau ? 'Sudah dikemas kini dari Classroom sebentar tadi (' + masaLabel(j.masa).split(', ')[1] + ')'
+    : j.separa ? 'Sebahagian data dikemas kini kerana masa tamat. Tekan sekali lagi untuk selebihnya.'
+    : 'Dikemas kini dari Classroom');
+  lukis();
 }
 
 /* ---------- PDF ---------- */
@@ -381,11 +430,9 @@ document.addEventListener('click', async e => {
     const ok = await salin('Belum hantar ' + (t ? (t.jenis === 'rph' ? tajukPendek(t) : t.tajuk) : 'RPH') + ':\n' + L.map((n, i) => (i + 1) + '. ' + n).join('\n'));
     toast(ok ? L.length + ' nama disalin. Tampal di mana-mana.' : 'Tidak dapat menyalin pada peranti ini.', ok ? '' : 'no');
   }
-  else if (x === 'muatSemula') {
-    sibuk(b, true);
-    try { terima(await panggil('muatSemula', { kursus: S.kursus })); S.sem = null; S.rek = null; toast('Data dimuat semula dari Sheet jambatan'); lukis(); }
-    catch (err) { toast(err.message, 'no'); sibuk(b, false); }
-  }
+  else if (x === 'segerak') segerak(b);
+  else if (x === 'simpanWeb') simpanWeb(b, false);
+  else if (x === 'putusWeb') simpanWeb(b, true);
 });
 document.addEventListener('change', async e => {
   const t = e.target;
