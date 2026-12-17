@@ -67,6 +67,10 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .jam h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#c9d1f2}.jam .bsr{font-size:30px;font-weight:800;line-height:1.2;margin:4px 0}.jam p{margin:0;color:#c9d1f2;font-size:14px}
 .jam .btn{background:var(--kuning);border-color:var(--kuning);color:#121833;font-size:16px;padding:14px 22px;border-radius:14px}.jam .btn.out{background:#fff;border-color:#fff}
 .jam .msg{grid-column:1/-1;margin:0}
+.rphL{display:flex;align-items:center;gap:10px;background:var(--kad);border:1px solid var(--garis);border-radius:16px;padding:12px 16px;margin:10px 0 4px;color:var(--teks);text-decoration:none;font-size:14px}
+.rphL:hover{border-color:var(--biru2)}.rphL .rd{width:10px;height:10px;border-radius:50%;flex:none;background:var(--lemah)}
+.rphL.H .rd{background:var(--ok)}.rphL.L .rd{background:var(--amb)}.rphL.B .rd{background:var(--no)}.rphL.B{border-color:var(--no)}
+.rphL>span:nth-child(2){flex:1}.rphL .rb{color:var(--biru2);font-weight:700;font-size:13px;white-space:nowrap}
 .ring{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:0 0 16px}.ring div{background:var(--kad);border:1px solid var(--garis);border-radius:14px;padding:12px 14px}.ring b{display:block;font-size:24px}.ring span{color:var(--lemah);font-size:13px}
 .jd{display:grid;grid-template-columns:110px 1fr 1fr;gap:8px;padding:10px 14px;border-bottom:1px solid var(--garis);font-size:14px}.jd:last-child{border:0}.jd.h{font-weight:700;color:var(--lemah);font-size:12px;text-transform:uppercase}
 .rf-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border:1px solid var(--garis,#d6dbe6);border-radius:999px;cursor:pointer;white-space:nowrap}.rf-sw input{width:auto;margin:0}
@@ -188,6 +192,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
      <div id="peta" role="application" aria-label="Peta lokasi"></div>
      <div class="petaS" id="petaS"><span class="dot"></span><span id="petaTeks">Memuatkan peta...</span><small id="petaKetepatan"></small></div>
     </div>
+    <a class="rphL" id="rphL" href="erph/" hidden></a>
     <div id="alat"></div>
    </section>
    <section id="hHadir" hidden>
@@ -254,6 +259,7 @@ const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:86.64,toleransi:20,ketepatan
 const TOOLS=[
  {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
  {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:'kelas/'},
+ {g:'Pengajaran',n:'e-RPH',d:'Status hantaran RPH anda di Google Classroom. Penyemak melihat semakan dan rekod mingguan.',c:'#1d6fb8',u:'erph/'},
  {g:'Pengajaran',n:'Headcount',d:'Isi TOV, ETR dan keputusan murid, dan lihat analisis GP.',c:'#b35c00',u:'headcount/'},
  {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
  {g:'Kemudahan',n:'Tempahan Amali Sains',d:'Tempah makmal untuk kelas amali.',c:'#6a3fd6',u:''}
@@ -370,6 +376,7 @@ function masukApp(){
  const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u),dl=!!t.u&&!l;return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:dl?`href="${esc(t.u)}"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l||dl?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
  if($('alat')._html!==htmlAlat){$('alat')._html=htmlAlat;$('alat').innerHTML=htmlAlat}
  if(!$('navUrus').hidden){lencana();muatGuru(true)}
+ muatRph();
  halKini='';laluan();
 }
 const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',urus:'hUrus',tetapan:'hTetapan',akaun:'hAkaun'};
@@ -475,6 +482,25 @@ function lukisJam(h){
  else if(!h.keluar){$('jStatus').innerHTML='<span class="dot on"></span>Masuk '+esc(h.masuk);$('jInfo').textContent=h.lewat?'Direkod sebagai lewat.':'Selamat bertugas.';b.textContent='Clock out'}
  else{$('jStatus').textContent=h.masuk+' – '+h.keluar;$('jInfo').textContent='Clock out boleh dikemas kini jika anda pulang lebih lewat.';b.textContent='Kemas kini clock out'}
  b.dataset.x=h&&h.masuk?'clockOut':'clockIn';
+}
+/* satu baris status RPH minggu ini (e-RPH, dibaca dari Google Classroom); senyap jika gagal */
+const BLN_R=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+function tkhR(iso){const[d,t]=String(iso||'').split('T'),[y,m,dd]=d.split('-').map(Number);if(!m)return'';let s=dd+' '+BLN_R[m-1];if(t){const[h,mi]=t.split(':').map(Number);s+=', '+(h%12||12)+':'+String(mi).padStart(2,'0')+(h<12?' pagi':h<19?' petang':' malam')}return s}
+function lukisRph(r){
+ const el=$('rphL');if(!el)return;
+ if(!r||!r.ada||!r.dalamKelas||!r.minggu){el.hidden=true;return}
+ const w=r.minggu,m=String(w.tajuk||'').match(/^M\s*0*(\d{1,2})/i),nm=m?'M'+String(m[1]).padStart(2,'0'):'minggu ini';
+ const teks=w.k==='H'?`dihantar${w.disemak?' dan sudah disemak':''}`:w.k==='L'?`dihantar lewat${w.disemak?', sudah disemak':''}`:w.k==='B'?`belum dihantar, tarikh akhir ${tkhR(w.tarikhAkhir)} sudah lepas`:`belum dihantar, tarikh akhir ${tkhR(w.tarikhAkhir)}`;
+ const lain=r.tertunggak-(w.k==='B'?1:0);
+ el.className='rphL '+w.k;
+ el.innerHTML=`<span class="rd"></span><span><b>RPH ${esc(nm)}</b> ${esc(teks)}.${lain>0?` ${lain} tugasan lain belum dihantar selepas tarikh akhir.`:''}</span><span class="rb">Lihat</span>`;
+ el.hidden=false;
+}
+let rphMasa=0;
+async function muatRph(){
+ lukisRph(C.get('rph'));
+ if(Date.now()-rphMasa<5*60e3)return;rphMasa=Date.now();
+ try{const j=await api('erph',{aksi:'kini',token:tok()});C.set('rph',j);lukisRph(j)}catch(e){}
 }
 async function muatJam(){
  if(hadir)lukisJam(hariIniSah());
