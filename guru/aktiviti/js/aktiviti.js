@@ -96,6 +96,8 @@ async function mula() {
     if (t && TABS.indexOf(t) >= 0 && (urus() || TABS.indexOf(t) < 2)) S.tab = t;
     if (s && ST[s]) { S.tab = 'semua'; S.f.status = s; }
     if (a && cariAk(a)) S.lihat = a;
+    const o = (h.match(/o=(\w+)/) || [])[1];
+    if (o) { tandaTab(); bukaOpr(o, 'lihat'); return; }
     tandaTab(); lukis();
   } catch (e) {
     if (e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return;
@@ -107,20 +109,21 @@ function terima(j) {
   $('#hSub').textContent = j.saya.nama || '';
   $$('#tabs [data-urus]').forEach(b => b.hidden = !j.saya.urus);
 }
-function adaUbah() { return !!(S.borang && S.borang.ubah) || !!(S.tet && S.tet.ubah) || !!(S.imp && S.imp.teks.trim() && !S.imp.siap); }
+function adaUbah() { return !!(S.opr && S.opr.ubah) || !!(S.borang && S.borang.ubah) || !!(S.tet && S.tet.ubah) || !!(S.imp && S.imp.teks.trim() && !S.imp.siap); }
 function tandaTab() { $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab)); }
 function setHash() {
-  try { history.replaceState(null, '', S.lihat ? '#a=' + S.lihat : '#t=' + S.tab); } catch (x) {}
+  try { history.replaceState(null, '', S.opr && S.opr.mode === 'lihat' && !S.opr.pratonton ? '#o=' + S.opr.id : S.lihat ? '#a=' + S.lihat : '#t=' + S.tab); } catch (x) {}
 }
 function pergiTab(t) {
   if (t === S.tab && !S.borang && !S.lihat && !S.imp) return;
   if (adaUbah() && !confirm('Perubahan belum disimpan. Tinggalkan tanpa menyimpan?')) return;
-  S.borang = null; S.lihat = ''; S.imp = null; S.tet = null; S.semakBuka = false; S.tab = t;
+  S.borang = null; S.lihat = ''; S.imp = null; S.tet = null; S.opr = null; S.semakBuka = false; S.tab = t;
   setHash(); tandaTab(); lukis(); window.scrollTo(0, 0);
 }
 function lukis() {
   const v = $('#view');
-  if (S.borang) v.innerHTML = htmlBorang();
+  if (S.opr) v.innerHTML = htmlOpr();
+  else if (S.borang) v.innerHTML = htmlBorang();
   else if (S.imp) v.innerHTML = htmlImport();
   else if (S.lihat && cariAk(S.lihat)) v.innerHTML = htmlLihat(cariAk(S.lihat));
   else {
@@ -219,19 +222,24 @@ function htmlLihat(a) {
   h += `<div class="kad opr-k"><h3>OPR</h3>`;
   const ket = ketAkhir(a);
   if (ket) h += `<p class="tolong">${esc(ket)}.</p>`;
-  if (a.opr) h += `<p><a class="pautan-o" href="${esc(a.opr)}" target="_blank" rel="noopener noreferrer">Buka OPR</a>${a.oprOleh ? ` <span class="tolong">dihantar oleh ${esc(a.oprOleh)}${a.oprPada ? ', ' + esc(tkh(a.oprPada)) : ''}</span>` : ''}</p>`;
+  if (a.opr && a.oprPortal) h += `<p><button class="btn b s" type="button" data-x="lihatOpr">Buka OPR</button>${a.oprOleh ? ` <span class="tolong">dihantar oleh ${esc(a.oprOleh)}${a.oprPada ? ', ' + esc(tkh(a.oprPada)) : ''}</span>` : ''}</p>`;
+  else if (a.opr) h += `<p><a class="pautan-o" href="${esc(a.opr)}" target="_blank" rel="noopener noreferrer">Buka OPR</a>${a.oprOleh ? ` <span class="tolong">dihantar oleh ${esc(a.oprOleh)}${a.oprPada ? ', ' + esc(tkh(a.oprPada)) : ''}</span>` : ''}</p>`;
   else if (!a.boleh) h += `<p class="tolong">OPR belum dihantar.</p>`;
   if (a.semakNota || (a.status === 'disemak' && a.semakOleh)) {
     h += `<div class="nota-k ${a.status === 'dikembalikan' ? 'no' : 'ok'}"><b>${a.status === 'dikembalikan' ? 'Dikembalikan' : 'Disemak'} oleh ${esc(a.semakOleh || '')}${a.semakPada ? ', ' + esc(tkh(a.semakPada)) : ''}</b>${a.semakNota ? `<br>${esc(a.semakNota)}` : ''}</div>`;
   }
   const bolehHantar = a.boleh && a.status !== 'akan' && (a.status !== 'disemak' || u);
-  if (a.boleh && a.status === 'akan') h += `<p class="tolong">Anda boleh menghantar OPR selepas aktiviti bermula pada ${esc(tkh(a.mula))}.</p>`;
+  if (a.boleh && a.status === 'akan') h += `<p class="tolong">Anda boleh menghantar OPR selepas aktiviti bermula pada ${esc(tkh(a.mula))}. Draf OPR boleh disediakan lebih awal.</p>`;
+  if (a.boleh && (a.status !== 'disemak' || u)) {
+    h += `<div class="jana-k"><button class="btn b" type="button" data-x="janaOpr">${a.oprPortal ? 'Ubah OPR' : a.oprDraf ? 'Sambung draf OPR' : 'Isi OPR dalam portal'}</button>
+      <span class="tolong" style="margin:0">Isi borang ringkas dan tambah gambar. Portal menyusun Laporan Satu Muka dan PDF untuk anda.</span></div>`;
+  }
   if (bolehHantar) {
-    h += `<div class="baris" style="margin-top:12px"><div style="flex:1;min-width:220px"><label class="f">${a.opr ? 'Tukar pautan OPR' : 'Pautan OPR'}</label>
-      <input type="url" data-opr value="${esc(a.opr || '')}" placeholder="https://drive.google.com/..." style="width:100%"></div>
+    h += `<details class="pautan-d"${a.opr && !a.oprPortal ? ' open' : ''}><summary>Atau tampal pautan OPR sendiri (Drive, Canva atau Docs)</summary><div class="baris" style="margin-top:12px"><div style="flex:1;min-width:220px"><label class="f">${a.opr ? 'Tukar pautan OPR' : 'Pautan OPR'}</label>
+      <input type="url" data-opr value="${esc(a.oprPortal ? '' : (a.opr || ''))}" placeholder="https://drive.google.com/..." style="width:100%"></div>
       <button class="btn b" type="button" data-x="hantarOpr">${a.opr ? (a.status === 'dikembalikan' ? 'Hantar semula' : 'Simpan pautan') : 'Hantar OPR'}</button>
       ${a.opr && a.status !== 'disemak' ? '<button class="btn" type="button" data-x="tarikOpr">Tarik balik</button>' : ''}</div>
-      <p class="tolong" style="margin-top:8px">Pastikan fail OPR boleh dibuka oleh guru SMK Lajau (Kongsi kepada sesiapa dalam organisasi yang ada pautan).</p>`;
+      <p class="tolong" style="margin-top:8px">Pastikan fail OPR boleh dibuka oleh guru SMK Lajau (Kongsi kepada sesiapa dalam organisasi yang ada pautan).</p></details>`;
   }
   if (u && a.opr) {
     h += `<div style="margin-top:14px;border-top:1px solid var(--garis);padding-top:12px"><h3>Semakan</h3>`;
@@ -472,6 +480,7 @@ async function klik(e) {
   else if (x === 'import') { S.imp = { teks: '', baris: [], siap: false }; lukis(); window.scrollTo(0, 0); }
   else if (x === 'tutupImport') { if (S.imp.teks.trim() && !confirm('Tinggalkan import?')) return; S.imp = null; lukis(); }
   else if (x === 'hantarImport') hantarImport(b);
+  else if (oprKlik(x, b)) return;
   else if (x === 'csv') csv();
   else if (x === 'pdf') pdf(b);
   else if (x === 'simpanTet') {
@@ -484,6 +493,7 @@ async function klik(e) {
 let impT = 0;
 function taip(e) {
   const t = e.target;
+  if (S.opr && oprTaip(t)) return;
   if (t.dataset.b !== undefined && S.borang) { S.borang[t.dataset.b] = t.value; S.borang.ubah = true; }
   else if (t.dataset.f === 'cari') { S.f.cari = t.value; const s = $('#senaraiSemua'); if (s) s.innerHTML = htmlSenaraiSemua(); }
   else if (t.dataset.t !== undefined && S.tet) { S.tet[t.dataset.t] = t.value; S.tet.ubah = true; }
@@ -495,6 +505,7 @@ function taip(e) {
 }
 async function tukar(e) {
   const t = e.target;
+  if (t.dataset.ogambar !== undefined && S.opr) { tambahGambar(t); return; }
   if (t.dataset.pilih === 'tahun') {
     const v = t.value; $('#view').innerHTML = muatHtml('Memuatkan aktiviti ' + v + '...');
     try { const j = await panggil('mula', { tahun: v }); S.lihat = ''; segar(j); } catch (er) { toast(er.message, 'no'); lukis(); }
@@ -502,6 +513,234 @@ async function tukar(e) {
   else if (t.dataset.f && t.dataset.f !== 'cari') { S.f[t.dataset.f] = t.value; const s = $('#senaraiSemua'); if (s) s.innerHTML = htmlSenaraiSemua(); }
   else if (t.dataset.b === 'mula' && S.borang) { const m = $('[data-b=tamat]'); if (m) m.min = t.value; }
   else if (t.hasAttribute('data-picCari') || t.hasAttribute('data-piccari')) tambahPic(t);
+}
+
+/* ---------- Penjana OPR ---------- */
+const OPR_MEDAN = [['objektif', 'Objektif', true], ['ringkasan', 'Ringkasan aktiviti', false], ['kekuatan', 'Kekuatan', true], ['kelemahan', 'Kelemahan', true], ['cadangan', 'Cadangan penambahbaikan', true]];
+const CONTOH = {
+  objektif: ['Meningkatkan minat murid terhadap mata pelajaran melalui aktiviti yang menyeronokkan.', 'Memberi pendedahan kepada murid tentang teknik menjawab soalan peperiksaan.', 'Memupuk semangat kerja berpasukan dan kepimpinan dalam kalangan murid.', 'Mengukuhkan hubungan antara guru, murid dan ibu bapa.'],
+  ringkasan: ['Program ini telah dijalankan dengan jayanya dan disertai oleh murid yang disasarkan.', 'Aktiviti dimulakan dengan taklimat ringkas, diikuti sesi aktiviti berkumpulan dan diakhiri dengan rumusan.', 'Murid memberikan kerjasama yang baik sepanjang program berlangsung.'],
+  kekuatan: ['Murid menunjukkan minat dan penglibatan yang aktif.', 'Kerjasama yang baik antara guru dan AJK pelaksana.', 'Aktiviti berjalan mengikut jadual yang dirancang.', 'Bahan dan peralatan mencukupi.'],
+  kelemahan: ['Masa pelaksanaan agak terhad.', 'Sebilangan murid lewat hadir ke lokasi aktiviti.', 'Peralatan yang disediakan kurang mencukupi.'],
+  cadangan: ['Masa pelaksanaan program dipanjangkan pada masa akan datang.', 'Taklimat kepada murid diadakan lebih awal.', 'Program ini dijadikan aktiviti tahunan.', 'Bilangan fasilitator ditambah.']
+};
+const GEMINI_URL = 'https://gemini.google.com/app';
+const teksBr = t => esc(t || '').replace(/\n/g, '<br>');
+
+async function bukaOpr(id, mode) {
+  S.opr = { id, mode, muat: true, ubah: false, nota: '', tampal: '', langkah: 1, gambarSibuk: 0 };
+  setHash(); lukis(); window.scrollTo(0, 0);
+  try {
+    const j = await panggil('oprBaca', { id });
+    if (!S.opr || S.opr.id !== id) return;
+    const o = j.oprBaca;
+    S.bantuKunci = j.bantuKunci;
+    Object.assign(S.opr, { muat: false, a: o.aktiviti, ada: o.ada, f: { objektif: o.opr.objektif, ringkasan: o.opr.ringkasan, peserta: o.opr.peserta, kekuatan: o.opr.kekuatan, kelemahan: o.opr.kelemahan, cadangan: o.opr.cadangan },
+      olehNama: o.opr.olehNama || '', dikemas: o.opr.dikemas || '', gambar: o.opr.gambar.filter(g => g.data) });
+    if (mode === 'borang' && !(o.aktiviti.boleh && (o.aktiviti.status !== 'disemak' || (S.d && S.d.saya.urus)))) S.opr.mode = 'lihat';
+    lukis();
+  } catch (e) {
+    toast(e.message, 'no');
+    S.opr = null; setHash(); lukis();
+  }
+}
+function tutupOpr() {
+  if (S.opr && S.opr.ubah && !confirm('Perubahan OPR belum disimpan. Tinggalkan tanpa menyimpan?')) return;
+  const id = S.opr && S.opr.id;
+  S.opr = null; S.lihat = id && cariAk(id) ? id : ''; setHash(); lukis(); window.scrollTo(0, 0);
+}
+function htmlOpr() {
+  const O = S.opr;
+  if (O.muat) return muatHtml('Memuatkan OPR...');
+  return O.mode === 'borang' ? htmlOprBorang() : htmlOprLihat();
+}
+/** Isi Laporan Satu Muka (digunakan untuk paparan dan PDF). */
+function htmlDocOpr(kepala) {
+  const O = S.opr, a = O.a, f = O.f;
+  const sedia = a.picNama.join(', ');
+  const semak = a.status === 'disemak' ? (a.semakOleh || '') + (a.semakPada ? ', ' + tkh(a.semakPada) : '') : '';
+  const sek = (k, l) => `<div class="od-s"><h4>${l}</h4><p>${f[k] ? teksBr(f[k]) : '<span class="od-k">-</span>'}</p></div>`;
+  return `<div class="oprDoc">
+    ${kepala ? `<div class="od-h"><img src="${LOGO}" alt=""><div><b>${SEKOLAH}</b><span>LAPORAN SATU MUKA (ONE PAGE REPORT)</span></div></div>` : ''}
+    <h3 class="od-t">${esc(a.nama)}</h3>
+    <table class="od-i"><tbody>
+      <tr><th>Tarikh</th><td>${esc(julat(a.mula, a.tamat))}</td><th>Masa</th><td>${esc(a.masa || '-')}</td></tr>
+      <tr><th>Tempat</th><td>${esc(a.tempat || '-')}</td><th>Anjuran</th><td>${esc(a.unit || '-')}</td></tr>
+      <tr><th>Sasaran</th><td>${esc(a.sasaran || '-')}</td><th>Peserta</th><td>${esc(f.peserta || '-')}</td></tr>
+    </tbody></table>
+    ${sek('objektif', 'Objektif')}${sek('ringkasan', 'Ringkasan aktiviti')}
+    ${O.gambar.length ? `<div class="od-g n${O.gambar.length}">${O.gambar.map(g => `<img src="${g.data}" alt="">`).join('')}</div>` : ''}
+    <div class="od-3">${sek('kekuatan', 'Kekuatan')}${sek('kelemahan', 'Kelemahan')}${sek('cadangan', 'Cadangan penambahbaikan')}</div>
+    <div class="od-f"><div><span>Disediakan oleh</span><b>${esc(sedia)}</b></div><div><span>Disemak oleh</span><b>${esc(semak) || '&nbsp;'}</b></div></div>
+  </div>`;
+}
+function htmlOprLihat() {
+  const O = S.opr, a = O.a;
+  const bolehUbah = a.boleh && !a.batal && (a.status !== 'disemak' || (S.d && S.d.saya.urus));
+  let h = `<div class="alat"><button class="btn s" type="button" data-x="${O.pratonton ? 'kembaliBorang' : 'tutupOpr'}">&lsaquo; ${O.pratonton ? 'Kembali ke borang' : 'Kembali'}</button><span class="sp"></span>
+    ${!O.pratonton && bolehUbah ? '<button class="btn s" type="button" data-x="ubahOpr">Ubah OPR</button>' : ''}
+    <button class="btn s b" type="button" data-x="pdfOpr">Muat turun PDF</button></div>`;
+  if (O.pratonton) h += `<div class="msg amb">Pratonton${O.ubah ? '. Perubahan belum disimpan.' : ''}</div>`;
+  else if (!O.ada) h += `<div class="msg amb">OPR bagi aktiviti ini belum diisi dalam portal.</div>`;
+  else if (a.status !== 'dihantar' && a.status !== 'disemak' && a.status !== 'dikembalikan') h += `<div class="msg amb">Draf OPR. Belum dihantar untuk semakan.</div>`;
+  return h + `<div class="od-luar">${htmlDocOpr(true)}</div>`;
+}
+function htmlOprBorang() {
+  const O = S.opr, a = O.a, f = O.f;
+  const bolehHantar = a.mula <= S.d.hari;
+  const dahHantar = a.oprPortal && ['dihantar', 'disemak', 'dikembalikan'].indexOf(a.status) >= 0;
+  let h = `<div class="alat"><button class="btn s" type="button" data-x="tutupOpr">&lsaquo; Kembali</button></div>
+    <div class="kepala"><div><h2>OPR: ${esc(a.nama)}</h2><p class="sub">${esc(julat(a.mula, a.tamat))}${a.tempat ? ' · ' + esc(a.tempat) : ''}${a.unit ? ' · ' + esc(a.unit) : ''}</p></div>${pillSt(a)}</div>`;
+  if (a.status === 'dikembalikan' && a.semakNota) h += `<div class="nota-k no"><b>Dikembalikan oleh ${esc(a.semakOleh || '')}</b><br>${esc(a.semakNota)}</div>`;
+  h += `<div class="kad bantu-k"><h3>Bantu tulis dengan Gemini</h3>
+    <p class="tolong">Tulis nota ringkas tentang aktiviti. Portal menyediakan arahan untuk Gemini akaun DELIMa anda (percuma). Pastikan Gemini dibuka dengan akaun DELIMa.</p>
+    <textarea data-onota maxlength="2000" placeholder="Contoh: kem 2 hari untuk 40 murid T5, latihan kertas 2, murid seronok, masa sesi petang singkat, cadang buat 3 hari tahun depan.">${esc(O.nota)}</textarea>
+    <p class="tolong" style="margin:6px 0 10px">Jangan tulis nombor kad pengenalan atau maklumat peribadi murid.</p>
+    <div class="alat" style="margin:0"><button class="btn b" type="button" data-x="salinGemini">Salin arahan dan buka Gemini</button>
+    ${S.bantuKunci ? '<button class="btn" type="button" data-x="tulisTerus">Tulis terus</button>' : ''}</div>`;
+  if (O.langkah === 2) h += `<div class="tampal-k"><label class="f">Tampal jawapan Gemini di sini</label>
+    <textarea data-otampal placeholder="Salin seluruh jawapan Gemini, kemudian tampal di sini.">${esc(O.tampal)}</textarea>
+    <div class="alat" style="margin:8px 0 0"><button class="btn b" type="button" data-x="isiGemini">Isi borang dari jawapan</button></div></div>`;
+  h += `<details class="arahan-d"><summary>Lihat arahan untuk Gemini</summary><textarea readonly data-oarahan>${esc(arahanOpr())}</textarea></details></div>`;
+  h += `<div class="kad"><div class="borang-p">
+    <div class="penuh"><label class="f" for="o_peserta">Bilangan peserta</label><input id="o_peserta" data-o="peserta" maxlength="120" value="${esc(f.peserta)}" placeholder="Contoh: 40 murid Tingkatan 5 dan 4 guru"></div>
+    ${OPR_MEDAN.map(([k, l]) => `<div class="penuh"><label class="f" for="o_${k}">${l}</label>
+      <textarea id="o_${k}" data-o="${k}" maxlength="${k === 'ringkasan' ? 2000 : 1200}"${k === 'ringkasan' ? ' style="min-height:120px"' : ''}>${esc(f[k])}</textarea>
+      <details class="contoh"><summary>Contoh ayat</summary><div>${CONTOH[k].map((c, i) => `<button type="button" data-x="contoh" data-k="${k}" data-i="${i}">${esc(c)}</button>`).join('')}</div></details></div>`).join('')}
+  </div></div>`;
+  h += `<div class="kad"><h3>Gambar (hingga 4)</h3><p class="tolong">Gambar dikecilkan dan disimpan terus. Hanya guru yang log masuk portal boleh melihatnya.</p><div id="oGal">${htmlGaleri()}</div></div>`;
+  h += `<div class="alat"><button class="btn" type="button" data-x="simpanOpr">Simpan draf</button><button class="btn" type="button" data-x="pratonton">Pratonton</button>
+    <button class="btn b" type="button" data-x="hantarOprPortal"${bolehHantar ? '' : ' disabled'}>${dahHantar ? (a.status === 'dikembalikan' ? 'Simpan dan hantar semula' : 'Simpan perubahan') : 'Hantar OPR'}</button></div>`;
+  if (!bolehHantar) h += `<p class="tolong">OPR boleh dihantar selepas aktiviti bermula pada ${esc(tkh(a.mula))}. Simpan draf dahulu.</p>`;
+  return h;
+}
+function htmlGaleri() {
+  const O = S.opr;
+  return `<div class="galeri">${O.gambar.map(g => `<div class="gm"><img src="${g.data}" alt=""><button type="button" data-x="buangGambar" data-f="${esc(g.id)}" aria-label="Buang gambar">&times;</button></div>`).join('')}
+    ${O.gambarSibuk ? `<div class="gm sibuk-g"><span class="spin"></span></div>` : ''}</div>
+    ${O.gambar.length + O.gambarSibuk < 4 ? `<label class="btn s" style="margin-top:10px">Tambah gambar<input type="file" accept="image/*" multiple data-ogambar hidden></label>` : ''}`;
+}
+function arahanOpr() {
+  const O = S.opr, a = O.a, t = a.tamat && a.tamat !== a.mula ? a.mula + ' hingga ' + a.tamat : a.mula;
+  return ['Anda membantu seorang guru sekolah menengah di Malaysia menulis Laporan Satu Muka (OPR) dalam Bahasa Melayu baku yang ringkas dan formal.',
+    'Gunakan hanya maklumat di bawah. Jangan reka nama, angka atau peristiwa yang tidak disebut. Jika sesuatu tidak disebut, tulis secara umum.', '',
+    'Butiran aktiviti:', '- Nama aktiviti: ' + (a.nama || ''), '- Tarikh: ' + t + (a.masa ? ', ' + a.masa : ''), '- Tempat: ' + (a.tempat || '-'),
+    '- Anjuran: ' + (a.unit || '-'), '- Sasaran: ' + (a.sasaran || '-'), '- Bilangan peserta: ' + (O.f.peserta || '-'), '',
+    'Nota guru:', O.nota.trim() || '(tiada nota)', '',
+    'Tulis tepat lima bahagian dengan tajuk berikut, dalam susunan ini, tanpa pendahuluan atau penutup:',
+    'OBJEKTIF:', '(2 hingga 3 objektif bernombor, setiap satu satu baris)', 'RINGKASAN AKTIVITI:', '(satu perenggan 60 hingga 100 patah perkataan)',
+    'KEKUATAN:', '(2 hingga 3 perkara bernombor)', 'KELEMAHAN:', '(1 hingga 2 perkara bernombor)', 'CADANGAN PENAMBAHBAIKAN:', '(1 hingga 2 perkara bernombor)',
+    'Jangan guna jadual, emoji atau huruf tebal.'].join('\n');
+}
+function pecahJawapan(t) {
+  const T = { 'OBJEKTIF': 'objektif', 'RINGKASAN AKTIVITI': 'ringkasan', 'RINGKASAN': 'ringkasan', 'KEKUATAN': 'kekuatan', 'KELEMAHAN': 'kelemahan', 'CADANGAN PENAMBAHBAIKAN': 'cadangan', 'CADANGAN': 'cadangan' };
+  const out = {}; let kini = null;
+  String(t || '').replace(/\r/g, '').split('\n').forEach(l => {
+    const bersih = l.replace(/[*_#]/g, '').trim();
+    const m = bersih.match(/^(OBJEKTIF|RINGKASAN AKTIVITI|RINGKASAN|KEKUATAN|KELEMAHAN|CADANGAN PENAMBAHBAIKAN|CADANGAN)\s*:?\s*(.*)$/i);
+    if (m && T[m[1].toUpperCase()]) { kini = T[m[1].toUpperCase()]; out[kini] = m[2] ? [m[2]] : []; return; }
+    if (kini) out[kini].push(bersih.replace(/^[-•]\s+/, '• '));
+  });
+  Object.keys(out).forEach(k => { out[k] = out[k].join('\n').replace(/\n{3,}/g, '\n\n').trim(); });
+  return out;
+}
+function isiBorangDari(x) {
+  const O = S.opr, ada = OPR_MEDAN.some(([k]) => (O.f[k] || '').trim());
+  if (ada && !confirm('Gantikan teks yang sudah ada dalam borang dengan jawapan Gemini?')) return false;
+  OPR_MEDAN.forEach(([k]) => { if (x[k]) O.f[k] = x[k].slice(0, k === 'ringkasan' ? 2000 : 1200); });
+  O.ubah = true; return true;
+}
+function kecilkan(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const M = 1280, k = Math.min(1, M / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Fail ' + file.name + ' bukan gambar yang boleh dibaca.')); };
+    im.src = u;
+  });
+}
+async function tambahGambar(inp) {
+  const O = S.opr, fail = [...(inp.files || [])].slice(0, Math.max(0, 4 - O.gambar.length - O.gambarSibuk));
+  inp.value = '';
+  if (!fail.length) { toast('Paling banyak 4 gambar.', 'no'); return; }
+  O.gambarSibuk += fail.length; $('#oGal').innerHTML = htmlGaleri();
+  for (const f of fail) {
+    try {
+      const data = await kecilkan(f);
+      const j = await panggil('gambar', { id: O.id, data });
+      if (S.opr !== O) return;
+      O.gambar.push(j.gambar);
+    } catch (e) { toast(e.message, 'no'); }
+    O.gambarSibuk--; const g = $('#oGal'); if (g) g.innerHTML = htmlGaleri();
+  }
+}
+function tambahContoh(k, i) {
+  const O = S.opr, el = $('[data-o="' + k + '"]'), ayat = CONTOH[k][i];
+  let v = (O.f[k] || '').replace(/\s+$/, '');
+  if (k === 'ringkasan') v = v ? v + ' ' + ayat : ayat;
+  else { const n = v ? v.split('\n').filter(l => /^\d+\./.test(l.trim())).length : 0; v = (v ? v + '\n' : '') + (n || !v ? (n + 1) + '. ' : '') + ayat; }
+  O.f[k] = v; O.ubah = true; if (el) el.value = v;
+}
+async function simpanOpr(btn, hantar) {
+  const O = S.opr, f = O.f;
+  if (hantar && (!f.objektif.trim() || !f.ringkasan.trim())) { toast('Isi sekurang-kurangnya objektif dan ringkasan aktiviti.', 'no'); return; }
+  if (O.gambarSibuk) { toast('Tunggu gambar selesai dimuat naik.', 'no'); return; }
+  sibuk(btn, true);
+  try {
+    const j = await panggil('oprSimpan', { id: O.id, hantar: !!hantar, opr: f });
+    O.ubah = false;
+    if (hantar) { S.opr = null; S.lihat = O.id; terima(j); setHash(); lukis(); window.scrollTo(0, 0); toast('OPR dihantar untuk semakan'); }
+    else { terima(j); O.ada = true; const x = cariAk(O.id); if (x) O.a = Object.assign(O.a, { status: x.status, oprPortal: x.oprPortal, oprDraf: true }); sibuk(btn, false); toast('Draf OPR disimpan'); }
+  } catch (e) { toast(e.message, 'no'); sibuk(btn, false); }
+}
+function oprKlik(x, b) {
+  const O = S.opr;
+  if (x === 'janaOpr' && S.lihat) { bukaOpr(S.lihat, 'borang'); return true; }
+  if (x === 'lihatOpr' && S.lihat) { bukaOpr(S.lihat, 'lihat'); return true; }
+  if (!O) return false;
+  if (x === 'tutupOpr') tutupOpr();
+  else if (x === 'ubahOpr') { O.mode = 'borang'; O.pratonton = false; setHash(); lukis(); window.scrollTo(0, 0); }
+  else if (x === 'pratonton') { O.mode = 'lihat'; O.pratonton = true; lukis(); window.scrollTo(0, 0); }
+  else if (x === 'kembaliBorang') { O.mode = 'borang'; O.pratonton = false; lukis(); window.scrollTo(0, 0); }
+  else if (x === 'contoh') tambahContoh(b.dataset.k, Number(b.dataset.i));
+  else if (x === 'buangGambar') {
+    if (!confirm('Buang gambar ini?')) return true;
+    sibuk(b, true);
+    panggil('gambarBuang', { id: O.id, fail: b.dataset.f }).then(() => { O.gambar = O.gambar.filter(g => g.id !== b.dataset.f); $('#oGal').innerHTML = htmlGaleri(); })
+      .catch(e => { toast(e.message, 'no'); sibuk(b, false); });
+  }
+  else if (x === 'salinGemini') {
+    const t = arahanOpr(), d = $('[data-oarahan]'); if (d) d.value = t;
+    const buka = () => { O.langkah = 2; lukis(); const p = $('[data-otampal]'); if (p) p.scrollIntoView({ block: 'center' }); window.open(GEMINI_URL, '_blank', 'noopener'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => { toast('Arahan disalin. Tampal dalam Gemini.'); buka(); }, () => { toast('Salin arahan di bawah secara manual.', 'no'); O.langkah = 2; lukis(); const det = $('.arahan-d'); if (det) det.open = true; });
+    else { toast('Salin arahan di bawah secara manual.', 'no'); O.langkah = 2; lukis(); const det = $('.arahan-d'); if (det) det.open = true; }
+  }
+  else if (x === 'isiGemini') {
+    const r = pecahJawapan(O.tampal);
+    if (!r.objektif && !r.ringkasan) { toast('Jawapan tidak dapat dibaca. Pastikan tajuk OBJEKTIF dan RINGKASAN AKTIVITI ada.', 'no'); return true; }
+    if (isiBorangDari(r)) { O.tampal = ''; O.langkah = 1; lukis(); toast('Borang diisi. Semak dan ubah jika perlu.'); }
+  }
+  else if (x === 'tulisTerus') {
+    sibuk(b, true);
+    panggil('bantu', { id: O.id, nota: O.nota, peserta: O.f.peserta }).then(j => { if (isiBorangDari(j.bantu)) { lukis(); toast('Borang diisi. Semak dan ubah jika perlu.'); } else sibuk(b, false); })
+      .catch(e => { toast(e.message, 'no'); sibuk(b, false); });
+  }
+  else if (x === 'simpanOpr') simpanOpr(b, false);
+  else if (x === 'hantarOprPortal') simpanOpr(b, true);
+  else if (x === 'pdfOpr') janaPdf(b, 'Laporan Satu Muka (OPR)', O.a.nama, [{ html: htmlDocOpr(false) }], 'OPR_' + O.a.nama + '_' + O.a.mula);
+  else return false;
+  return true;
+}
+function oprTaip(t) {
+  const O = S.opr;
+  if (t.dataset.o !== undefined) { O.f[t.dataset.o] = t.value; O.ubah = true; return true; }
+  if (t.dataset.onota !== undefined) { O.nota = t.value; const d = $('[data-oarahan]'); if (d) d.value = arahanOpr(); return true; }
+  if (t.dataset.otampal !== undefined) { O.tampal = t.value; return true; }
+  return false;
 }
 
 /* ---------- PDF ---------- */
@@ -547,7 +786,7 @@ async function janaPdf(btn, tajuk, subtajuk, blok, namaFail, landskap) {
     let body = `<div class="ph"><img src="${LOGO}" alt="" crossorigin="anonymous"><div><h1>${esc(tajuk)}</h1><p class="sb">${SEKOLAH} &middot; ${esc(subtajuk)} &middot; dijana ${esc(tkh(tarikh))}</p></div></div>`;
     blok.forEach(b => { if (b.h2) body += '<h2>' + esc(b.h2) + '</h2>'; body += b.html; });
     root.innerHTML = body; root.style.width = W + 'px'; root.classList.add('on');
-    await Promise.all([...root.querySelectorAll('img')].map(im => new Promise(res => {
+    await Promise.all([...root.querySelectorAll('img')].filter(im => !/^data:/.test(im.getAttribute('src') || '')).map(im => new Promise(res => {
       const t = setTimeout(() => { im.remove(); res(); }, 4000);
       const x = new Image(); x.crossOrigin = 'anonymous';
       x.onload = () => { try { const c = document.createElement('canvas'); c.width = x.naturalWidth; c.height = x.naturalHeight; c.getContext('2d').drawImage(x, 0, 0); im.src = c.toDataURL('image/png'); } catch (e) { im.remove(); } clearTimeout(t); res(); };

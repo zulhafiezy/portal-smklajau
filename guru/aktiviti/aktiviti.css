@@ -150,3 +150,43 @@ tr.klik{cursor:pointer}tr.pasif td{color:var(--lemah)}
 .unitbar{display:flex;align-items:center;gap:8px}.unitbar i{display:block;height:8px;border-radius:99px;background:var(--ok);min-width:2px}.unitbar .lt{flex:1;min-width:70px;background:var(--garis);border-radius:99px;overflow:hidden}
 @media (max-width:640px){.ak{grid-template-columns:50px 1fr}.ak .st{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;text-align:left}}
 #pdfStage .lewat{color:#b3123f;font-weight:700}
+/* Penjana OPR */
+.jana-k{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.pautan-d{margin:10px 0 0}.pautan-d summary{cursor:pointer;color:var(--lemah);font-size:13px;font-weight:600}
+.bantu-k{border-color:color-mix(in srgb,var(--biru2) 45%,var(--garis))}.bantu-k h3{margin:0 0 4px}
+.tampal-k{margin:12px 0 0;padding:12px;border-radius:12px;background:var(--kad2);border:1px dashed var(--biru2)}
+.tampal-k textarea{min-height:140px;background:var(--kad)}
+.arahan-d{margin:12px 0 0}.arahan-d summary{cursor:pointer;color:var(--lemah);font-size:13px;font-weight:600}
+.arahan-d textarea{min-height:200px;margin-top:8px;font-size:13px}
+.contoh{margin:6px 0 0}.contoh summary{cursor:pointer;color:var(--biru2);font-size:13px;font-weight:600}
+.contoh div{display:flex;flex-direction:column;gap:6px;margin:8px 0 0}
+.contoh button{text-align:left;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid var(--garis);background:var(--kad2);cursor:pointer}
+.contoh button:hover{border-color:var(--biru2)}
+.galeri{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gm{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--kad2);border:1px solid var(--garis)}
+.gm img{width:100%;height:100%;object-fit:cover;display:block}
+.gm button{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.sibuk-g{display:grid;place-items:center}
+.od-luar{overflow-x:auto;padding:4px 0 10px}
+.oprDoc{background:#fff;color:#111;max-width:760px;margin:0 auto;padding:28px 30px;border-radius:6px;box-shadow:0 8px 30px #0a143826;font-size:14px;line-height:1.5}
+.oprDoc .od-h{display:flex;gap:12px;align-items:center;border-bottom:2px solid #21409a;padding-bottom:10px;margin-bottom:12px}
+.oprDoc .od-h img{width:46px;height:46px}.oprDoc .od-h b{display:block;font-size:15px}.oprDoc .od-h span{font-size:12px;color:#555;letter-spacing:.03em}
+.oprDoc .od-t{text-align:center;font-size:17px;margin:4px 0 12px;text-transform:uppercase;color:#0a1438}
+.oprDoc table.od-i{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 12px}
+.oprDoc .od-i th,.oprDoc .od-i td{border:1px solid #c9cedb;padding:5px 8px;text-align:left;vertical-align:top;background:none;position:static;text-transform:none;letter-spacing:0;color:#111}
+.oprDoc .od-i th{background:#eef1f8;width:13%;font-weight:700;font-size:12px}
+.oprDoc .od-s h4{margin:10px 0 3px;font-size:13px;color:#21409a;text-transform:uppercase;letter-spacing:.03em}
+.oprDoc .od-s p{margin:0;white-space:normal}.oprDoc .od-k{color:#999}
+.oprDoc .od-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 2px}
+.oprDoc .od-g.n1{grid-template-columns:1fr}.oprDoc .od-g.n1 img{aspect-ratio:16/9}
+.oprDoc .od-g img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:4px;display:block}
+.oprDoc .od-g.n3 img:first-child{grid-column:1/-1;aspect-ratio:16/7}
+.oprDoc .od-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.oprDoc .od-f{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:18px 0 0;font-size:12px}
+.oprDoc .od-f span{display:block;color:#555}.oprDoc .od-f b{display:block;border-top:1px solid #999;margin-top:26px;padding-top:4px}
+@media (max-width:640px){.oprDoc{padding:18px 16px}.oprDoc .od-3{grid-template-columns:1fr;gap:0}}
+#pdfStage .oprDoc{box-shadow:none;padding:0;max-width:none;font-size:11.5px;border-radius:0}
+#pdfStage .oprDoc .od-t{font-size:14px;margin:0 0 8px}
+#pdfStage .oprDoc .od-i th,#pdfStage .oprDoc .od-i td{text-align:left;font-size:11px;text-transform:none;padding:3px 6px}
+#pdfStage .oprDoc .od-s h4{font-size:11px;margin:7px 0 2px}
+#pdfStage .oprDoc .od-g{gap:6px;margin:8px 0 2px}
