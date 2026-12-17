@@ -16,7 +16,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-const S = { mula: null, tab: 'isi', pid: '', buka: null, ubah: {}, semuaT: '', semuaS: '', kep: null, kepKelas: '', kepSusun: 'nama', ulUbah: {}, an: null, anT: null, anS: '', anJejak: false, edit: null, gkUbah: {} };
+const S = { mula: null, tab: 'isi', pid: '', buka: null, ubah: {}, semuaT: '', semuaS: '', kep: null, kepKelas: '', kepSusun: 'nama', ulUbah: {}, an: null, anT: null, anS: '', anJejak: false, edit: null, gkUbah: {}, imp: null };
 window.__pp = S;
 
 /* ---------- pelayan ---------- */
@@ -136,9 +136,9 @@ function terima(j) {
   $('[data-tab=analisis]').hidden = !j.saya.semua;
   $('[data-tab=tetapan]').hidden = !j.saya.urus;
 }
-function adaUbah() { return Object.keys(S.ubah).length > 0 || Object.keys(S.ulUbah).length > 0 || Object.keys(S.gkUbah).length > 0 || !!(S.edit && S.edit._ubah); }
+function adaUbah() { return Object.keys(S.ubah).length > 0 || Object.keys(S.ulUbah).length > 0 || Object.keys(S.gkUbah).length > 0 || !!S.imp || !!(S.edit && S.edit._ubah); }
 function bolehTinggal() { return !adaUbah() || confirm('Ada perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?'); }
-function buangUbah() { S.ubah = {}; S.ulUbah = {}; S.gkUbah = {}; if (S.edit) S.edit._ubah = false; }
+function buangUbah() { S.ubah = {}; S.ulUbah = {}; S.gkUbah = {}; S.imp = null; if (S.edit) S.edit._ubah = false; }
 function pergiTab(t) {
   if (t === S.tab && !S.buka) return;
   if (!bolehTinggal()) return;
@@ -392,6 +392,7 @@ function csvKeputusan() {
 function htmlSlip(m, k, logo) {
   const skala = skalaOf(k.t), p = k.pp;
   const sj = k.subjek.filter(s => m.n[s] !== undefined);
+  const gkL = k.guruKelasL || (k.guruKelas ? [k.guruKelas] : []);
   return `<div class="slip">
    <div class="s-kep"><img src="${logo}" alt=""><div><div class="s-sek">${SEKOLAH}</div><div class="s-jud">SLIP KEPUTUSAN PEPERIKSAAN</div><div class="s-pp">${esc(p.nama)} ${p.tahun}</div></div></div>
    <table class="s-info"><tr><td>Nama</td><td><b>${esc(m.nama)}</b></td></tr><tr><td>Kelas</td><td>${esc(k.kelas)} (${namaT(k.t)})</td></tr></table>
@@ -408,8 +409,8 @@ function htmlSlip(m, k, logo) {
    </div>
    ${m.ringkas ? `<div class="s-gr">Pencapaian gred: <b>${esc(m.ringkas)}</b>${m.th ? ' &middot; tidak hadir ' + m.th + ' subjek' : ''}</div>` : ''}
    <div class="s-ul"><div class="s-ulh">Ulasan guru kelas</div><div class="s-ult">${esc(m.ulasan || '')}</div></div>
-   <div class="s-tt">
-    <div><div class="s-gs"></div><b>${esc(k.guruKelas || '')}</b><span>Guru Kelas</span></div>
+   <div class="s-tt${gkL.length > 1 ? ' t4' : ''}">
+    ${(gkL.length ? gkL : ['']).map((n, i) => `<div><div class="s-gs"></div><b>${esc(n)}</b><span>Guru Kelas${gkL.length > 1 ? ' ' + (i + 1) : ''}</span></div>`).join('')}
     <div><div class="s-gs"></div><b>${esc(k.pengetua || '')}</b><span>Pengetua</span></div>
     <div><div class="s-gs"></div><b>&nbsp;</b><span>Tandatangan ibu bapa / penjaga</span></div>
    </div>
@@ -620,15 +621,99 @@ function lukisTetapan() {
      <div class="alat"><button class="btn b" type="button" data-x="ppBaru">+ Peperiksaan baharu</button></div>`;
     h += j.pp.length ? `<div class="tbw"><table><thead><tr><th>Peperiksaan</th><th>Tingkatan</th><th>Isian markah</th><th>Headcount</th><th>Lengkap</th><th></th></tr></thead><tbody>${j.pp.map(p => `<tr><td><b>${esc(p.nama)}</b> ${p.tahun}${p.arkib ? ' <span class="pill">arkib</span>' : ''}</td><td>${p.tingkatan.join(', ')}</td><td>${esc(tkh(p.buka))} hingga ${esc(tkh(p.tutup))}<br>${statusTeks(p)}</td><td>${p.hc ? esc((j.hcKolum.find(c => c.id === p.hc) || {}).label || p.hc) : '-'}</td><td>${p.lengkap ?? 0}/${p.jumlah ?? 0}</td><td><button class="btn s" type="button" data-x="ppEdit" data-id="${esc(p.id)}">Ubah</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="kosong">Belum ada peperiksaan. Tekan Peperiksaan baharu untuk bermula.</div>';
     // guru kelas
-    const pilihan = U.guru;
-    h += `<div class="kad" style="margin-top:22px"><h3>Guru kelas ${j.tahunHc}</h3><p class="sub" style="margin-bottom:10px">Guru kelas melihat keputusan kelas, menulis ulasan dan mencetak slip. Lalai diambil daripada lajur guru kelas dalam jadual waktu aSc. Tukar di sini jika berbeza.</p>
-     <div class="tbw"><table><thead><tr><th>Kelas</th><th>Guru kelas</th><th>Sumber</th></tr></thead><tbody>${U.guruKelas.filter(x => x.t).sort((a, b) => susunK(a.kelas, b.kelas)).map(x => {
-      const nilai = x.kelas in S.gkUbah ? S.gkUbah[x.kelas] : (x.sumber === 'tetapan' ? (x.e || '-') : '');
-      return `<tr><td><b>${esc(x.kelas)}</b></td><td><select data-gk="${esc(x.kelas)}"><option value="">Ikut jadual waktu${x.sumber === 'jadual' ? ' (' + esc(x.n || x.asc || 'tiada padanan') + ')' : ''}</option>${pilihan.map(g => `<option value="${esc(g.e)}"${g.e === nilai ? ' selected' : ''}>${esc(g.n)}</option>`).join('')}<option value="-"${nilai === '-' ? ' selected' : ''}>Tiada guru kelas</option></select></td><td>${x.sumber === 'tetapan' ? '<span class="pill amb">ditukar</span>' : x.sumber === 'jadual' ? (x.e ? '<span class="pill ok">jadual</span>' : `<span class="pill">jadual: ${esc(x.asc)} tiada akaun</span>`) : '<span class="pill">tiada</span>'}</td></tr>`;
-    }).join('')}</tbody></table></div>
-     <div class="alat" style="margin-top:12px"><button class="btn b" type="button" data-x="simpanGk" id="bGk"${Object.keys(S.gkUbah).length ? '' : ' disabled'}>Simpan guru kelas</button></div></div>`;
+    h += htmlGuruKelas(j, U);
   }
   $('#view').innerHTML = h + '</div>';
+}
+function gkNilai(x) {
+  if (x.kelas in S.gkUbah) return S.gkUbah[x.kelas];
+  return x.sumber === 'tetapan' ? [x.e || '-', x.e2 || ''] : ['', ''];
+}
+function htmlGuruKelas(j, U) {
+  const pilihan = U.guru, opsi = (nilai) => pilihan.map(g => `<option value="${esc(g.e)}"${g.e === nilai ? ' selected' : ''}>${esc(g.n)}</option>`).join('');
+  let h = `<div class="kad" style="margin-top:22px"><h3>Guru kelas ${j.tahunHc}</h3><p class="sub" style="margin-bottom:10px">Guru kelas 1 dan guru kelas 2 sama-sama boleh melihat keputusan kelas, menulis ulasan dan mencetak slip. Lalai diambil daripada lajur guru kelas dalam jadual waktu aSc. Tukar di sini, atau import senarai HEM di bawah.</p>
+     <div class="tbw"><table><thead><tr><th>Kelas</th><th>Guru kelas 1</th><th>Guru kelas 2</th><th>Sumber</th></tr></thead><tbody>${U.guruKelas.filter(x => x.t).sort((a, b) => susunK(a.kelas, b.kelas)).map(x => {
+      const v = gkNilai(x), mati = !v[0] || v[0] === '-';
+      return `<tr><td><b>${esc(x.kelas)}</b></td><td><select data-gk="${esc(x.kelas)}" data-gi="0"><option value="">Ikut jadual waktu${x.sumber === 'jadual' ? ' (' + esc(x.n || x.asc || 'tiada padanan') + ')' : ''}</option>${opsi(v[0])}<option value="-"${v[0] === '-' ? ' selected' : ''}>Tiada guru kelas</option></select></td><td><select data-gk="${esc(x.kelas)}" data-gi="1"${mati ? ' disabled' : ''}><option value="">Tiada</option>${opsi(v[1])}</select></td><td>${x.sumber === 'tetapan' ? '<span class="pill amb">ditetapkan</span>' : x.sumber === 'jadual' ? (x.e ? '<span class="pill ok">jadual</span>' : `<span class="pill">jadual: ${esc(x.asc)} tiada akaun</span>`) : '<span class="pill">tiada</span>'}</td></tr>`;
+    }).join('')}</tbody></table></div>
+     <div class="alat" style="margin-top:12px"><button class="btn b" type="button" data-x="simpanGk" id="bGk"${Object.keys(S.gkUbah).length ? '' : ' disabled'}>Simpan guru kelas</button></div></div>`;
+  h += S.imp ? htmlImpSemak(U) : htmlImpBorang(j);
+  const lain = U.gkLain || [];
+  if (lain.length) {
+    const th = [...new Set(lain.map(x => x.tahun))];
+    h += th.map(t => `<div class="kad"><h3>Guru kelas ${t} (sudah disimpan)</h3><p class="sub" style="margin-bottom:10px">Digunakan apabila tahun headcount ditukar kepada ${t} dan untuk peperiksaan tahun ${t}. Import sekali lagi untuk menukar.</p><div class="tbw"><table><thead><tr><th>Kelas</th><th>Guru kelas 1</th><th>Guru kelas 2</th></tr></thead><tbody>${lain.filter(x => x.tahun === t).map(x => `<tr><td><b>${esc(x.kelas)}</b></td><td>${esc(x.n || '-')}</td><td>${esc(x.n2 || '-')}</td></tr>`).join('')}</tbody></table></div></div>`).join('');
+  }
+  return h;
+}
+function tahunImpLalai(j) { const b = Number(String(j.hari || '').slice(5, 7)); return b >= 10 ? j.tahunHc + 1 : j.tahunHc; }
+function htmlImpBorang(j) {
+  return `<div class="kad imp"><h3>Import guru kelas daripada senarai HEM</h3><p class="sub" style="margin-bottom:10px">Salin lajur KELAS, GURU KELAS 1 dan GURU KELAS 2 daripada Google Sheets, kemudian tampal di sini. Nama guru dipadankan dengan akaun portal dan kod kelas dengan nama kelas. Anda semak dahulu sebelum simpan.</p>
+   <div class="alat"><label>Tahun <input id="gkTahun" type="number" min="2020" max="2100" value="${tahunImpLalai(j)}" style="width:90px"></label></div>
+   <textarea id="gkTeks" rows="7" placeholder="1A&#9;NAMA GURU KELAS 1&#9;NAMA GURU KELAS 2" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--garis);border-radius:10px;background:var(--kad2);font:13px/1.4 monospace;color:inherit"></textarea>
+   <div class="alat" style="margin-top:10px"><button class="btn b" type="button" data-x="padanGk">Padankan</button></div></div>`;
+}
+/* ---- padanan nama (sama seperti hcToken_/hcPadanNama_ di pelayan) ---- */
+const GELARAN = /^\s*(CIKGU|CG\.?|PN\.?|EN\.?|PUAN|ENCIK|CIK|DR\.?|USTAZ|USTAZAH|USTAZAH\.?|UST\.?|TUAN|HJ\.?|HAJI|HJH\.?|HAJAH|MR\.?|MRS\.?|MS\.?|MISS|MDM\.?|MADAM)\s+/;
+function tokenNama(s) {
+  let t = String(s || '').toUpperCase(), lama;
+  do { lama = t; t = t.replace(GELARAN, ''); } while (t !== lama);
+  return t.replace(/[^A-Z0-9@\s]/g, ' ').split(/\s+/).filter(w => w && !['BIN', 'BINTI', 'BT', 'B', 'AL', 'AP', 'A', 'L', 'P', 'ANAK', 'AK'].includes(w));
+}
+function padanNama(nama, guru) {
+  const a = tokenNama(nama);
+  if (!a.length) return '';
+  const sama = guru.filter(g => tokenNama(g.n).join(' ') === a.join(' '));
+  if (sama.length === 1) return sama[0].e;
+  const subset = (x, y) => x.length >= 2 && x.every(w => y.includes(w));
+  const c = guru.filter(g => { const b = tokenNama(g.n); return subset(a, b) || subset(b, a); });
+  return c.length === 1 ? c[0].e : '';
+}
+const normK = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function padanKelas(kod, kelas) {
+  const n = normK(kod);
+  if (!n) return '';
+  const sama = kelas.filter(k => normK(k) === n);
+  if (sama.length === 1) return sama[0];
+  const m = n.match(/^([1-6])([A-Z])/);
+  if (!m) return '';
+  const c = kelas.filter(k => { const x = normK(k).match(/^(?:T|TING(?:KATAN)?)?([1-6])([A-Z])/); return x && x[1] === m[1] && x[2] === m[2]; });
+  return c.length === 1 ? c[0] : '';
+}
+function bacaTampal(teks) {
+  const out = [];
+  String(teks || '').replace(/\r/g, '').split('\n').forEach(baris => {
+    if (!baris.trim()) return;
+    const c = (baris.includes('\t') ? baris.split('\t') : baris.split(',')).map(x => x.replace(/\s+/g, ' ').trim());
+    const kod = c[0] || '';
+    if (!kod || /^(BIL|NO\.?|KELAS)$/i.test(kod) || /GURU\s*KELAS/i.test(kod)) return;
+    let g1 = c[1] || '', g2 = c[2] || '';
+    if (g2 && tokenNama(g2).join(' ') === tokenNama(g1).join(' ')) g2 = '';
+    if (!g1 && g2) { g1 = g2; g2 = ''; }
+    out.push({ kod: kod.slice(0, 30), g1: g1.slice(0, 80), g2: g2.slice(0, 80) });
+  });
+  return out.slice(0, 150);
+}
+function mulaImport(j, U) {
+  const tahun = Number($('#gkTahun').value), L = bacaTampal($('#gkTeks').value);
+  if (!(tahun >= 2020 && tahun <= 2100)) { toast('Tahun tidak sah.', 'no'); return; }
+  if (!L.length) { toast('Tiada baris untuk dipadankan. Tampal lajur KELAS dan nama guru kelas.', 'no'); return; }
+  const kelas = U.guruKelas.map(x => x.kelas);
+  S.imp = { tahun, baris: L.map(r => {
+    const k = padanKelas(r.kod, kelas);
+    return { kod: r.kod, g1: r.g1, g2: r.g2, kelas: k ? k : '=' , e1: padanNama(r.g1, U.guru), e2: padanNama(r.g2, U.guru) };
+  }) };
+  lukisTetapan();
+}
+function htmlImpSemak(U) {
+  const I = S.imp, kelas = U.guruKelas.map(x => x.kelas).sort(susunK);
+  const tGuru = I.baris.reduce((n, r) => n + (r.g1 && !r.e1 ? 1 : 0) + (r.g2 && !r.e2 ? 1 : 0), 0);
+  const opsi = (nilai) => U.guru.map(g => `<option value="${esc(g.e)}"${g.e === nilai ? ' selected' : ''}>${esc(g.n)}</option>`).join('');
+  return `<div class="kad imp"><h3>Semak import guru kelas ${I.tahun}</h3><p class="sub" style="margin-bottom:10px">${I.baris.length} baris. ${tGuru ? tGuru + ' nama guru tiada padanan akaun portal (pilih sendiri atau biarkan Tiada).' : 'Semua nama guru dipadankan.'} Kelas yang tiada dalam senarai murid sekarang disimpan dengan kod HEM; tukar jika nama kelas berbeza.</p>
+   <div class="tbw"><table><thead><tr><th>Senarai HEM</th><th>Kelas portal</th><th>Guru kelas 1</th><th>Guru kelas 2</th></tr></thead><tbody>${I.baris.map((r, i) => `<tr${r.kelas === '' ? ' class="belum"' : ''}><td><b>${esc(r.kod)}</b></td>
+     <td><select data-imp="${i}" data-f="kelas"><option value="="${r.kelas === '=' ? ' selected' : ''}>Simpan sebagai ${esc(r.kod)}</option>${kelas.map(k => `<option${k === r.kelas ? ' selected' : ''}>${esc(k)}</option>`).join('')}<option value=""${r.kelas === '' ? ' selected' : ''}>Langkau baris ini</option></select></td>
+     <td><div class="hem">${esc(r.g1 || '-')}${r.g1 && !r.e1 ? ' <span class="pill amb">tiada padanan</span>' : ''}</div><select data-imp="${i}" data-f="e1"><option value="">Tiada</option>${opsi(r.e1)}</select></td>
+     <td><div class="hem">${esc(r.g2 || '-')}${r.g2 && !r.e2 ? ' <span class="pill amb">tiada padanan</span>' : ''}</div><select data-imp="${i}" data-f="e2"><option value="">Tiada</option>${opsi(r.e2)}</select></td></tr>`).join('')}</tbody></table></div>
+   <div class="alat" style="margin-top:12px"><button class="btn b" type="button" data-x="simpanImp">Simpan guru kelas ${I.tahun}</button><button class="btn" type="button" data-x="batalImp">Batal</button></div></div>`;
 }
 function htmlBorangPp() {
   const j = S.mula, E = S.edit, U = j.urusData;
@@ -718,6 +803,22 @@ document.addEventListener('click', async e => {
     sibuk(b, true);
     try { terima(await panggil('guruKelas', { peta: S.gkUbah })); S.gkUbah = {}; S.kep = null; toast('Guru kelas disimpan'); lukisTetapan(); } catch (err) { toast(err.message, 'no'); sibuk(b, false); }
   }
+  else if (x === 'padanGk') mulaImport(S.mula, S.mula.urusData);
+  else if (x === 'batalImp') { S.imp = null; lukisTetapan(); }
+  else if (x === 'simpanImp') {
+    const I = S.imp, baris = I.baris.filter(r => r.kelas !== '').map(r => ({ kelas: r.kelas === '=' ? r.kod : r.kelas, e1: r.e1, e2: r.e2 }));
+    const kosong = baris.filter(r => !r.e1 && !r.e2).length;
+    if (!baris.length) { toast('Semua baris dilangkau.', 'no'); return; }
+    const dua = {}; for (const r of baris) { if (dua[r.kelas]) { toast('Kelas ' + r.kelas + ' dipilih dua kali.', 'no'); return; } dua[r.kelas] = 1; }
+    if (kosong && !confirm(kosong + ' kelas tiada guru kelas dipilih dan tidak akan disimpan. Teruskan?')) return;
+    sibuk(b, true);
+    try {
+      const r = await panggil('importGk', { tahun: I.tahun, baris });
+      S.imp = null; S.kep = null; terima(r);
+      toast('Guru kelas ' + r.importOk.tahun + ' disimpan: ' + r.importOk.bil + ' kelas dikemas kini');
+      lukisTetapan();
+    } catch (err) { toast(err.message, 'no'); sibuk(b, false); }
+  }
 });
 document.addEventListener('input', e => {
   const inp = e.target.closest('td.c input[data-i]');
@@ -742,7 +843,14 @@ document.addEventListener('change', e => {
   else if (t.id === 'anT') { S.anT = Number(t.value); lukisAnalisis(); }
   else if (t.id === 'anS') { S.anS = t.value; lukisAnalisis(); }
   else if (t.id === 'anJejak') { S.anJejak = t.checked; lukisAnalisis(); }
-  else if (t.matches('[data-gk]')) { S.gkUbah[t.dataset.gk] = t.value; const b = $('#bGk'); if (b) b.disabled = false; }
+  else if (t.matches('[data-gk]')) {
+    const k = t.dataset.gk, x = S.mula.urusData.guruKelas.find(y => y.kelas === k);
+    const v = gkNilai(x).slice(); v[Number(t.dataset.gi)] = t.value;
+    S.gkUbah[k] = v;
+    const s2 = $$('select[data-gi="1"]').find(e => e.dataset.gk === k); if (s2) s2.disabled = !v[0] || v[0] === '-';
+    const b = $('#bGk'); if (b) b.disabled = false;
+  }
+  else if (t.matches('[data-imp]') && S.imp) { S.imp.baris[Number(t.dataset.imp)][t.dataset.f] = t.value; if (t.dataset.f === 'kelas') t.closest('tr').classList.toggle('belum', t.value === ''); }
   else if (S.edit && t.matches('[data-et]')) { kumpulPp(); S.edit._ubah = true; lukisTetapan(); }
   else if (S.edit && t.closest('.tet')) { S.edit._ubah = true; if (t.id === 'eTahun') { kumpulPp(); lukisTetapan(); } }
 });
