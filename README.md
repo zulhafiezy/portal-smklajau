@@ -17,6 +17,6 @@ Sedang dibina.
 - `index.html` halaman ujian log masuk.
 - `lib/leaflet/` Leaflet 1.9.4 (lesen BSD-2, lihat `lib/leaflet/LICENSE`) untuk peta lokasi. Jubin peta © OpenStreetMap contributors.
 
-Suis akses dalam Urus guru (Urus relief, Urus headcount, Semak RPH; `SUIS` dan `suis_` dalam `Kod.gs`): hidup secara lalai mengikut peranan (PK Pentadbiran untuk semua; PK dan Pengetua untuk Semak RPH), boleh dimatikan atau dihidupkan oleh PK Pentadbiran dan super admin. Hanya super admin boleh menukar suis PK Pentadbiran; super admin sentiasa ada semua akses.
+Suis akses dalam Urus guru (Urus relief, Urus headcount, Semak RPH; `SUIS` dan `suis_` dalam `Kod.gs`): hidup secara lalai mengikut peranan (PK Pentadbiran untuk semua; PK dan Pengetua untuk Semak RPH), boleh dimatikan atau dihidupkan oleh PK Pentadbiran dan super admin. Hanya super admin boleh menukar suis PK Pentadbiran; super admin sentiasa ada semua akses. Akaun super admin hanya kelihatan kepada super admin: pelayan membuangnya daripada senarai Urus guru dan Kehadiran guru bagi pengguna lain (termasuk Pengetua dan PK), dan tindakan ke atas akaun itu menjawab "Guru tidak dijumpai" (`tanpaAdmin_`, `sasaran_`).
 
 Semua data disimpan dalam Google Sheet melalui Apps Script. Repo ini tidak menyimpan data atau kata rahsia.
