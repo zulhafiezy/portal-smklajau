@@ -597,7 +597,7 @@ function lukisTetapan() {
   if (!S.edit) S.edit = salinKonfig();
   const E = S.edit, H = E.h;
   let h = htmlIntro(`Tetapan ${S.mula.tahun}`, 'Satu tetapan untuk laporan harian dan laporan murid.',
-    '<p>Penyelaras ialah guru dengan suis Urus laporan karakter dalam Urus guru (lalai: PK, PK Pentadbiran dan Pengetua). Teras dan nilai lalai diambil daripada ringkasan modul Pendidikan Karakter Kurikulum 2027; ubah mengikut panduan sekolah.</p><p>Guru bagi setiap kelas diambil daripada jadual waktu aSc pada masa mula sesi. Relief yang diterbitkan menggantikan guru asal.</p>');
+    '<p>Penyelaras ialah guru dengan suis Urus laporan karakter dalam Senarai guru (Pangkalan data) (lalai: PK, PK Pentadbiran dan Pengetua). Teras dan nilai lalai diambil daripada ringkasan modul Pendidikan Karakter Kurikulum 2027; ubah mengikut panduan sekolah.</p><p>Guru bagi setiap kelas diambil daripada jadual waktu aSc pada masa mula sesi. Relief yang diterbitkan menggantikan guru asal.</p>');
   if (!K().disimpan) h += '<div class="msg amb">Tetapan ini belum disimpan. Peringatan di Ruang Guru hanya dihantar selepas tetapan disimpan dengan tarikh.</div>';
   if (!H.mula) h += '<div class="msg amb">Laporan harian belum bermula. Tiada tugasan atau peringatan sehingga tarikh mula ditetapkan dan disimpan.</div>';
   h += `<div class="tet ted"><h3 class="bhg">Laporan harian</h3><div class="kad"><div class="baris">

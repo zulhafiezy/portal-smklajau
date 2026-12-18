@@ -115,7 +115,7 @@ function renderUserBanner() {
     }
 }
 function updateAdminNavVisibility() {
-    // Pengguna dan kata laluan kini diurus di Ruang Guru > Urus guru
+    // Pengguna dan kata laluan kini diurus di Ruang Guru > Pangkalan data > Senarai guru
     ['admin-tab-users', 'admin-tab-account'].forEach(id => {
         const b = document.getElementById(id); if (b) b.classList.add('hidden');
     });

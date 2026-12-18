@@ -191,11 +191,10 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
    <button class="nav" data-hal="utama"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Semua sistem</button>
    <button class="nav" data-hal="hadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Kehadiran saya</button>
    <button class="nav" data-hal="hadirguru" id="navHadirGuru" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Kehadiran guru</button>
-   <button class="nav" data-hal="urus" id="navUrus" hidden><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Urus guru<span class="bil" id="bilMenunggu" hidden></span></button>
    <button class="nav" data-hal="tetapan" id="navTetapan" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Tetapan</button>
    <button class="nav" data-hal="akaun"><svg class="i" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>Akaun saya</button>
    <div class="nav-h">Pangkalan data</div>
-   <a class="nav" href="data/#guru"><svg class="i" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Senarai guru</a>
+   <a class="nav" href="data/#guru"><svg class="i" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Senarai guru<span class="bil" id="bilMenunggu" title="Guru menunggu kelulusan" hidden></span></a>
    <a class="nav" href="data/#murid"><svg class="i" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5"/></svg>Senarai murid</a>
    <a class="nav" href="data/#jadual"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h18v18H3zM3 10h18M8 2v4M16 2v4M9 14h2M13 14h2M9 18h2"/></svg>Jadual kelas</a>
    <div class="sp"></div>
@@ -233,12 +232,6 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
     <div class="ring" id="hgRing"></div>
     <div class="tabs"><button class="btn s" data-hg="semua" aria-pressed="true">Semua</button><button class="btn s" data-hg="belum">Belum hadir</button><button class="btn s" data-hg="lewat">Lewat</button></div>
     <div id="hgSenarai"></div>
-   </section>
-   <section id="hUrus" hidden>
-    <h2>Urus guru</h2><p class="sub">Luluskan pendaftaran, tukar peranan dan set semula peranti.</p>
-    <div class="tabs"><button class="btn s" data-tapis="menunggu" aria-pressed="true">Menunggu</button><button class="btn s" data-tapis="aktif">Aktif</button><button class="btn s" data-tapis="lain">Ditolak / digantung</button></div>
-    <input class="cari" id="cari" type="search" placeholder="Cari nama atau e-mel">
-    <div id="senarai"></div>
    </section>
    <section id="hTetapan" hidden>
     <h2>Tetapan</h2><p class="sub">Hanya super admin boleh mengubah tetapan ini. Perubahan berkuat kuasa serta-merta untuk semua guru.</p>
@@ -314,7 +307,7 @@ const C={get(k){try{const v=JSON.parse(LS.get('rg_c_'+k));return v?v.d:null}catc
  kosong(){try{Object.keys(localStorage).filter(k=>k.startsWith('rg_c_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}};
 const PERANAN={guru:'Guru',penyemak_rph:'Penyemak e-RPH',pk:'Penolong Kanan',pk_pentadbiran:'PK Pentadbiran',pengetua:'Pengetua',admin:'Super admin'};
 const LULUS=['pk_pentadbiran','admin'],TUKAR=['pengetua','admin'],LIHAT_HADIR=['pk','pk_pentadbiran','pengetua','admin'];
-let saya=null,cred=null,semuaAkaun=false,guru=C.get('guru')||[],tapis='menunggu',halKini='';
+let saya=null,cred=null,semuaAkaun=false,guru=C.get('guru')||[],halKini='';
 let janjiLF=null,peta=null,lap={},pantau=null,posTerakhir=null,posMasa=0;   // peta
 
 /* tema */
@@ -406,7 +399,6 @@ document.querySelectorAll('[data-batal]').forEach(b=>b.onclick=()=>pintu());
 function masukApp(){
  if($('vApp').hidden)papar('vApp');
  $('uNama').textContent=saya.nama||saya.email;$('uPeranan').textContent=PERANAN[saya.peranan]||saya.peranan;
- $('navUrus').hidden=![...LULUS,...TUKAR].includes(saya.peranan);
  $('navHadirGuru').hidden=!LIHAT_HADIR.includes(saya.peranan);
  $('navTetapan').hidden=saya.peranan!=='admin';
  const h=new Date().getHours();
@@ -416,22 +408,24 @@ function masukApp(){
  const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u),dl=!!t.u&&!l;return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:dl?`href="${esc(t.u)}"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l||dl?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
  if($('alat')._html!==htmlAlat){$('alat')._html=htmlAlat;$('alat').innerHTML=htmlAlat}
  ingatIc();
- if(!$('navUrus').hidden){lencana();muatGuru(true)}
+ if([...LULUS,...TUKAR].includes(saya.peranan)){lencana();muatGuru()}else $('bilMenunggu').hidden=true;
  muatRph();muatKc();muatKt();muatAk();muatPp();muatKr();
  halKini='';laluan();
 }
 function ingatIc(){$('ingatIc').hidden=!saya||saya.icAda!==false}
-const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',urus:'hUrus',tetapan:'hTetapan',akaun:'hAkaun'};
+const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',tetapan:'hTetapan',akaun:'hAkaun'};
 function laluan(){
- const h=(location.hash.slice(1)||'utama');const hal=SEKSYEN[h]?h:'utama';
- if((hal==='urus'&&$('navUrus').hidden)||(hal==='hadirguru'&&$('navHadirGuru').hidden)||(hal==='tetapan'&&$('navTetapan').hidden))return void(location.hash='utama');
+ const h=(location.hash.slice(1)||'utama');
+ if(h==='urus')return void location.replace('data/#guru'); // Urus guru kini dalam Senarai guru
+ const hal=SEKSYEN[h]?h:'utama';
+ if((hal==='hadirguru'&&$('navHadirGuru').hidden)||(hal==='tetapan'&&$('navTetapan').hidden))return void(location.hash='utama');
  Object.entries(SEKSYEN).forEach(([k,id])=>$(id).hidden=k!==hal);
  if(hal!==halKini){const el=$(SEKSYEN[hal]);el.classList.remove('masuk');void el.offsetWidth;el.classList.add('masuk');window.scrollTo(0,0)}
  if(hal!=='utama')tutupPeta();
  halKini=hal;
  document.querySelectorAll('.nav[data-hal]').forEach(n=>n.setAttribute('aria-current',n.dataset.hal===hal));
  $('side').classList.remove('buka');
- if(hal==='urus')muatGuru();if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();if(hal==='tetapan')muatTetapan();
+ if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();if(hal==='tetapan')muatTetapan();
 }
 document.querySelectorAll('.nav[data-hal]').forEach(n=>n.onclick=()=>{location.hash=n.dataset.hal});
 addEventListener('hashchange',()=>{if(saya)laluan()});
@@ -439,91 +433,9 @@ $('bMenu').onclick=()=>$('side').classList.toggle('buka');
 
 $('bKeluar').onclick=async()=>{const b=$('bKeluar');sibuk(b,'Log keluar...');try{await api('keluar',{token:tok()})}catch(e){}siap(b);LS.del('rg_token');C.kosong();saya=null;hadir=null;try{google.accounts.id.disableAutoSelect()}catch(e){}location.hash='';pintu()};
 
-/* urus guru */
-let jadualL=[];
-const SUMBER={pilih:'dipilih sebelum ini',emel:'daripada data PIC (e-mel sama)',ic:'daripada data PIC (No. IC sama)',nama:'cadangan daripada nama paling hampir'};
-function padanHtml(g){
- const p=g.padan;if(!p)return'';
- let h='<div class="padan">';
- if(p.pra)h+=`<div>No. IC sama dengan guru yang dimuat naik oleh PIC: <b>${esc(p.pra.nama)}</b>${p.pra.jawatan?' &middot; '+esc(p.pra.jawatan):''} &middot; ${esc(p.pra.email)}${p.pra.ic4?' &middot; IC '+esc(p.pra.ic4):''}</div><label><input type="checkbox" data-gabung="${esc(g.email)}" checked> Gabung dengan data PIC (jawatan, No. IC, nama dalam jadual)</label>`;
- if(p.kelas)h+=`<div>Nama dalam Kehadiran Kelas: <b>${esc(p.kelas)}</b></div>`;
- if(jadualL.length)h+=`<label>Nama dalam jadual waktu <select data-jadual="${esc(g.email)}" aria-label="Nama dalam jadual waktu"><option value="">Tiada dalam jadual</option>${jadualL.map(n=>`<option${n===p.jadual?' selected':''}>${esc(n)}</option>`).join('')}</select></label>${p.jadual&&SUMBER[p.sumber]?`<small style="color:var(--lemah)">${esc(SUMBER[p.sumber])}. Semak sebelum lulus.</small>`:''}`;
- return h+'</div>';
-}
+/* senarai guru: pengurusan guru kini di Pangkalan data > Senarai guru. Di sini hanya kiraan guru menunggu kelulusan. */
 function lencana(){const n=guru.filter(g=>g.status==='menunggu').length;$('bilMenunggu').textContent=n;$('bilMenunggu').hidden=!n}
-async function muatGuru(senyap){
- if(!senyap){if(guru.length)lukisGuru();else tunggu($('senarai'),4)}
- try{const r=await api('senaraiGuru',{token:tok()});guru=r.guru;jadualL=r.jadual||[];C.set('guru',guru);lencana();if(halKini==='urus')lukisGuru()}
- catch(e){if(!senyap&&!guru.length)isi($('senarai'),`<p class="kosong">${esc(e.message)}</p>`);else if(!senyap)toast(e.message,'no')}
-}
-/* suis akses: [kunci, label, penerangan]. Super admin sentiasa hidup; suis PK Pentadbiran hanya diubah oleh super admin. */
-const SUIS=[['relief','Urus relief','Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat.'],
- ['headcount','Urus headcount','Benarkan guru ini mengurus headcount: tetapan, kunci lajur dan mengisi semua kelas.'],
- ['semakRph','Semak RPH','Benarkan guru ini melihat semakan dan rekod e-RPH semua guru.'],
- ['pantauBuku','Pantau semakan buku','Benarkan guru ini melihat ringkasan semakan buku semua guru (baca sahaja).'],
- ['urusKeceriaan','Urus keceriaan kelas','Benarkan guru ini menetapkan jadual penilai, membetulkan markah, mengumumkan keputusan dan menukar item penilaian keceriaan kelas.'],
- ['urusKantin','Urus kantin','Benarkan guru ini memeriksa kantin, mengurus tindakan susulan, rekod pengendali makanan, aduan guru dan laporan kantin.'],
- ['urusAktiviti','Urus aktiviti','Benarkan guru ini menambah aktiviti bagi guru lain, mengimport senarai aktiviti, menyemak OPR dan melihat ringkasan OPR.'],
- ['urusKarakter','Urus laporan karakter','Jadikan guru ini penyelaras laporan karakter (contohnya Guru Bimbingan dan Kaunseling): tetapan teras, nilai dan sesi, semua kelas dan ringkasan.']];
-function suisHtml(g,k,lbl,ttl,diri,bolehLulus){
- const on=!!g[k];
- if(!bolehLulus)return on?`<span class="pill aktif">${lbl}</span>`:'';
- let kunci='';
- if(g.peranan==='admin')kunci='Super admin sentiasa ada semua akses';
- else if(diri)kunci='Anda tidak boleh menukar suis akaun sendiri';
- else if(g.peranan==='pk_pentadbiran'&&saya.peranan!=='admin')kunci='Hanya super admin boleh menukar suis PK Pentadbiran';
- if(kunci)return `<span class="rf-sw" title="${esc(kunci)}"><input type="checkbox"${on?' checked':''} disabled> ${lbl}</span>`;
- return `<label class="rf-sw" title="${esc(ttl)}"><input type="checkbox" data-suis="${k}" data-e="${esc(g.email)}"${on?' checked':''}> ${lbl}</label>`;
-}
-function lukisGuru(){
- const q=$('cari').value.trim().toLowerCase();
- const L=guru.filter(g=>(tapis==='lain'?['ditolak','digantung'].includes(g.status):g.status===tapis)&&(!q||(g.nama+' '+g.email).toLowerCase().includes(q)));
- const bolehLulus=LULUS.includes(saya.peranan),bolehTukar=TUKAR.includes(saya.peranan);
- isi($('senarai'),L.length?L.map(g=>{
-  const diri=g.email===saya.email;
-  const pilih=bolehTukar&&g.status==='aktif'&&!diri?`<select data-peranan="${esc(g.email)}" aria-label="Peranan">${Object.entries(PERANAN).filter(([k])=>(k!=='admin'||saya.peranan==='admin')&&(k!=='penyemak_rph'||g.peranan==='penyemak_rph')).map(([k,v])=>`<option value="${k}"${k===g.peranan?' selected':''}>${v}</option>`).join('')}</select>`:'';
-  let b='',sw='';
-  if(g.status==='aktif')SUIS.forEach(([k,lbl,ttl])=>{sw+=suisHtml(g,k,lbl,ttl,diri,bolehLulus)});
-  if(bolehLulus&&['aktif','menunggu'].includes(g.status))b+=`<button class="btn s" data-x="nama" data-e="${esc(g.email)}">Nama</button>`;
-  if(bolehLulus&&!diri){
-   if(g.status==='menunggu')b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Lulus</button><button class="btn s no" data-x="tolak" data-e="${esc(g.email)}">Tolak</button>`;
-   else if(g.status==='aktif')b+=`<button class="btn s" data-x="setSemulaPeranti" data-e="${esc(g.email)}">Set semula peranti</button><button class="btn s no" data-x="gantung" data-e="${esc(g.email)}">Gantung</button>`;
-   else b+=`<button class="btn s ok" data-x="lulus" data-e="${esc(g.email)}">Aktifkan</button>`;
-  }
-  const per=esc(PERANAN[g.peranan]||g.peranan),av=esc(((g.nama||g.email||'?').match(/[A-Za-z]+/g)||['?']).slice(0,2).map(w=>w[0]).join('').toUpperCase());
-  return `<div class="row gu"><div class="gu-h"><span class="gu-av" aria-hidden="true">${av}</span><div class="gu-id"><div class="gu-n"><b>${esc(g.nama||'(tiada nama)')}</b><span class="pill ${esc(g.status)}">${esc(g.status)}</span></div><div class="m"><span>${esc(g.email)}</span>${g.jawatan?'<span>'+esc(g.jawatan)+'</span>':''}${pilih?'':'<span>'+per+'</span>'}</div>${g.status==='menunggu'&&bolehLulus?padanHtml(g):''}</div>${pilih?`<label class="gu-p"><span>Peranan</span>${pilih}</label>`:''}</div>${sw?`<div class="gu-s"><span class="gu-l">Akses</span><div class="gu-sw">${sw}</div></div>`:''}${b?`<div class="gu-a">${b}</div>`:''}</div>`}).join(''):'<p class="kosong">Tiada guru dalam senarai ini.</p>');
-}
-document.querySelectorAll('[data-tapis]').forEach(t=>t.onclick=()=>{tapis=t.dataset.tapis;document.querySelectorAll('[data-tapis]').forEach(x=>x.setAttribute('aria-pressed',x===t));$('senarai')._html='';lukisGuru()});
-$('cari').oninput=lukisGuru;
-$('senarai').addEventListener('click',async e=>{
- const b=e.target.closest('button[data-x]');if(!b)return;
- const x=b.dataset.x,em=b.dataset.e,g=guru.find(v=>v.email===em)||{};
- if(x==='nama'){
-  const n=prompt(`Nama baharu untuk ${g.nama||em}.\nRekod kehadiran kelas guru ini tahun ini turut ditukar.`,g.nama||'');
-  if(n===null||!n.trim())return;
-  sibuk(b);
-  try{const r=await api('tukarNama',{token:tok(),email:em,nama:n.trim()});if(em===saya.email){saya=Object.assign({},saya,{nama:r.guru.nama});C.set('saya',saya);$('uNama').textContent=saya.nama}toast(r.rekod?`Nama dikemas kini. ${r.rekod} rekod kehadiran turut ditukar.`:'Nama dikemas kini','ok');await muatGuru(true)}
-  catch(err){toast(err.message,'no');siap(b)}
-  return;
- }
- const soal={tolak:`Tolak pendaftaran ${g.nama}?`,gantung:`Gantung akaun ${g.nama}? Semua peranti akan dilog keluar.`,setSemulaPeranti:`Log keluar ${g.nama} dari semua peranti?`}[x];
- if(soal&&!confirm(soal))return;
- sibuk(b);
- const ext={};if(x==='lulus'&&g.status==='menunggu'){const row=b.closest('.row'),sj=row&&row.querySelector('select[data-jadual]'),cg=row&&row.querySelector('input[data-gabung]');if(sj)ext.namaJadual=sj.value;if(cg)ext.gabung=cg.checked}
- try{await api(x==='gantung'?'tolak':x,Object.assign({token:tok(),email:em,gantung:x==='gantung'},ext));toast({lulus:'Diluluskan',tolak:'Ditolak',gantung:'Digantung',setSemulaPeranti:'Peranti diset semula'}[x],'ok');await muatGuru(true)}
- catch(err){toast(err.message,'no');siap(b)}
-});
-$('senarai').addEventListener('change',async e=>{
- const h=e.target.closest('input[data-suis]');
- if(h){
-  const em=h.dataset.e,k=h.dataset.suis,g=guru.find(v=>v.email===em)||{},hidup=h.checked,lbl=(SUIS.find(x=>x[0]===k)||[])[1]||k;h.disabled=true;
-  try{await api('tetapSuis',{token:tok(),email:em,suis:k,hidup});toast(`${lbl} ${hidup?'dihidupkan':'dimatikan'} untuk ${g.nama||em}`,'ok');await muatGuru(true)}
-  catch(err){toast(err.kod==='tiada_tindakan'?'Pelayan belum dikemas kini. Tampal Kod.gs baharu, kemudian deploy versi baharu.':err.message,'no');h.checked=!hidup;h.disabled=false}
-  return;
- }
- const s=e.target.closest('select[data-peranan]');if(!s)return;s.disabled=true;
- try{await api('tukarPeranan',{token:tok(),email:s.dataset.peranan,peranan:s.value});toast('Peranan dikemas kini','ok');await muatGuru(true)}catch(err){toast(err.message,'no');$('senarai')._html='';lukisGuru()}
-});
+async function muatGuru(){try{const r=await api('senaraiGuru',{token:tok()});guru=(r.guru||[]).map(g=>({status:g.status}));C.set('guru',guru);lencana()}catch(e){}}
 
 /* kehadiran: clock in / out */
 const hariIniKL=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);

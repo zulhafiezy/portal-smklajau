@@ -111,3 +111,22 @@ details.cara{padding:0}details.cara>summary{cursor:pointer;font-weight:700;paddi
 details.cara>summary::-webkit-details-marker{display:none}details.cara>summary::before{content:"\25B8  ";color:var(--biru2)}details.cara[open]>summary::before{content:"\25BE  "}
 .cara-in{padding:0 18px 18px}
 @media print{.top,.foot,.alat,details.cara,#toastHost,.nota-rasmi,.sub{display:none!important}body{background:#fff;color:#000}.jw{border:0}}
+
+/* ---------- panel Urus / Edit ---------- */
+.lapis{position:fixed;inset:0;z-index:50;background:#0a143880;display:grid;place-items:center;padding:16px;overflow-y:auto}
+.panel{position:relative;background:var(--kad);border:1px solid var(--garis);border-radius:20px;padding:22px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow-y:auto;box-shadow:0 20px 60px #0006}
+.panel h3{margin:0 34px 2px 0;font-size:18px}.panel h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--lemah);margin:18px 0 8px}
+.panel .sub{margin-bottom:6px}
+.tutup{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:10px;border:1px solid var(--garis);background:var(--kad2);font-size:20px;line-height:1;cursor:pointer}
+.medan{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:10px}
+.medan label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}.medan input,.medan select{font-weight:400;width:100%}
+.suis-l{display:flex;flex-wrap:wrap;gap:6px}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border:1px solid var(--garis);border-radius:999px;cursor:pointer;white-space:nowrap}.sw input{margin:0}
+.btn.ok{color:var(--ok)}
+.lemah{color:var(--lemah)}
+.kad.lulus{padding:14px 16px}.lulus-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.lulus-h .m{color:var(--lemah);font-size:13px;overflow-wrap:anywhere}
+.lulus-h .act{display:flex;gap:6px;flex-wrap:wrap}
+.padan{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--kad2);border:1px solid var(--garis);font-size:13px;display:grid;gap:6px}.padan label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pilih-bar{position:sticky;top:112px;z-index:6;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--ambbg);color:var(--teks);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.pilih-bar label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}.pilih-bar select{padding:6px 9px}
+tr.pilih td{background:color-mix(in srgb,var(--ambbg) 70%,transparent)}

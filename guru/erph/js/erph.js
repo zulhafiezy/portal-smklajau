@@ -278,7 +278,7 @@ function lukisTetapan() {
    <li>Klik <b>Deploy &gt; New deployment</b>, pilih jenis <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy dan salin URL yang berakhir dengan <code>/exec</code>.</li>
    <li>Tampal URL dan kunci di atas, tekan Simpan.</li></ol>
    <p class="tolong" style="margin:0">Web app hanya mengemas kini Sheet jambatan dari Classroom dan tidak memulangkan data RPH. Panggilan tanpa kunci yang betul ditolak. Kunci tidak dipaparkan semula di sini.</p></div>`;
-  h += `<div class="kad"><h3>Siapa boleh melihat semakan</h3><p class="sub" style="margin:0">Guru yang suis <b>Semak RPH</b> dihidupkan di Ruang Guru &gt; Urus guru. Suis ini hidup secara lalai bagi Penolong Kanan, PK Pentadbiran dan Pengetua, dan super admin sentiasa boleh melihat. Guru lain hanya melihat status RPH sendiri.</p></div>`;
+  h += `<div class="kad"><h3>Siapa boleh melihat semakan</h3><p class="sub" style="margin:0">Guru yang suis <b>Semak RPH</b> dihidupkan di Ruang Guru &gt; Pangkalan data &gt; Senarai guru (panel Urus). Suis ini hidup secara lalai bagi Penolong Kanan, PK Pentadbiran dan Pengetua, dan super admin sentiasa boleh melihat. Guru lain hanya melihat status RPH sendiri.</p></div>`;
   $('#view').innerHTML = h + '</div>';
 }
 async function simpanTetapan(b, putus) {

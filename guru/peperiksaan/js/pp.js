@@ -617,7 +617,7 @@ function lukisTetapan() {
   let h = '<div class="masuk tet">';
   if (S.edit) h += htmlBorangPp();
   else {
-    h += `<h2>Tetapan peperiksaan</h2><p class="sub">SU Peperiksaan ialah guru yang suis Urus headcount dihidupkan dalam Urus guru.</p>
+    h += `<h2>Tetapan peperiksaan</h2><p class="sub">SU Peperiksaan ialah guru yang suis Urus headcount dihidupkan dalam Senarai guru (Pangkalan data).</p>
      <div class="alat"><button class="btn b" type="button" data-x="ppBaru">+ Peperiksaan baharu</button></div>`;
     h += j.pp.length ? `<div class="tbw"><table><thead><tr><th>Peperiksaan</th><th>Tingkatan</th><th>Isian markah</th><th>Headcount</th><th>Lengkap</th><th></th></tr></thead><tbody>${j.pp.map(p => `<tr><td><b>${esc(p.nama)}</b> ${p.tahun}${p.arkib ? ' <span class="pill">arkib</span>' : ''}</td><td>${p.tingkatan.join(', ')}</td><td>${esc(tkh(p.buka))} hingga ${esc(tkh(p.tutup))}<br>${statusTeks(p)}</td><td>${p.hc ? esc((j.hcKolum.find(c => c.id === p.hc) || {}).label || p.hc) : '-'}</td><td>${p.lengkap ?? 0}/${p.jumlah ?? 0}</td><td><button class="btn s" type="button" data-x="ppEdit" data-id="${esc(p.id)}">Ubah</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="kosong">Belum ada peperiksaan. Tekan Peperiksaan baharu untuk bermula.</div>';
     // guru kelas

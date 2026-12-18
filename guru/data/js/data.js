@@ -31,7 +31,7 @@ async function panggil(aksi, data, tindakan) {
   try { j = await r.json(); } catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Cuba lagi.'); }
   if (!j.ok) {
     if (j.kod === 'perlu_masuk' || j.kod === 'tidak_aktif') { keRuangGuru(); throw Object.assign(new Error(j.mesej || 'Sila log masuk.'), { kod: j.kod }); }
-    if (j.kod === 'tiada_data' || (j.kod === 'tiada_tindakan' && aksi === 'mula')) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Pangkalan data. Tampal Data.gs, Kod.gs dan Kelas.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
+    if (j.kod === 'tiada_data' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || (!tindakan && /^(guruKemas|guruBuang|muridUbah)$/.test(aksi))))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Pangkalan data. Tampal Data.gs baharu (dan Kod.gs serta Kelas.gs jika diminta) dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
     throw Object.assign(new Error(j.mesej || 'Ralat pelayan.'), { kod: j.kod });
   }
   return j;
@@ -45,7 +45,7 @@ function toast(msg, jenis) {
 }
 function sibuk(b, on) { if (!b) return; b.disabled = on; b.classList.toggle('sibuk', on); }
 const JAN = { L: 'Lelaki', P: 'Perempuan' };
-const STATUS = { aktif: 'Aktif', menunggu: 'Menunggu kelulusan', pra: 'Belum mendaftar', digantung: 'Digantung' };
+const STATUS = { aktif: 'Aktif', menunggu: 'Menunggu kelulusan', pra: 'Belum mendaftar', digantung: 'Digantung', ditolak: 'Ditolak' };
 function hariIni() { return new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); }
 
 /* ---------- CSV ---------- */
@@ -126,39 +126,106 @@ function gagal(e) { $('#view').innerHTML = `<div class="msg no masuk">${esc(e.me
 /* ================= Senarai guru ================= */
 async function muatGuru() {
   memuat('Memuatkan senarai guru...');
-  try { S.guru = await panggil('guru'); if (S.tab === 'guru') lukisGuru(); } catch (e) { if (S.tab === 'guru') gagal(e); }
+  try { simpanGuru(await panggil('guru')); if (S.tab === 'guru') lukisGuru(); } catch (e) { if (S.tab === 'guru') gagal(e); }
+}
+/* ---------- panel (lapisan) ---------- */
+function escTutup(e) { if (e.key === 'Escape') tutupPanel(); }
+function tutupPanel() { const o = $('#lapis'); if (o) o.remove(); document.removeEventListener('keydown', escTutup); }
+function bukaPanel(html, ikat) {
+  tutupPanel();
+  const o = document.createElement('div'); o.className = 'lapis'; o.id = 'lapis';
+  o.innerHTML = `<div class="panel masuk" role="dialog" aria-modal="true"><button class="tutup" type="button" aria-label="Tutup" data-tutup>&times;</button>${html}</div>`;
+  document.body.appendChild(o);
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-tutup]')) tutupPanel(); });
+  document.addEventListener('keydown', escTutup);
+  if (ikat) ikat(o.firstElementChild);
+  const f = o.querySelector('input:not([type=checkbox]),select'); if (f) f.focus();
+}
+
+/* ================= Senarai guru (juga pengurusan akaun guru, dahulu Urus guru) ================= */
+const PERANAN = { guru: 'Guru', penyemak_rph: 'Penyemak e-RPH', pk: 'Penolong Kanan', pk_pentadbiran: 'PK Pentadbiran', pengetua: 'Pengetua', admin: 'Super admin' };
+/* suis akses: [kunci, label, penerangan]. Super admin sentiasa hidup; suis PK Pentadbiran hanya diubah oleh super admin. */
+const SUIS = [['relief', 'Urus relief', 'Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat.'],
+  ['headcount', 'Urus headcount', 'Benarkan guru ini mengurus headcount: tetapan, kunci lajur dan mengisi semua kelas.'],
+  ['semakRph', 'Semak RPH', 'Benarkan guru ini melihat semakan dan rekod e-RPH semua guru.'],
+  ['pantauBuku', 'Pantau semakan buku', 'Benarkan guru ini melihat ringkasan semakan buku semua guru (baca sahaja).'],
+  ['urusKeceriaan', 'Urus keceriaan kelas', 'Benarkan guru ini menetapkan jadual penilai, membetulkan markah, mengumumkan keputusan dan menukar item penilaian keceriaan kelas.'],
+  ['urusKantin', 'Urus kantin', 'Benarkan guru ini memeriksa kantin, mengurus tindakan susulan, rekod pengendali makanan, aduan guru dan laporan kantin.'],
+  ['urusAktiviti', 'Urus aktiviti', 'Benarkan guru ini menambah aktiviti bagi guru lain, mengimport senarai aktiviti, menyemak OPR dan melihat ringkasan OPR.'],
+  ['urusKarakter', 'Urus laporan karakter', 'Jadikan guru ini penyelaras laporan karakter (contohnya Guru Bimbingan dan Kaunseling): tetapan teras, nilai dan sesi, semua kelas dan ringkasan.']];
+const SUMBER = { pilih: 'dipilih sebelum ini', emel: 'daripada data PIC (e-mel sama)', ic: 'daripada data PIC (No. IC sama)', nama: 'cadangan daripada nama paling hampir' };
+function simpanGuru(j) { S.guru = { guru: j.guru, urus: j.urus, akaun: j.akaun, peranan: j.peranan, admin: j.admin, jadual: j.jadual }; }
+async function segarGuru() { simpanGuru(await panggil('guru')); }
+/** Tindakan akaun (lulus, tolak, tetapSuis, tukarPeranan, setSemulaPeranti) melalui tindakan sedia ada dalam Kod.gs. */
+async function akaun(tindakan, data) { return panggil(null, data, tindakan); }
+
+function padanHtml(g) {
+  const p = g.padan, d = S.guru; if (!p) return '';
+  let h = '<div class="padan">';
+  if (p.pra) h += `<div>No. IC sama dengan guru yang dimuat naik oleh PIC: <b>${esc(p.pra.nama)}</b>${p.pra.jawatan ? ' &middot; ' + esc(p.pra.jawatan) : ''} &middot; ${esc(p.pra.email)}${p.pra.ic4 ? ' &middot; IC ' + esc(p.pra.ic4) : ''}</div>` +
+    (d.urus ? `<label><input type="checkbox" data-gabung="${esc(g.email)}" checked> Gabung dengan data PIC (jawatan, No. IC, nama dalam jadual)</label>` : '');
+  if (p.kelas) h += `<div>Nama dalam Kehadiran Kelas: <b>${esc(p.kelas)}</b></div>`;
+  if (d.urus && d.jadual.length) h += `<label>Nama dalam jadual waktu <select data-jadual="${esc(g.email)}" aria-label="Nama dalam jadual waktu"><option value="">Tiada dalam jadual</option>${d.jadual.map(n => `<option${n === p.jadual ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>${p.jadual && SUMBER[p.sumber] ? `<small class="lemah">${esc(SUMBER[p.sumber])}. Semak sebelum lulus.</small>` : ''}`;
+  else if (p.jadual) h += `<div>Nama dalam jadual waktu: <b>${esc(p.jadual)}</b></div>`;
+  return h + '</div>';
+}
+function kadLulus(L) {
+  const d = S.guru;
+  return `<div class="grp">Menunggu kelulusan (${L.length})</div>` + L.map(g => `<div class="kad lulus" data-kad="${esc(g.email)}">` +
+    `<div class="lulus-h"><div><b>${esc(g.nama || '(tiada nama)')}</b><div class="m">${esc(g.email)}${g.jawatan ? ' &middot; ' + esc(g.jawatan) : ''}${g.didaftar ? ' &middot; daftar ' + esc(g.didaftar) : ''}${g.ic ? ' &middot; IC ' + esc(g.ic) : ''}</div></div>` +
+    (d.urus && !g.diri ? `<div class="act"><button class="btn s ok" type="button" data-lulus="${esc(g.email)}">Lulus</button><button class="btn s no" type="button" data-tolak="${esc(g.email)}">Tolak</button><button class="btn s" type="button" data-urus="${esc(g.email)}">Ubah butiran</button></div>` : '') +
+    `</div>${padanHtml(g)}</div>`).join('');
 }
 function lukisGuru() {
-  const d = S.guru, urus = d.urus, q = S.cariG.toLowerCase();
+  const d = S.guru, urus = d.urus, akaunL = d.akaun, q = S.cariG.toLowerCase();
   const sah = g => !q || (g.nama + ' ' + (g.email || '') + ' ' + g.jawatan + ' ' + g.namaJadual).toLowerCase().includes(q);
   const diri = d.guru.find(g => g.diri);
-  const kump = ['aktif', 'menunggu', 'pra', 'digantung'].map(s => [s, d.guru.filter(g => g.status === s && sah(g))]);
-  const baris = g => `<tr class="${g.diri ? 'diri' : ''}"><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}</td><td>${esc(g.jawatan)}</td><td>${esc(JAN[g.jantina] || '')}</td>` +
+  const kump = [['aktif', 'Aktif', ['aktif']], ['pra', 'Belum mendaftar', ['pra']], ['tidak', 'Tidak aktif (digantung atau ditolak)', ['digantung', 'ditolak']]]
+    .map(([k, label, st]) => [k, label, d.guru.filter(g => st.includes(g.status) && sah(g))]);
+  const menunggu = d.guru.filter(g => g.status === 'menunggu' && sah(g));
+  const lajurAkaun = akaunL;
+  const baris = g => `<tr class="${g.diri ? 'diri' : ''}"><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}${g.status === 'digantung' || g.status === 'ditolak' ? ` <span class="pill no">${esc(STATUS[g.status])}</span>` : ''}</td><td>${esc(g.jawatan)}</td>` +
+    (lajurAkaun ? `<td>${esc(PERANAN[g.peranan] || g.peranan || '')}</td>` : '') + `<td>${esc(JAN[g.jantina] || '')}</td>` +
     `<td>${g.namaJadual ? esc(g.namaJadual) : (g.cadangan ? `<span class="tanda" title="Cadangan, belum disahkan">${esc(g.cadangan)}?</span>` : '<span class="pill">tiada</span>')}</td>` +
     `<td class="ic">${g.ic ? esc(g.ic) : '<span class="pill">belum diisi</span>'}</td>` +
-    (urus ? `<td>${esc(g.email || '')}</td><td>${g.status === 'pra' ? `<button class="btn s no" type="button" data-buangpra="${esc(g.email)}">Buang</button>` : ''}</td>` : '') + '</tr>';
-  const jadualH = `<div class="tbw"><table><thead><tr><th>Nama</th><th>Jawatan</th><th>Jantina</th><th>Nama dalam jadual</th><th class="ic">No. IC</th>${urus ? '<th>E-mel</th><th></th>' : ''}</tr></thead><tbody>`;
-  let h = `<div class="masuk"><h2>Senarai guru</h2><p class="sub">${d.guru.filter(g => g.status === 'aktif').length} guru aktif dalam portal.${urus ? ' Anda boleh mengemas kini senarai ini.' : ' Hanya PK Pentadbiran boleh mengubah senarai ini.'}</p>`;
+    (lajurAkaun ? `<td>${esc(g.email || '')}</td><td class="c">${urus || (d.peranan && g.status === 'aktif' && !g.diri) ? `<button class="btn s" type="button" data-urus="${esc(g.email)}">Urus</button>` : ''}</td>` : '') + '</tr>';
+  const jadualH = `<div class="tbw"><table><thead><tr><th>Nama</th><th>Jawatan</th>${lajurAkaun ? '<th>Peranan</th>' : ''}<th>Jantina</th><th>Nama dalam jadual</th><th class="ic">No. IC</th>${lajurAkaun ? '<th>E-mel</th><th></th>' : ''}</tr></thead><tbody>`;
+  const nAktif = d.guru.filter(g => g.status === 'aktif').length;
+  let h = `<div class="masuk"><h2>Senarai guru</h2><p class="sub">${nAktif} guru aktif dalam portal.${urus ? ' Anda boleh meluluskan pendaftaran, mengubah butiran guru, suis akses dan akaun.' : d.peranan ? ' Anda boleh menukar peranan guru.' : ' Hanya PK Pentadbiran boleh mengubah senarai ini.'}</p>`;
   if (diri && !diri.icAda) h += `<div class="msg amb">No. IC anda belum diisi. <a href="../#akaun">Isi di Akaun saya</a>.</div>`;
   h += `<p class="nota-rasmi">${urus ? 'No. IC penuh dan e-mel hanya kelihatan kepada pengurus senarai guru dan guru itu sendiri.' : 'No. IC guru lain dipaparkan 4 digit terakhir sahaja.'}</p>`;
   h += `<div class="alat"><input type="search" id="cariG" placeholder="Cari nama, jawatan atau e-mel" value="${esc(S.cariG)}" aria-label="Cari guru"><span class="sp"></span>`;
   if (urus) h += `<button class="btn" type="button" id="bTurunG">Muat turun CSV</button><label class="btn b">Muat naik CSV<input type="file" id="fG" accept=".csv,text/csv" hidden></label>`;
   h += '</div>';
-  if (urus) h += `<p class="tolong">Muat turun CSV, ubah dalam Excel, kemudian muat naik semula. Lajur kosong tidak memadam data sedia ada. E-mel baharu menjadi guru <b>belum mendaftar</b> sehingga mereka log masuk dengan Google, dan data anda diisi terus ke borang pendaftaran mereka. Tulis No. IC dengan sengkang (cth. 850101-12-5678) supaya Excel tidak mengubahnya.</p>`;
+  if (urus) h += `<p class="tolong">Tekan <b>Urus</b> pada nama guru untuk mengubah butiran, peranan, suis akses atau akaun. Untuk mengubah ramai guru sekali gus, muat turun CSV, ubah dalam Excel, kemudian muat naik semula. Lajur kosong tidak memadam data sedia ada. E-mel baharu menjadi guru <b>belum mendaftar</b> sehingga mereka log masuk dengan Google, dan data anda diisi terus ke borang pendaftaran mereka. Tulis No. IC dengan sengkang (cth. 850101-12-5678) supaya Excel tidak mengubahnya.</p>`;
   if (S.pg) h += pratontonGuru();
+  if (akaunL && menunggu.length) h += kadLulus(menunggu);
   if (urus) h += kadPadan();
-  kump.forEach(([s, L]) => {
-    if (!L.length && s !== 'aktif') return;
-    if (s !== 'aktif') h += `<div class="grp">${esc(STATUS[s])} (${L.length})${s === 'menunggu' ? ' &middot; <a href="../#urus">Luluskan di Urus guru</a>' : ''}</div>`;
+  kump.forEach(([k, label, L]) => {
+    if (!L.length && k !== 'aktif') return;
+    if (k !== 'aktif' || (akaunL && menunggu.length)) h += `<div class="grp">${esc(label)} (${L.length})</div>`;
     h += L.length ? jadualH + L.map(baris).join('') + '</tbody></table></div>' : '<div class="kosong">Tiada guru sepadan.</div>';
   });
   h += '</div>';
   $('#view').innerHTML = h;
   const c = $('#cariG'); c.oninput = () => { S.cariG = c.value; const p = c.selectionStart; lukisGuru(); const n = $('#cariG'); n.focus(); n.setSelectionRange(p, p); };
+  $$('[data-urus]').forEach(b => b.onclick = () => panelGuru(b.dataset.urus));
+  $$('[data-lulus]').forEach(b => b.onclick = async () => {
+    const em = b.dataset.lulus, kad = b.closest('.kad'), sj = kad && kad.querySelector('select[data-jadual]'), cg = kad && kad.querySelector('input[data-gabung]');
+    const data = { email: em }; if (sj) data.namaJadual = sj.value; if (cg) data.gabung = cg.checked;
+    sibuk(b, true);
+    try { await akaun('lulus', data); await segarGuru(); toast('Diluluskan'); lukisGuru(); } catch (x) { toast(x.message, 'no'); sibuk(b, false); }
+  });
+  $$('[data-tolak]').forEach(b => b.onclick = async () => {
+    const g = d.guru.find(x => x.email === b.dataset.tolak) || {};
+    if (!confirm('Tolak pendaftaran ' + (g.nama || g.email) + '?')) return;
+    sibuk(b, true);
+    try { await akaun('tolak', { email: b.dataset.tolak }); await segarGuru(); toast('Ditolak'); lukisGuru(); } catch (x) { toast(x.message, 'no'); sibuk(b, false); }
+  });
   if (!urus) return;
   $('#bTurunG').onclick = () => {
     const rows = [['email', 'nama', 'jawatan', 'jantina', 'ic', 'nama_jadual']];
-    d.guru.filter(g => g.status !== 'digantung').forEach(g => rows.push([g.email, g.nama, g.jawatan, g.jantina, g.ic, g.namaJadual]));
+    d.guru.filter(g => ['aktif', 'menunggu', 'pra'].includes(g.status)).forEach(g => rows.push([g.email, g.nama, g.jawatan, g.jantina, g.ic, g.namaJadual]));
     muatTurun('senarai_guru_' + hariIni() + '.csv', rows);
   };
   $('#fG').onchange = async e => {
@@ -171,13 +238,92 @@ function lukisGuru() {
     } catch (x) { toast(x.message, 'no'); }
     lukisGuru();
   };
-  $$('[data-buangpra]').forEach(b => b.onclick = async () => {
-    const g = d.guru.find(x => x.email === b.dataset.buangpra);
-    if (!confirm('Buang ' + (g ? g.nama : '') + ' daripada senarai guru belum mendaftar?')) return;
-    sibuk(b, true);
-    try { S.guru = await panggil('guruBuangPra', { email: b.dataset.buangpra }); toast('Dibuang'); lukisGuru(); } catch (x) { toast(x.message, 'no'); sibuk(b, false); }
-  });
   ikatPratontonGuru(); ikatPadan();
+}
+
+/** Panel Urus bagi seorang guru: butiran, peranan, suis akses dan akaun. */
+function panelGuru(email) {
+  const d = S.guru, g = d.guru.find(x => x.email === email); if (!g) return;
+  const urus = d.urus, aktif = g.status === 'aktif';
+  let h = `<h3>${esc(g.nama || '(tiada nama)')}</h3><p class="sub">${esc(g.email)} &middot; ${esc(STATUS[g.status] || g.status)}${g.diri ? ' &middot; akaun anda' : ''}</p>`;
+  if (urus) {
+    h += `<form class="borang" id="fKemasG" novalidate><h4>Butiran</h4><div class="medan">` +
+      `<label>Nama<input name="nama" value="${esc(g.nama)}" maxlength="100" required></label>` +
+      `<label>Jawatan<input name="jawatan" value="${esc(g.jawatan)}" maxlength="80"></label>` +
+      `<label>Jantina<select name="jantina"><option value="">-</option><option value="L"${g.jantina === 'L' ? ' selected' : ''}>Lelaki</option><option value="P"${g.jantina === 'P' ? ' selected' : ''}>Perempuan</option></select></label>` +
+      `<label>No. IC<input name="ic" value="${esc(g.ic)}" inputmode="numeric" maxlength="14" placeholder="cth. 850101-12-5678" autocomplete="off"></label>` +
+      (d.jadual.length ? `<label>Nama dalam jadual<select name="namaJadual"><option value="">Tiada dalam jadual</option>${d.jadual.map(n => `<option${n === g.namaJadual ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '') +
+      `</div><p class="tolong">Nama yang ditukar turut ditukar dalam Kehadiran Kelas dan rekod kehadiran kelas guru ini tahun ini.</p>` +
+      `<div class="alat"><button class="btn b" type="submit">Simpan butiran</button></div></form>`;
+  }
+  if (aktif && !g.diri) {
+    h += '<h4>Peranan</h4>';
+    if (d.peranan) h += `<select id="pPeranan" aria-label="Peranan">${Object.entries(PERANAN).filter(([k]) => (k !== 'admin' || d.admin) && (k !== 'penyemak_rph' || g.peranan === 'penyemak_rph')).map(([k, v]) => `<option value="${k}"${k === g.peranan ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+    else h += `<p>${esc(PERANAN[g.peranan] || g.peranan)} <span class="lemah">(hanya Pengetua boleh menukar peranan)</span></p>`;
+    h += '<h4>Suis akses</h4><div class="suis-l">';
+    SUIS.forEach(([k, lbl, ttl]) => {
+      const on = !!(g.suis && g.suis[k]);
+      let kunci = '';
+      if (!urus) kunci = 'Hanya PK Pentadbiran boleh menukar suis';
+      else if (g.peranan === 'admin') kunci = 'Super admin sentiasa ada semua akses';
+      else if (g.peranan === 'pk_pentadbiran' && !d.admin) kunci = 'Hanya super admin boleh menukar suis PK Pentadbiran';
+      h += kunci ? `<span class="sw" title="${esc(kunci)}"><input type="checkbox"${on ? ' checked' : ''} disabled> ${esc(lbl)}</span>`
+        : `<label class="sw" title="${esc(ttl)}"><input type="checkbox" data-suis="${k}"${on ? ' checked' : ''}> ${esc(lbl)}</label>`;
+    });
+    h += '</div>';
+  }
+  if (urus && !g.diri) {
+    const b = [];
+    if (aktif) b.push('<button class="btn s" type="button" data-ak="setSemulaPeranti">Set semula peranti</button>', '<button class="btn s no" type="button" data-ak="gantung">Gantung akaun</button>');
+    if (g.status === 'digantung' || g.status === 'ditolak') b.push('<button class="btn s ok" type="button" data-ak="aktifkan">Aktifkan semula</button>');
+    if (g.status === 'pra' || g.status === 'ditolak') b.push('<button class="btn s no" type="button" data-ak="buang">Buang daripada senarai</button>');
+    if (b.length) h += `<h4>Akaun</h4><div class="alat">${b.join('')}</div>`;
+    if (aktif) h += `<p class="tolong">Guru yang bertukar sekolah atau berhenti: gantung akaun supaya nama mereka kekal dalam rekod lama. Akaun yang digantung boleh diaktifkan semula.</p>`;
+  }
+  bukaPanel(h, p => {
+    const f = $('#fKemasG', p);
+    if (f) f.onsubmit = async e => {
+      e.preventDefault();
+      const v = k => f.elements[k] ? f.elements[k].value.trim() : '';
+      const data = { email: g.email, nama: v('nama'), jawatan: v('jawatan'), jantina: v('jantina'), ic: v('ic'), kosong: [] };
+      if (!data.nama) return toast('Sila isi nama.', 'no');
+      if (f.elements.namaJadual) { data.namaJadual = v('namaJadual'); if (!data.namaJadual && g.namaJadual) data.kosong.push('namaJadual'); }
+      if (!data.jawatan && g.jawatan) data.kosong.push('jawatan');
+      if (!data.ic && g.ic) data.kosong.push('ic');
+      if (data.ic === g.ic) delete data.ic;
+      const bt = f.querySelector('button[type=submit]'); sibuk(bt, true);
+      try {
+        const j = await panggil('guruKemas', data); simpanGuru(j);
+        const m = j.hasil.medan;
+        toast(m.length ? 'Disimpan: ' + m.join(', ') + (j.hasil.rekod ? '. ' + j.hasil.rekod + ' rekod kehadiran turut ditukar.' : '.') : 'Tiada perubahan.');
+        tutupPanel(); lukisGuru();
+      } catch (x) { toast(x.message, 'no'); sibuk(bt, false); }
+    };
+    const sp = $('#pPeranan', p);
+    if (sp) sp.onchange = async () => {
+      sp.disabled = true;
+      try { await akaun('tukarPeranan', { email: g.email, peranan: sp.value }); await segarGuru(); toast('Peranan dikemas kini'); lukisGuru(); panelGuru(g.email); }
+      catch (x) { toast(x.message, 'no'); sp.value = g.peranan; sp.disabled = false; }
+    };
+    $$('input[data-suis]', p).forEach(cb => cb.onchange = async () => {
+      const k = cb.dataset.suis, hidup = cb.checked, lbl = (SUIS.find(x => x[0] === k) || [])[1] || k; cb.disabled = true;
+      try { await akaun('tetapSuis', { email: g.email, suis: k, hidup }); await segarGuru(); toast(`${lbl} ${hidup ? 'dihidupkan' : 'dimatikan'} untuk ${g.nama}`); lukisGuru(); panelGuru(g.email); }
+      catch (x) { toast(x.message, 'no'); cb.checked = !hidup; cb.disabled = false; }
+    });
+    $$('[data-ak]', p).forEach(b => b.onclick = async () => {
+      const x = b.dataset.ak;
+      const soal = { gantung: `Gantung akaun ${g.nama}? Guru ini akan dilog keluar dari semua peranti dan tidak boleh log masuk sehingga diaktifkan semula.`, setSemulaPeranti: `Log keluar ${g.nama} dari semua peranti?`,
+        buang: `Buang ${g.nama} daripada senarai guru? Tindakan ini tidak boleh dibatalkan.`, aktifkan: `Aktifkan semula akaun ${g.nama}?` }[x];
+      if (!confirm(soal)) return;
+      sibuk(b, true);
+      try {
+        if (x === 'buang') simpanGuru(await panggil('guruBuang', { email: g.email }));
+        else { await akaun(x === 'gantung' ? 'tolak' : x === 'aktifkan' ? 'lulus' : x, x === 'gantung' ? { email: g.email, gantung: true } : { email: g.email }); await segarGuru(); }
+        toast({ gantung: 'Akaun digantung', setSemulaPeranti: 'Peranti diset semula', buang: 'Dibuang', aktifkan: 'Akaun diaktifkan' }[x]);
+        tutupPanel(); lukisGuru();
+      } catch (y) { toast(y.message, 'no'); sibuk(b, false); }
+    });
+  });
 }
 const lb = (pg, n) => pg.baris[n - 2] || n;
 function pratontonGuru() {
@@ -188,7 +334,7 @@ function pratontonGuru() {
   if (r.ralat.length) h += `<details open><summary>Ralat (${r.ralat.length}). Baris ini tidak akan disimpan.</summary><ul>${r.ralat.map(x => `<li>Baris ${lb(p, x.baris)}${x.email ? ' (' + esc(x.email) + ')' : ''}: ${esc(x.mesej)}</li>`).join('')}</ul></details>`;
   if (r.baru.length) h += `<details><summary>Guru baharu (${r.baru.length})</summary><ul>${r.baru.map(x => `<li><b>${esc(x.nama)}</b> &middot; ${esc(x.email)}${x.jawatan ? ' &middot; ' + esc(x.jawatan) : ''}${x.namaJadual ? ' &middot; jadual: ' + esc(x.namaJadual) : ''}</li>`).join('')}</ul></details>`;
   if (r.ubah.length) h += `<details open><summary>Dikemas kini (${r.ubah.length})</summary><ul>${r.ubah.map(x => `<li><b>${esc(x.nama)}</b>${x.status !== 'aktif' ? ' <span class="pill">' + esc(STATUS[x.status] || x.status) + '</span>' : ''}: <span class="beza">${x.beza.map(b => `${esc(b.label)} ${b.lama ? '<del>' + esc(b.lama) + '</del> ' : ''}<ins>${esc(b.baru)}</ins>`).join('; ')}</span></li>`).join('')}</ul></details>`;
-  if (r.ubah.some(x => x.beza.some(b => b.medan === 'nama'))) h += `<p class="tolong">Nama guru yang ditukar turut ditukar dalam Kehadiran Kelas, sama seperti menukar nama di Urus guru.</p>`;
+  if (r.ubah.some(x => x.beza.some(b => b.medan === 'nama'))) h += `<p class="tolong">Nama guru yang ditukar turut ditukar dalam Kehadiran Kelas, sama seperti menukar nama dalam panel Urus.</p>`;
   h += `<div class="alat" style="margin-top:12px"><button class="btn b" type="button" id="bSimpanG"${bil ? '' : ' disabled'}>${bil ? 'Simpan ' + bil + ' perubahan' : 'Tiada perubahan untuk disimpan'}</button><button class="btn" type="button" id="bBatalG">Batal</button></div></div>`;
   return h;
 }
@@ -199,7 +345,7 @@ function ikatPratontonGuru() {
     const b = e.currentTarget; sibuk(b, true);
     try {
       const j = await panggil('guruTerap', { rows: S.pg.rows });
-      const h = j.hasil; S.guru = { guru: j.guru, urus: j.urus, jadual: j.jadual }; S.pg = null;
+      const h = j.hasil; simpanGuru(j); S.pg = null;
       toast(`Disimpan: ${h.baru} guru baharu, ${h.ubah} dikemas kini${h.gagal.length ? ', ' + h.gagal.length + ' baris tidak disimpan' : ''}.`, h.gagal.length ? 'no' : '');
       lukisGuru();
     } catch (x) { toast(x.message, 'no'); sibuk(b, false); }
@@ -225,7 +371,7 @@ function ikatPadan() {
     const dup = padan.map(p => p.nama).filter((n, i, a) => a.indexOf(n) !== i);
     if (dup.length && !confirm('Nama jadual ' + dup[0] + ' dipilih untuk lebih daripada seorang guru. Teruskan?')) return;
     sibuk(b, true);
-    try { const j = await panggil('guruPadan', { padan }); S.guru = { guru: j.guru, urus: j.urus, jadual: j.jadual }; toast(padan.length + ' nama dalam jadual disahkan.'); lukisGuru(); }
+    try { const j = await panggil('guruPadan', { padan }); simpanGuru(j); toast(padan.length + ' nama dalam jadual disahkan.'); lukisGuru(); }
     catch (x) { toast(x.message, 'no'); sibuk(b, false); }
   };
 }
@@ -242,6 +388,8 @@ async function muatMurid() {
 function lukisMurid() {
   const d = S.murid, urus = d.urus, q = S.cariM.toLowerCase();
   const semua = S.kelasM === '*';
+  if (!S.pilihM) S.pilihM = new Set();
+  const adaId = new Set(d.murid.map(m => m.id)); S.pilihM.forEach(id => { if (!adaId.has(id)) S.pilihM.delete(id); });
   const L = d.murid.filter(m => (semua || m.kelas === S.kelasM) && (!q || (m.nama + ' ' + m.id).toLowerCase().includes(q)));
   const ikutKelas = {}; d.murid.forEach(m => { ikutKelas[m.kelas] = (ikutKelas[m.kelas] || 0) + 1; });
   const tiadaIc = d.murid.filter(m => !m.icAda).length;
@@ -249,12 +397,14 @@ function lukisMurid() {
   h += `<p class="nota-rasmi">ID portal (cth. M0001) kekal walaupun murid bertukar kelas atau nama dibetulkan.${urus ? ' No. IC penuh hanya kelihatan kepada pengurus senarai murid.' : ' No. IC dipaparkan 4 digit terakhir sahaja.'}${tiadaIc ? ' ' + tiadaIc + ' murid belum ada No. IC.' : ''}</p>`;
   h += `<div class="alat"><select id="kelasM" aria-label="Kelas"><option value="*"${semua ? ' selected' : ''}>Semua kelas</option>${d.kelas.map(k => `<option value="${esc(k)}"${k === S.kelasM ? ' selected' : ''}>${esc(k)} (${ikutKelas[k] || 0})</option>`).join('')}</select>`;
   h += `<input type="search" id="cariM" placeholder="Cari nama atau ID" value="${esc(S.cariM)}" aria-label="Cari murid"><span class="sp"></span>`;
-  if (urus) h += `<button class="btn" type="button" id="bTurunM">Muat turun CSV</button><label class="btn b">Muat naik CSV<input type="file" id="fM" accept=".csv,text/csv" hidden></label>`;
+  if (urus) h += `<button class="btn b" type="button" id="bTambahM">Tambah murid</button><button class="btn" type="button" id="bTurunM">Muat turun CSV</button><label class="btn">Muat naik CSV<input type="file" id="fM" accept=".csv,text/csv" hidden></label>`;
   h += '</div>';
-  if (urus) h += `<p class="tolong">CSV mengandungi semua murid: id, kelas, nama, jantina, ic. Untuk murid baharu, biarkan lajur id kosong. Untuk memindahkan murid, tukar kelasnya. No. IC kosong tidak memadam No. IC sedia ada. Murid yang tiada dalam fail hanya dibuang jika anda menandakan pilihan buang dalam pratonton.</p>`;
+  if (urus) h += `<p class="tolong">Tekan <b>Edit</b> untuk mengubah nama, jantina, No. IC atau kelas seorang murid. Tandakan beberapa murid untuk memindahkan atau membuang mereka sekali gus. Untuk perubahan besar, guna CSV: id, kelas, nama, jantina, ic. Untuk murid baharu dalam CSV, biarkan lajur id kosong. No. IC kosong dalam CSV tidak memadam No. IC sedia ada. Murid yang tiada dalam fail hanya dibuang jika anda menandakan pilihan buang dalam pratonton.</p>`;
   if (S.pm) h += pratontonMurid();
-  h += L.length ? `<div class="tbw"><table><thead><tr><th class="n">#</th><th>ID</th><th>Nama</th><th>Jantina</th><th class="ic">No. IC</th>${semua ? '<th>Kelas</th>' : ''}</tr></thead><tbody>` +
-    L.map((m, i) => `<tr><td class="n">${i + 1}</td><td>${esc(m.id)}</td><td class="nm">${esc(m.nama)}</td><td>${esc(m.jantina)}</td><td class="ic">${m.ic ? esc(m.ic) : '<span class="pill">belum diisi</span>'}</td>${semua ? '<td>' + esc(m.kelas) + '</td>' : ''}</tr>`).join('') +
+  if (urus && S.pilihM.size) h += `<div class="pilih-bar masuk"><b>${S.pilihM.size} murid dipilih</b><label>Pindah ke <select id="pindahKe" aria-label="Pindah ke kelas"><option value="">Pilih kelas</option>${d.kelas.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select></label><button class="btn s b" type="button" id="bPindah">Pindah</button><button class="btn s no" type="button" id="bBuangPilih">Buang</button><button class="btn s" type="button" id="bKosongPilih">Nyahpilih</button></div>`;
+  const semuaDipilih = L.length && L.every(m => S.pilihM.has(m.id));
+  h += L.length ? `<div class="tbw"><table><thead><tr>${urus ? `<th class="c"><input type="checkbox" id="cbSemuaM" aria-label="Pilih semua"${semuaDipilih ? ' checked' : ''}></th>` : ''}<th class="n">#</th><th>ID</th><th>Nama</th><th>Jantina</th><th class="ic">No. IC</th>${semua ? '<th>Kelas</th>' : ''}${urus ? '<th></th>' : ''}</tr></thead><tbody>` +
+    L.map((m, i) => `<tr${S.pilihM.has(m.id) ? ' class="pilih"' : ''}>${urus ? `<td class="c"><input type="checkbox" data-pm="${esc(m.id)}" aria-label="Pilih ${esc(m.nama)}"${S.pilihM.has(m.id) ? ' checked' : ''}></td>` : ''}<td class="n">${i + 1}</td><td>${esc(m.id)}</td><td class="nm">${esc(m.nama)}</td><td>${esc(m.jantina)}</td><td class="ic">${m.ic ? esc(m.ic) : '<span class="pill">belum diisi</span>'}</td>${semua ? '<td>' + esc(m.kelas) + '</td>' : ''}${urus ? `<td class="c"><button class="btn s" type="button" data-em="${esc(m.id)}">Edit</button></td>` : ''}</tr>`).join('') +
     '</tbody></table></div>' : '<div class="kosong">Tiada murid.</div>';
   h += '</div>';
   $('#view').innerHTML = h;
@@ -274,7 +424,71 @@ function lukisMurid() {
       await semakMurid();
     } catch (x) { toast(x.message, 'no'); S.pm = null; lukisMurid(); }
   };
+  $('#bTambahM').onclick = () => panelMurid(null);
+  $$('[data-em]').forEach(b => b.onclick = () => panelMurid(b.dataset.em));
+  $$('[data-pm]').forEach(cb => cb.onchange = () => { if (cb.checked) S.pilihM.add(cb.dataset.pm); else S.pilihM.delete(cb.dataset.pm); lukisMurid(); });
+  const cs = $('#cbSemuaM'); if (cs) cs.onchange = () => { L.forEach(m => { if (cs.checked) S.pilihM.add(m.id); else S.pilihM.delete(m.id); }); lukisMurid(); };
+  if (S.pilihM.size) {
+    const ids = [...S.pilihM];
+    $('#bKosongPilih').onclick = () => { S.pilihM.clear(); lukisMurid(); };
+    $('#bPindah').onclick = e => {
+      const k = $('#pindahKe').value; if (!k) return toast('Pilih kelas untuk dipindahkan.', 'no');
+      if (!confirm(`Pindah ${ids.length} murid ke ${k}?\n\nRekod lama mereka dalam Headcount, Peperiksaan dan Laporan Karakter kekal di bawah kelas lama buat masa ini.`)) return;
+      ubahMurid([{ jenis: 'pindah', ids, kelas: k }], e.currentTarget, `${ids.length} murid dipindahkan ke ${k}.`);
+    };
+    $('#bBuangPilih').onclick = e => {
+      if (!confirm(`Buang ${ids.length} murid daripada senarai murid dan Kehadiran Kelas?\n\nGuna ini untuk murid yang sudah berpindah sekolah atau tamat persekolahan. ID mereka tidak akan digunakan semula.`)) return;
+      ubahMurid(ids.map(id => ({ jenis: 'buang', id })), e.currentTarget, `${ids.length} murid dibuang.`);
+    };
+  }
   ikatPratontonMurid();
+}
+async function ubahMurid(ops, butang, mesej) {
+  sibuk(butang, true);
+  try {
+    const j = await panggil('muridUbah', { ops });
+    S.murid = { murid: j.murid, kelas: j.kelas, urus: j.urus };
+    S.pilihM = new Set(); tutupPanel(); toast(mesej); lukisMurid();
+    return true;
+  } catch (x) { toast(x.message, 'no'); sibuk(butang, false); return false; }
+}
+/** Panel Edit (id) atau Tambah murid (id = null). */
+function panelMurid(id) {
+  const d = S.murid, m = id ? d.murid.find(x => x.id === id) : null; if (id && !m) return;
+  const kelasLalai = m ? m.kelas : (S.kelasM !== '*' ? S.kelasM : '');
+  let h = `<h3>${m ? esc(m.nama) : 'Tambah murid'}</h3><p class="sub">${m ? 'ID ' + esc(m.id) + ' &middot; ' + esc(m.kelas) : 'Murid baharu diberi ID portal secara automatik.'}</p>` +
+    `<form class="borang" id="fMurid" novalidate><div class="medan">` +
+    `<label>Nama<input name="nama" value="${esc(m ? m.nama : '')}" maxlength="120" required></label>` +
+    `<label>Kelas<select name="kelas"><option value="">Pilih kelas</option>${d.kelas.map(k => `<option value="${esc(k)}"${k === kelasLalai ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label>` +
+    `<label>Jantina<select name="jantina">${m ? '' : '<option value="">Kesan daripada nama</option>'}<option value="L"${m && m.jantina === 'L' ? ' selected' : ''}>L</option><option value="P"${m && m.jantina === 'P' ? ' selected' : ''}>P</option></select></label>` +
+    `<label>No. IC<input name="ic" value="${esc(m ? m.ic : '')}" inputmode="numeric" maxlength="14" placeholder="cth. 120101-12-1234" autocomplete="off"></label>` +
+    `</div><p class="tolong" id="notaTukar" hidden>Rekod lama murid ini dalam Headcount, Peperiksaan dan Laporan Karakter kekal di bawah kelas atau nama lama buat masa ini.</p>` +
+    `<div class="alat"><button class="btn b" type="submit">${m ? 'Simpan' : 'Tambah'}</button>${m ? '<span class="sp"></span><button class="btn s no" type="button" id="bBuangM">Buang murid</button>' : ''}</div></form>` +
+    (m ? '' : '<p class="tolong">Untuk kelas baharu, tambah kelas dalam Kehadiran Kelas dahulu atau guna muat naik CSV.</p>');
+  bukaPanel(h, p => {
+    const f = $('#fMurid', p), v = k => f.elements[k].value.trim();
+    if (m) f.oninput = f.onchange = () => { $('#notaTukar', p).hidden = !(v('kelas') !== m.kelas || v('nama').toUpperCase().replace(/\s+/g, ' ') !== m.nama.toUpperCase()); };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const nama = v('nama'), kelas = v('kelas'), jantina = v('jantina'), ic = v('ic');
+      if (!nama) return toast('Sila isi nama.', 'no');
+      if (!kelas) return toast('Sila pilih kelas.', 'no');
+      const bt = f.querySelector('button[type=submit]');
+      if (!m) return ubahMurid([{ jenis: 'tambah', kelas, nama, jantina, ic }], bt, `${nama.toUpperCase()} ditambah ke ${kelas}.`);
+      const op = { jenis: 'kemas', id: m.id };
+      if (nama !== m.nama) op.nama = nama;
+      if (jantina !== m.jantina) op.jantina = jantina;
+      if (kelas !== m.kelas) op.kelas = kelas;
+      if (ic !== m.ic) { if (ic) op.ic = ic; else op.icKosong = true; }
+      if (Object.keys(op).length === 2) { tutupPanel(); return toast('Tiada perubahan.'); }
+      ubahMurid([op], bt, kelas !== m.kelas ? `${m.nama} dipindahkan ke ${kelas}.` : `${m.nama} dikemas kini.`);
+    };
+    const bb = $('#bBuangM', p);
+    if (bb) bb.onclick = () => {
+      if (!confirm(`Buang ${m.nama} (${m.kelas}) daripada senarai murid dan Kehadiran Kelas?\n\nGuna ini untuk murid yang sudah berpindah sekolah atau tamat persekolahan. ID ${m.id} tidak akan digunakan semula.`)) return;
+      ubahMurid([{ jenis: 'buang', id: m.id }], bb, `${m.nama} dibuang.`);
+    };
+  });
 }
 async function semakMurid() {
   memuat('Menyemak ' + S.pm.nama + '...');
