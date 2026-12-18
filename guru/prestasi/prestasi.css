@@ -157,3 +157,17 @@ details.lagi .menu button:hover{background:var(--kad2)}
 .pd-h{margin:14px 0 4px;font-size:14px}
 ul.kk-l{margin:4px 0 0;padding-left:20px;font-size:14px;columns:2 260px;column-gap:28px}
 ul.kk-l li{break-inside:avoid;margin-bottom:2px}
+/* skor keseluruhan */
+.kd{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--kad2);border:1px solid var(--garis);font-weight:800}
+details.cara{margin:0 0 14px;background:var(--kad);border:1px solid var(--garis);border-radius:14px;padding:10px 14px}
+.kad details.cara{margin:12px 0 0;background:var(--kad2)}
+details.cara summary{cursor:pointer;font-weight:700;color:var(--biru2)}
+.cara-in{padding-top:8px;font-size:14px}
+ol.cara-l{margin:0 0 10px;padding-left:20px}ol.cara-l li{margin-bottom:6px}
+.sb-n{color:var(--lemah);font-size:13px;margin:8px 0 0}
+table.kecil{font-size:13px}table.kecil td,table.kecil th{padding:6px 10px}
+tr.jum td{font-weight:800;border-top:2px solid var(--garis)}
+.skor-h{display:flex;gap:16px;align-items:center;margin:0 0 12px}.skor-h div{display:flex;flex-direction:column;gap:2px;font-size:14px}.skor-h div span{color:var(--lemah)}
+.pv.besar{font-size:30px;min-width:86px;text-align:center;padding:8px 10px}
+table.wj input{width:72px;text-align:center;padding:6px}
+.ok-t{color:var(--ok)}.no-t{color:var(--no)}#wjJum small{display:block;color:var(--no);font-size:11px}
