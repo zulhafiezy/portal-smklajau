@@ -1,0 +1,475 @@
+/* Portal SMK Lajau: Paparan Pengetua dan Prestasi Bulanan Guru
+ * Disediakan oleh: Cikgu Zul Hafiezy Zulkifly (SMK Lajau WP Labuan)
+ * Hari ini: ringkasan sekolah hari ini. Prestasi guru: penunjuk bulanan setiap guru daripada rekod portal.
+ * Prestasi saya: guru melihat penunjuk sendiri sahaja. Tiada markah keseluruhan dan tiada kedudukan.
+ * Ini rekod sokongan, bukan markah PBPPP rasmi (markah rasmi diisi dalam ePrestasi).
+ * Semua data dibaca daripada pelayan portal (Prestasi.gs). */
+(function () {
+'use strict';
+const API_URL = 'https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5nVNIBMeRB9vxigfldBwcsG6qwuH8htXYroOYfwIJv9/exec';
+const SEKOLAH = 'SMK LAJAU WP LABUAN';
+const LOGO = 'https://i.imgur.com/6RGFP81.png';
+const H2C_CDN = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+const JSPDF_CDN = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
+const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+const NOTA_RASMI = 'Penunjuk ini dikira daripada rekod portal sebagai bukti sokongan. Ia bukan markah PBPPP rasmi; markah rasmi diisi dalam ePrestasi.';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
+
+const S = { mula: null, tab: '', hari: null, bulan: '', data: null, cari: '', guru: null, guruTempoh: '', saya: null, sayaTempoh: '', tet: null };
+window.__prestasi = S;
+
+/* ---------- pelayan ---------- */
+function keRuangGuru() { try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {} location.replace('../'); }
+async function panggil(aksi, data) {
+  const r = await fetch(API_URL, {
+    method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ tindakan: 'prestasi', aksi, token }, data || {}))
+  });
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Cuba lagi.'); }
+  if (!j.ok) {
+    if (j.kod === 'perlu_masuk' || j.kod === 'tidak_aktif') { keRuangGuru(); throw Object.assign(new Error(j.mesej || 'Sila log masuk.'), { kod: j.kod }); }
+    if (j.kod === 'tiada_prestasi' || (j.kod === 'tiada_tindakan' && aksi === 'mula')) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Prestasi Guru. Tampal Prestasi.gs dan Kod.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
+    throw Object.assign(new Error(j.mesej || 'Ralat pelayan.'), { kod: j.kod });
+  }
+  return j;
+}
+
+/* ---------- bantuan ---------- */
+function toast(msg, jenis) {
+  const h = $('#toastHost'); if (!h) return;
+  const t = document.createElement('div'); t.className = 'toast' + (jenis === 'no' ? ' no' : ''); t.textContent = msg;
+  h.appendChild(t); setTimeout(() => t.remove(), jenis === 'no' ? 6000 : 3800);
+}
+function sibuk(b, on) { if (!b) return; b.disabled = on; b.classList.toggle('sibuk', on); }
+function tarikhLabel(d) { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return dd + ' ' + BULAN[m - 1].slice(0, 3) + ' ' + y; }
+function bulanLabel(b) { const [y, m] = b.split('-').map(Number); return BULAN[m - 1] + ' ' + y; }
+function tempohLabel(t) {
+  if (/^\d{4}-\d{2}$/.test(t)) return bulanLabel(t);
+  if (/^\d{4}-P1$/.test(t)) return 'Januari hingga Jun ' + t.slice(0, 4) + ' (Penilaian Pertama)';
+  if (/^\d{4}$/.test(t)) return 'Tahun ' + t + ' (Penilaian Akhir)';
+  return t;
+}
+function tempohFail(t) { return /^\d{4}-P1$/.test(t) ? t.slice(0, 4) + '_Jan-Jun' : t; }
+const pct = (a, b) => b ? Math.round(a * 100 / b) : null;
+function nada(p) { if (p == null) return ''; const t = S.mula.tetapan; return p >= t.hijau ? 'ok' : (p >= t.kuning ? 'amb' : 'no'); }
+function senaraiBulan() {
+  const [y, m] = S.mula.hariIni.split('-').map(Number), L = [];
+  for (let i = 0; i < 18; i++) { const d = new Date(Date.UTC(y, m - 1 - i, 1)); L.push(d.toISOString().slice(0, 7)); }
+  return L;
+}
+function senaraiTempoh() {
+  const y = Number(S.mula.hariIni.slice(0, 4)), L = [];
+  [y, y - 1].forEach(t => {
+    L.push({ v: String(t), n: 'Tahun ' + t + ' (Penilaian Akhir)' });
+    L.push({ v: t + '-P1', n: 'Januari hingga Jun ' + t + ' (Penilaian Pertama)' });
+  });
+  senaraiBulan().forEach(b => L.push({ v: b, n: bulanLabel(b) }));
+  return L;
+}
+function bulanLalai() {
+  const h = S.mula.hariIni, b = h.slice(0, 7);
+  // awal bulan (hari 1 hingga 5): tunjuk bulan lepas yang sudah lengkap
+  if (Number(h.slice(8, 10)) <= 5) { const [y, m] = b.split('-').map(Number); return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7); }
+  return b;
+}
+
+/* ---------- penunjuk ---------- */
+/* Setiap penunjuk: p = peratus (berwarna ikut sasaran) atau k = bilangan (tanpa warna). */
+const IND = [
+  { k: 'hadir', n: 'Kehadiran', f: x => { const ad = Math.max(0, x.hari - x.cuti); return { p: pct(x.masuk, ad), t: `${x.masuk}/${ad} hari`, d: [x.cuti ? x.cuti + ' hari tidak hadir (relief)' : '', x.tanpaKeluar ? x.tanpaKeluar + ' hari tanpa clock out' : ''].filter(String).join(', ') }; }, u: '../#hadirguru' },
+  { k: 'lewat', n: 'Lewat', src: 'hadir', f: x => ({ k: x.lewat, t: x.lewat ? 'daripada ' + x.masuk + ' hari' : 'tiada', d: '' }), u: '../#hadirguru' },
+  { k: 'erph', n: 'e-RPH', f: x => { const j = x.H + x.L + x.B; return { p: pct(x.H + x.L, j), t: `${x.H + x.L}/${j} minggu`, d: [x.L ? x.L + ' lewat' : '', x.B ? x.B + ' belum' : ''].filter(String).join(', ') }; }, u: '../erph/' },
+  { k: 'kr', n: 'Laporan karakter', f: x => ({ p: pct(x.ya + x.tidak, x.tugas), t: `${x.ya + x.tidak}/${x.tugas} sesi`, d: [x.belum ? x.belum + ' belum diisi' : '', x.lewat ? x.lewat + ' lewat' : '', x.tidak ? x.tidak + ' sesi tidak dijalankan' : ''].filter(String).join(', ') }), u: '../karakter/' },
+  { k: 'opr', n: 'OPR aktiviti', f: x => ({ p: pct(x.siap, x.jumlah), t: `${x.siap}/${x.jumlah} OPR`, d: [x.lewat ? x.lewat + ' lewat' : '', x.belum ? x.belum + ' dalam tempoh' : ''].filter(String).join(', ') }), u: '../aktiviti/' },
+  { k: 'pp', n: 'Markah peperiksaan', f: x => ({ p: pct(x.lengkap, x.kertas), t: `${x.lengkap}/${x.kertas} kelas lengkap`, d: '' }), u: '../peperiksaan/' },
+  { k: 'kc', n: 'Keceriaan kelas', f: x => ({ p: x.n ? Math.round(x.s / x.n) : null, t: 'purata ' + x.n + ' minggu', d: (x.kelas || []).join(', ') }), u: '../keceriaan/' },
+  { k: 'relief', n: 'Waktu relief', f: x => ({ k: x.waktu, t: 'dalam ' + x.hari + ' hari', d: '' }), u: '../relief/' },
+  { k: 'buku', n: 'Semakan buku', f: x => ({ k: x.n, t: 'semakan direkod', d: '' }), u: '../buku/' }
+];
+function nilai(o, I) { const x = o[I.src || I.k]; return x ? I.f(x) : null; }
+function sel(v, pdf) {
+  if (!v) return '<span class="pv">-</span>';
+  if (v.p === undefined) return `<span class="pv k">${v.k}</span>${pdf ? '' : ''}`;
+  return `<span class="pv ${nada(v.p)}">${v.p == null ? '-' : v.p + '%'}</span><small>${esc(v.t)}</small>`;
+}
+function legend() {
+  const t = S.mula.tetapan;
+  return `<div class="legend"><span><i class="ok"></i>${t.hijau}% ke atas</span><span><i class="amb"></i>${t.kuning}% hingga ${t.hijau - 1}%</span><span><i class="no"></i>bawah ${t.kuning}%</span><span>- tiada data bagi penunjuk itu</span></div>`;
+}
+function amaranTiada(tiada) {
+  const N = { relief: 'Relief', hadir: 'Kehadiran guru', erph: 'e-RPH', karakter: 'Laporan karakter', opr: 'Aktiviti dan OPR', buku: 'Semakan buku', peperiksaan: 'Peperiksaan', keceriaan: 'Keceriaan kelas', kantin: 'Kantin' };
+  return tiada && tiada.length ? `<div class="msg amb">Data ${esc(tiada.map(k => N[k] || k).join(', '))} tidak dapat dibaca sekarang. Penunjuk itu kosong bagi tempoh ini.</div>` : '';
+}
+
+/* ---------- mula ---------- */
+async function mula() {
+  if (!token) { keRuangGuru(); return; }
+  $('#bTema').onclick = () => {
+    const gelap = (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+    const t = gelap ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('smklajau-tema', t); } catch (e) {}
+  };
+  $$('#tabs [data-tab]').forEach(b => b.onclick = () => pergiTab(b.dataset.tab));
+  document.addEventListener('click', klik);
+  document.addEventListener('change', tukar);
+  document.addEventListener('input', e => { if (e.target.id === 'cari') { S.cari = e.target.value; lukisJadual(); } });
+  try {
+    S.mula = await panggil('mula');
+    $('#hSub').textContent = S.mula.saya.nama || '';
+    const m = S.mula;
+    $('[data-tab=hari]').hidden = !m.akses;
+    $('[data-tab=guru]').hidden = !m.akses;
+    $('[data-tab=tetapan]').hidden = !m.pengetua;
+    $('#tabs').hidden = false;
+    S.bulan = bulanLalai();
+    S.sayaTempoh = S.bulan;
+    const h = (location.hash || '').slice(1);
+    pergiTab(['hari', 'guru', 'saya', 'tetapan'].indexOf(h) >= 0 && !$(`[data-tab=${h}]`).hidden ? h : (m.akses ? 'hari' : 'saya'));
+  } catch (e) {
+    if (e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return;
+    $('#view').innerHTML = `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" onclick="location.reload()">Cuba lagi</button>`;
+  }
+}
+function pergiTab(t) {
+  S.tab = t; S.guru = t === 'guru' ? S.guru : null;
+  $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+  try { history.replaceState(null, '', '#' + t); } catch (e) {}
+  if (t === 'hari') muatHari();
+  else if (t === 'guru') { S.guru = null; muatBulan(); }
+  else if (t === 'saya') muatSaya();
+  else if (t === 'tetapan') lukisTetapan();
+}
+const muatan = teks => { $('#view').innerHTML = `<div class="muat"><span class="spin"></span>${esc(teks)}</div>`; };
+const ralat = e => { if (e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return; $('#view').innerHTML = `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="cubaLagi">Cuba lagi</button>`; };
+
+/* ---------- Hari ini ---------- */
+async function muatHari(segar) {
+  if (!S.hari || segar) muatan('Memuatkan ringkasan hari ini...');
+  else lukisHari();
+  try { S.hari = (await panggil('hariIni')).hari; if (S.tab === 'hari') lukisHari(); }
+  catch (e) { if (S.tab === 'hari') ralat(e); }
+}
+function kadIk(tajuk, nilaiTeks, kelas, butiran, pautan) {
+  return `<div class="ik ${kelas || ''}"><span class="t">${esc(tajuk)}</span><span class="v">${nilaiTeks}</span>${butiran || ''}${pautan ? `<a href="${pautan}">Buka</a>` : ''}</div>`;
+}
+function lukisHari() {
+  const H = S.hari; if (!H) return;
+  let h = `<h2>Hari ini</h2><p class="sub">${esc(tarikhLabel(H.hariIni))}. Ringkasan daripada modul portal; tekan Buka untuk butiran.</p>`;
+  h += `<div class="alat"><span class="sp"></span><button class="btn" type="button" data-x="segarHari">Muat semula</button></div>`;
+  h += amaranTiada(H.tiada);
+  const k = [];
+  if (H.hadir) {
+    const x = H.hadir, p = pct(x.masuk, x.guru);
+    const lw = x.lewat.length ? `<details><summary>${x.lewat.length} lewat (selepas ${esc(x.had)})</summary><ul>${x.lewat.map(l => `<li>${esc(l.n)} ${esc(l.masa)}</li>`).join('')}</ul></details>` : '<span class="d">Tiada yang lewat</span>';
+    const bl = x.belum.length ? `<details><summary>${x.belum.length} belum clock in</summary><ul>${x.belum.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : '';
+    k.push(kadIk('Kehadiran guru', `${x.masuk}/${x.guru}`, nada(p), `<span class="d">sudah clock in</span>${lw}${bl}`, '../#hadirguru'));
+  }
+  if (H.relief) {
+    const x = H.relief;
+    k.push(x.terbit ? kadIk('Relief', String(x.tidakHadir), '', `<span class="d">guru tidak hadir, ${x.waktu} waktu relief</span>${x.nama.length ? `<details><summary>Nama</summary><ul>${x.nama.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}`, '../relief/')
+      : kadIk('Relief', '-', '', '<span class="d">Jadual relief hari ini belum diterbitkan</span>', '../relief/'));
+  }
+  if (H.erph) {
+    const x = H.erph;
+    if (x.ada) { const j = x.kira.H + x.kira.L + x.kira.B + x.kira.T, s = x.kira.H + x.kira.L; k.push(kadIk('e-RPH minggu ini', `${s}/${j}`, '', `<span class="d">sudah dihantar${x.kira.L ? ', ' + x.kira.L + ' lewat' : ''}${x.tarikhAkhir ? '. Tarikh akhir ' + esc(tarikhLabel(String(x.tarikhAkhir).slice(0, 10))) : ''}</span>`, '../erph/')); }
+    else k.push(kadIk('e-RPH minggu ini', '-', '', '<span class="d">Tiada tugasan RPH minggu ini</span>', '../erph/'));
+  }
+  if (H.karakter) {
+    const x = H.karakter;
+    k.push(x.hariIni ? kadIk('Laporan karakter', `${x.isi}/${x.kelas}`, nada(pct(x.isi, x.kelas)), '<span class="d">kelas sudah diisi hari ini</span>', '../karakter/')
+      : kadIk('Laporan karakter', '-', '', '<span class="d">Tiada sesi pagi hari ini</span>', '../karakter/'));
+  }
+  if (H.opr) { const x = H.opr; k.push(kadIk('OPR aktiviti', String(x.lewat), x.lewat ? 'no' : 'ok', `<span class="d">OPR lewat, ${x.belum} dalam tempoh, ${x.semak} menunggu semakan</span>`, '../aktiviti/')); }
+  if (H.kantin) { const x = H.kantin; k.push(kadIk('Susulan kantin', String(x.buka), x.lewat ? 'no' : '', `<span class="d">belum selesai${x.lewat ? ', ' + x.lewat + ' lepas tarikh akhir' : ''}</span>`, '../kantin/')); }
+  if (H.peperiksaan && H.peperiksaan.length) {
+    H.peperiksaan.forEach(p => k.push(kadIk(p.nama, p.pct == null ? '-' : p.pct + '%', nada(p.pct), `<span class="d">markah diisi${p.tutup ? ', tutup ' + esc(tarikhLabel(p.tutup)) : ''}</span>`, '../peperiksaan/')));
+  }
+  h += k.length ? `<div class="ig masuk">${k.join('')}</div>` : '<div class="kosong">Tiada modul yang boleh dibaca.</div>';
+  $('#view').innerHTML = h;
+}
+
+/* ---------- Prestasi guru (bulanan) ---------- */
+async function muatBulan(segar) {
+  muatan('Mengira prestasi ' + bulanLabel(S.bulan) + '...');
+  try {
+    const j = await panggil('bulan', { bulan: S.bulan, segar: !!segar });
+    S.data = j; if (S.tab === 'guru' && !S.guru) lukisBulan();
+  } catch (e) { if (S.tab === 'guru') ralat(e); }
+}
+function lajur() { return IND; }
+function htmlJadual(pdf) {
+  const D = S.data, q = S.cari.trim().toLowerCase();
+  const L = D.baris.filter(b => pdf || !q || b.n.toLowerCase().includes(q));
+  const th = `<tr><th>#</th><th>Nama guru</th>${lajur().map(I => `<th class="c">${esc(I.n)}</th>`).join('')}</tr>`;
+  const tr = L.map((b, i) => `<tr><td class="n">${i + 1}</td><td class="nm">${pdf ? esc(b.n) : `<button class="pautan" type="button" data-x="bukaGuru" data-e="${esc(b.e)}">${esc(b.n)}</button>${b.catatan ? '<span class="ada-cat" title="Ada catatan pengetua"></span>' : ''}`}${b.jawatan ? `<small>${esc(b.jawatan)}</small>` : ''}</td>${lajur().map(I => `<td class="c">${sel(nilai(b, I), pdf)}</td>`).join('')}</tr>`).join('');
+  return `<table class="pr"><thead>${th}</thead><tbody>${tr || `<tr><td colspan="${lajur().length + 2}">Tiada guru sepadan.</td></tr>`}</tbody></table>`;
+}
+function lukisJadual() { const w = $('#jadualW'); if (w && S.data) w.innerHTML = htmlJadual(false); }
+function lukisBulan() {
+  const D = S.data, M = D.bulan;
+  let h = `<h2>Prestasi guru: ${esc(bulanLabel(M.bulan))}</h2>`;
+  h += `<p class="sub">${M.akhir >= M.dari ? `Rekod ${esc(tarikhLabel(M.dari))} hingga ${esc(tarikhLabel(M.akhir))}, ${M.hariSekolah} hari sekolah. Hari ini tidak dikira; lihat tab Hari ini.` : 'Bulan ini belum bermula.'}</p>`;
+  h += `<div class="nota-rasmi">${esc(NOTA_RASMI)} Tekan nama guru untuk butiran, catatan dan PDF Penilaian Pertama atau Akhir.</div>`;
+  h += `<div class="alat"><select id="pBulan">${senaraiBulan().map(b => `<option value="${b}"${b === S.bulan ? ' selected' : ''}>${esc(bulanLabel(b))}</option>`).join('')}</select><input id="cari" type="search" placeholder="Cari nama guru" value="${esc(S.cari)}"><span class="sp"></span>`;
+  h += `<span class="aksi"><button class="btn" type="button" data-x="segarBulan">Muat semula</button><details class="lagi"><summary class="btn">Muat turun</summary><div class="menu"><button type="button" data-x="pdfBulan">PDF semua guru</button><button type="button" data-x="csvBulan">CSV (Excel)</button></div></details></span></div>`;
+  h += amaranTiada(M.tiada) + legend();
+  h += `<div class="tbw masuk" id="jadualW">${htmlJadual(false)}</div>`;
+  $('#view').innerHTML = h;
+}
+
+/* ---------- butiran guru dan prestasi saya ---------- */
+async function bukaGuru(email, tempoh) {
+  S.guru = { email, data: null }; S.guruTempoh = tempoh || S.guruTempoh || S.bulan;
+  muatan('Memuatkan prestasi guru...');
+  try {
+    const j = await panggil('guru', { email, tempoh: S.guruTempoh });
+    if (!S.guru || S.guru.email !== email) return;
+    S.guru.data = j; lukisGuru();
+  } catch (e) { if (S.tab === 'guru') ralat(e); }
+}
+function htmlKadPenunjuk(B) {
+  return '<div class="ig masuk">' + IND.map(I => {
+    const v = nilai(B.jumlah, I);
+    if (!v) return kadIk(I.n, '-', '', '<span class="d">Tiada data bagi tempoh ini</span>', '');
+    const nilaiT = v.p === undefined ? String(v.k) : (v.p == null ? '-' : v.p + '%');
+    return kadIk(I.n, nilaiT, v.p === undefined ? '' : nada(v.p), `<span class="d">${esc(v.t)}${v.d ? '. ' + esc(v.d) : ''}</span>`, '');
+  }).join('') + '</div>';
+}
+function htmlIkutBulan(B, pdf) {
+  if (B.ikutBulan.length < 2) return '';
+  const th = `<tr><th>Bulan</th>${IND.map(I => `<th class="c">${esc(I.n)}</th>`).join('')}</tr>`;
+  const tr = B.ikutBulan.map(m => `<tr><td class="nm">${esc(bulanLabel(m.bulan))}${m.hariSekolah ? `<small>${m.hariSekolah} hari sekolah</small>` : ''}</td>${IND.map(I => `<td class="c">${sel(nilai(m, I), pdf)}</td>`).join('')}</tr>`).join('');
+  return `<table class="pr"><thead>${th}</thead><tbody>${tr}</tbody></table>`;
+}
+function htmlTempohPilih(id, nilaiKini) {
+  return `<select id="${id}">${senaraiTempoh().map(t => `<option value="${t.v}"${t.v === nilaiKini ? ' selected' : ''}>${esc(t.n)}</option>`).join('')}</select>`;
+}
+function julatTeks(B) {
+  const j = B.julat, akhir = j.akhir > S.mula.hariIni ? S.mula.hariIni : j.akhir;
+  return `${tarikhLabel(j.dari)} hingga ${tarikhLabel(akhir)}`;
+}
+function lukisGuru() {
+  const G = S.guru.data, B = G.butiran;
+  let h = `<div class="alat"><button class="btn" type="button" data-x="balikSenarai">&lsaquo; Semua guru</button><span class="sp"></span></div>`;
+  h += `<h2>${esc(B.guru.n)}</h2><p class="sub">${B.guru.jawatan ? esc(B.guru.jawatan) + ' · ' : ''}${esc(tempohLabel(B.julat.tempoh))} · ${esc(julatTeks(B))}</p>`;
+  h += `<div class="alat">${htmlTempohPilih('gTempoh', S.guruTempoh)}<span class="sp"></span><button class="btn" type="button" data-x="segarGuru">Muat semula</button><button class="btn emas" type="button" data-x="pdfGuru">Muat turun PDF</button></div>`;
+  h += `<div class="nota-rasmi">${esc(NOTA_RASMI)}</div>`;
+  h += amaranTiada([...new Set(B.ikutBulan.flatMap(m => m.tiada || []))]) + legend();
+  h += htmlKadPenunjuk(B);
+  const ib = htmlIkutBulan(B, false);
+  if (ib) h += `<div class="kad"><h3>Ikut bulan</h3><div class="tbw">${ib}</div></div>`;
+  h += htmlCatatan(B);
+  $('#view').innerHTML = h;
+}
+function htmlCatatan(B) {
+  const bulan = B.julat.jenis === 'bulan' ? B.julat.tempoh : '';
+  const ada = (B.catatan || []).find(c => c.bulan === bulan);
+  let h = `<div class="kad cat"><h3>Catatan pengetua</h3><p class="sub" style="margin-bottom:10px">Catatan hanya dilihat oleh Pengetua dan guru yang diberi akses. Guru tidak melihatnya dalam Prestasi saya.</p>`;
+  const lain = (B.catatan || []).filter(c => c.bulan !== bulan);
+  h += lain.map(c => `<div class="lama"><small>${esc(bulanLabel(c.bulan))} · ${esc(c.oleh)}</small>${esc(c.teks)}</div>`).join('');
+  if (bulan) {
+    h += `<label class="f" for="catTeks">Catatan ${esc(bulanLabel(bulan))}</label><textarea id="catTeks" maxlength="1000" placeholder="Contoh: Kehadiran baik. Bincang e-RPH yang lewat semasa pertemuan bulanan.">${esc(ada ? ada.teks : '')}</textarea>`;
+    h += `<div class="alat" style="margin-top:10px"><button class="btn b" type="button" data-x="simpanCat">Simpan catatan</button>${ada ? `<span class="simpan-st">Kali terakhir oleh ${esc(ada.oleh)}</span>` : ''}</div>`;
+  } else if (!lain.length) h += '<p class="sub">Tiada catatan dalam tempoh ini. Pilih satu bulan untuk menulis catatan.</p>';
+  return h + '</div>';
+}
+async function muatSaya() {
+  muatan('Memuatkan prestasi anda...');
+  try {
+    S.saya = await panggil('saya', { tempoh: S.sayaTempoh });
+    if (S.tab === 'saya') lukisSaya();
+  } catch (e) { if (S.tab === 'saya') ralat(e); }
+}
+function lukisSaya() {
+  const B = S.saya.butiran;
+  if (!B) { $('#view').innerHTML = '<h2>Prestasi saya</h2><div class="kosong">Akaun ini tiada rekod guru (contohnya akaun super admin).</div>'; return; }
+  let h = `<h2>Prestasi saya</h2><p class="sub">${esc(tempohLabel(B.julat.tempoh))} · ${esc(julatTeks(B))}. Hanya anda dan pentadbir melihat rekod ini.</p>`;
+  h += `<div class="alat">${htmlTempohPilih('sTempoh', S.sayaTempoh)}<span class="sp"></span><button class="btn" type="button" data-x="segarSaya">Muat semula</button><button class="btn emas" type="button" data-x="pdfSaya">Muat turun PDF</button></div>`;
+  h += `<div class="nota-rasmi">${esc(NOTA_RASMI)} Jika ada rekod yang salah, rujuk modul berkaitan atau PK Pentadbiran.</div>`;
+  h += amaranTiada([...new Set(B.ikutBulan.flatMap(m => m.tiada || []))]) + legend();
+  h += htmlKadPenunjuk(B);
+  const ib = htmlIkutBulan(B, false);
+  if (ib) h += `<div class="kad"><h3>Ikut bulan</h3><div class="tbw">${ib}</div></div>`;
+  h += `<div class="kad"><h3>Pautan ke modul</h3><p class="sub" style="margin:0">${IND.map(I => `<a href="${I.u}">${esc(I.n)}</a>`).join(' · ')}</p></div>`;
+  $('#view').innerHTML = h;
+}
+
+/* ---------- Tetapan ---------- */
+function lukisTetapan() {
+  const m = S.mula, t = m.tetapan, akses = new Set(t.akses || []);
+  let h = `<h2>Tetapan Prestasi</h2><p class="sub">Hanya Pengetua dan super admin boleh menukar tetapan ini.</p>`;
+  h += `<div class="kad"><h3>Had warna</h3><p class="sub">Peratus penunjuk diwarnakan hijau, kuning atau merah mengikut had ini. Ia sasaran sekolah, bukan markah.</p>
+    <div class="had"><div><label class="f" for="tHijau">Hijau jika sekurang-kurangnya (%)</label><input id="tHijau" type="number" min="1" max="100" value="${t.hijau}"></div>
+    <div><label class="f" for="tKuning">Kuning jika sekurang-kurangnya (%)</label><input id="tKuning" type="number" min="1" max="100" value="${t.kuning}"></div></div></div>`;
+  h += `<div class="kad"><h3>Akses melihat prestasi semua guru</h3><p class="sub">Pengetua dan super admin sentiasa ada akses. Tandakan guru lain (contohnya PK Pentadbiran) yang boleh melihat tab Hari ini dan Prestasi guru, serta menulis catatan.</p>
+    <div class="akses-l">${(m.guruSemua || []).map(g => `<label><input type="checkbox" class="aksesCb" value="${esc(g.e)}"${akses.has(g.e) ? ' checked' : ''}>${esc(g.n)}</label>`).join('')}</div></div>`;
+  h += `<div class="melekat"><button class="btn b" type="button" data-x="simpanTet">Simpan tetapan</button></div>`;
+  $('#view').innerHTML = h;
+}
+async function simpanTetapan(btn) {
+  const hijau = Number($('#tHijau').value), kuning = Number($('#tKuning').value);
+  if (!(hijau >= 1 && hijau <= 100 && kuning >= 1 && kuning <= 100)) { toast('Had mesti antara 1 dan 100.', 'no'); return; }
+  if (kuning > hijau) { toast('Had kuning mesti lebih rendah daripada had hijau.', 'no'); return; }
+  sibuk(btn, true);
+  try {
+    const j = await panggil('tetapan', { hijau, kuning, akses: $$('.aksesCb').filter(c => c.checked).map(c => c.value) });
+    Object.assign(S.mula.tetapan, j.tetapan); toast('Tetapan disimpan.');
+  } catch (e) { toast(e.message, 'no'); }
+  finally { sibuk(btn, false); }
+}
+async function simpanCatatan(btn) {
+  const B = S.guru.data.butiran, teks = $('#catTeks').value;
+  sibuk(btn, true);
+  try {
+    const j = await panggil('catatan', { email: B.guru.e, bulan: B.julat.tempoh, teks });
+    B.catatan = (B.catatan || []).filter(c => c.bulan !== B.julat.tempoh);
+    if (j.catatan) B.catatan.push(j.catatan);
+    const row = S.data && S.data.baris.find(x => x.e === B.guru.e);
+    if (row && S.data.bulan.bulan === B.julat.tempoh) row.catatan = !!j.catatan;
+    toast(j.catatan ? 'Catatan disimpan.' : 'Catatan dipadam.');
+    lukisGuru();
+  } catch (e) { toast(e.message, 'no'); sibuk(btn, false); }
+}
+
+/* ---------- CSV ---------- */
+function csvBulan() {
+  const D = S.data, q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const hdr = ['Nama guru', 'Jawatan'];
+  IND.forEach(I => { hdr.push(I.n); hdr.push(I.n + ' (butiran)'); });
+  const rows = [hdr].concat(D.baris.map(b => {
+    const r = [b.n, b.jawatan || ''];
+    IND.forEach(I => { const v = nilai(b, I); r.push(!v ? '' : (v.p === undefined ? v.k : (v.p == null ? '' : v.p + '%'))); r.push(v ? v.t + (v.d ? '; ' + v.d : '') : ''); });
+    return r;
+  }));
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Prestasi_Guru_' + D.bulan.bulan + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('CSV dimuat turun.');
+}
+
+/* ---------- PDF ---------- */
+function muatSkrip(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Tidak dapat memuat pustaka PDF.')); document.head.appendChild(s); }); }
+async function sediaPdf() {
+  if (!window.html2canvas) await muatSkrip(H2C_CDN);
+  if (!(window.jspdf && window.jspdf.jsPDF)) await muatSkrip(JSPDF_CDN);
+}
+function potongHalaman(root, H) {
+  const pages = []; let y0 = 0;
+  for (let guard = 0; guard < 300; guard++) {
+    const rt = root.getBoundingClientRect().top, at = [];
+    const add = (el, keep, tag) => { const r = el.getBoundingClientRect(); at.push({ el, top: r.top - rt, bottom: r.bottom - rt, keep, tag }); };
+    for (const el of root.children) {
+      if (el.tagName === 'TABLE') { if (el.tHead) add(el.tHead, true, 'thead'); [...el.tBodies].forEach(tb => [...tb.rows].forEach(r => add(r, false, 'row'))); if (el.tFoot) add(el.tFoot, false, 'blk'); }
+      else add(el, el.tagName === 'H2' || el.classList.contains('ph'), 'blk');
+    }
+    const i0 = at.findIndex(a => a.top >= y0 - 1);
+    if (i0 < 0) break;
+    let j = i0;
+    while (j + 1 < at.length && at[j + 1].bottom <= y0 + H) j++;
+    if (j === at.length - 1) { pages.push({ y0, y1: at[j].bottom }); break; }
+    while (j > i0 && at[j].keep) j--;
+    pages.push({ y0, y1: at[j].bottom });
+    const nx = at[j + 1];
+    if (nx.tag === 'row') {
+      const tbl = nx.el.closest('table');
+      if (tbl.tHead) { const rep = tbl.tHead.rows[0].cloneNode(true); nx.el.parentNode.insertBefore(rep, nx.el); y0 = rep.getBoundingClientRect().top - root.getBoundingClientRect().top; }
+      else y0 = nx.top;
+    } else y0 = nx.top;
+  }
+  return pages;
+}
+let pdfSibuk = false;
+async function janaPdf(btn, tajuk, subtajuk, blok, namaFail, landskap) {
+  if (pdfSibuk) return;
+  pdfSibuk = true; sibuk(btn, true); toast('Menyediakan PDF, sila tunggu sebentar...');
+  const root = $('#pdfStage'), W = landskap ? 1060 : 718, H = landskap ? 690 : 1030, MM = (landskap ? 277 : 190) / W;
+  try {
+    await sediaPdf();
+    let body = `<div class="ph"><img src="${LOGO}" alt="" crossorigin="anonymous"><div><h1>${esc(tajuk)}</h1><p class="sb">${SEKOLAH} &middot; ${esc(subtajuk)} &middot; dijana ${esc(tarikhLabel(S.mula.hariIni))}</p></div></div>`;
+    blok.forEach(b => { if (b.h2) body += '<h2>' + esc(b.h2) + '</h2>'; body += b.html; });
+    root.innerHTML = body; root.style.width = W + 'px'; root.classList.add('on');
+    await Promise.all([...root.querySelectorAll('img')].map(im => new Promise(res => {
+      const t = setTimeout(() => { im.remove(); res(); }, 4000);
+      const x = new Image(); x.crossOrigin = 'anonymous';
+      x.onload = () => { try { const c = document.createElement('canvas'); c.width = x.naturalWidth; c.height = x.naturalHeight; c.getContext('2d').drawImage(x, 0, 0); im.src = c.toDataURL('image/png'); } catch (e) { im.remove(); } clearTimeout(t); res(); };
+      x.onerror = () => { im.remove(); clearTimeout(t); res(); };
+      x.src = im.getAttribute('src');
+    })));
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    await new Promise(r => setTimeout(r, 60));
+    const pages = potongHalaman(root, H);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: landskap ? 'landscape' : 'portrait', compress: true });
+    const lebar = landskap ? 277 : 190, tinggi = landskap ? 180 : 272, kakiY = landskap ? 203 : 290, kanan = landskap ? 287 : 200;
+    for (let i = 0; i < pages.length; i++) {
+      const pg = pages[i], hh = Math.max(4, Math.round(pg.y1 - pg.y0));
+      const cv = await window.html2canvas(root, { scale: 2.5, x: 0, y: Math.round(pg.y0), width: W, height: hh, windowWidth: W, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0 });
+      if (i > 0) pdf.addPage('a4', landskap ? 'landscape' : 'portrait');
+      let wm = lebar, hm = hh * MM; if (hm > tinggi) { wm = lebar * tinggi / hm; hm = tinggi; }
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 10, 10, wm, hm, undefined, 'FAST');
+      pdf.setFontSize(8); pdf.setTextColor(110);
+      pdf.text(SEKOLAH + '  |  ' + tajuk, 10, kakiY);
+      pdf.text('Muka surat ' + (i + 1) + ' / ' + pages.length, kanan, kakiY, { align: 'right' });
+      cv.width = cv.height = 0;
+    }
+    const nama = namaFail.replace(/[^\w\-]+/g, '_') + '.pdf';
+    pdf.save(nama);
+    toast('PDF dimuat turun: ' + nama);
+  } catch (e) { toast('PDF gagal dijana: ' + (e && e.message ? e.message : e), 'no'); }
+  finally { root.classList.remove('on'); root.innerHTML = ''; root.style.width = ''; pdfSibuk = false; sibuk(btn, false); }
+}
+function legendPdf() { const t = S.mula.tetapan; return `<p class="sb">Hijau ${t.hijau}% ke atas, kuning ${t.kuning}% hingga ${t.hijau - 1}%, merah bawah ${t.kuning}%. - bermaksud tiada data. ${esc(NOTA_RASMI)}</p>`; }
+function pdfBulan(btn) {
+  const D = S.data;
+  janaPdf(btn, 'Prestasi Bulanan Guru: ' + bulanLabel(D.bulan.bulan), `${D.baris.length} guru · ${D.bulan.hariSekolah} hari sekolah`,
+    [{ h2: '', html: legendPdf() + htmlJadual(true) }], 'Prestasi_Guru_' + D.bulan.bulan, true);
+}
+function htmlRingkasPdf(B) {
+  const tr = IND.map(I => { const v = nilai(B.jumlah, I); return `<tr><td>${esc(I.n)}</td><td>${!v ? '-' : (v.p === undefined ? v.k : `<span class="pv ${nada(v.p)}">${v.p == null ? '-' : v.p + '%'}</span>`)}</td><td style="text-align:left">${v ? esc(v.t + (v.d ? '. ' + v.d : '')) : 'Tiada data'}</td></tr>`; }).join('');
+  return `<table><thead><tr><th>Penunjuk</th><th>Nilai</th><th style="text-align:left">Butiran</th></tr></thead><tbody>${tr}</tbody></table>`;
+}
+function pdfButiran(btn, B, denganCatatan) {
+  const blok = [{ h2: 'Ringkasan penunjuk', html: legendPdf() + htmlRingkasPdf(B) }];
+  const ib = htmlIkutBulan(B, true);
+  if (ib) blok.push({ h2: 'Ikut bulan', html: ib });
+  if (denganCatatan) {
+    const c = B.catatan || [];
+    blok.push({ h2: 'Catatan pengetua', html: c.length ? c.map(x => `<div class="cat-p"><b>${esc(bulanLabel(x.bulan))}</b> (${esc(x.oleh)}): ${esc(x.teks)}</div>`).join('') : '<p>Tiada catatan.</p>' });
+    blok.push({ h2: '', html: `<div class="tt"><div>Tandatangan guru</div><div>Tandatangan Pengetua${S.guru && S.guru.data && S.guru.data.pengetua ? '<br>' + esc(S.guru.data.pengetua) : ''}</div></div>` });
+  }
+  janaPdf(btn, 'Prestasi Guru: ' + B.guru.n, `${tempohLabel(B.julat.tempoh)} · ${julatTeks(B)}`, blok, `Prestasi_${B.guru.n}_${tempohFail(B.julat.tempoh)}`, B.ikutBulan.length > 1);
+}
+
+/* ---------- peristiwa ---------- */
+function klik(e) {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  const x = b.dataset.x;
+  const menu = b.closest('details.lagi'); if (menu) menu.open = false;
+  if (x === 'cubaLagi') pergiTab(S.tab);
+  else if (x === 'segarHari') muatHari(true);
+  else if (x === 'segarBulan') muatBulan(true);
+  else if (x === 'bukaGuru') bukaGuru(b.dataset.e, S.bulan);
+  else if (x === 'balikSenarai') { S.guru = null; if (S.data && S.data.bulan.bulan === S.bulan) lukisBulan(); else muatBulan(); }
+  else if (x === 'segarGuru') bukaGuru(S.guru.email, S.guruTempoh);
+  else if (x === 'segarSaya') muatSaya();
+  else if (x === 'pdfBulan') pdfBulan($('details.lagi summary') || b);
+  else if (x === 'csvBulan') csvBulan();
+  else if (x === 'pdfGuru') pdfButiran(b, S.guru.data.butiran, true);
+  else if (x === 'pdfSaya') pdfButiran(b, S.saya.butiran, false);
+  else if (x === 'simpanCat') simpanCatatan(b);
+  else if (x === 'simpanTet') simpanTetapan(b);
+}
+function tukar(e) {
+  const t = e.target;
+  if (t.id === 'pBulan') { S.bulan = t.value; muatBulan(); }
+  else if (t.id === 'gTempoh') { S.guruTempoh = t.value; bukaGuru(S.guru.email, t.value); }
+  else if (t.id === 'sTempoh') { S.sayaTempoh = t.value; muatSaya(); }
+}
+document.addEventListener('click', e => { $$('details.lagi[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
+
+mula();
+})();
