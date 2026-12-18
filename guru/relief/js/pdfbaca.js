@@ -169,6 +169,21 @@ function readTeacherPage(pg, ctx) {
   return { name, times, cards };
 }
 
+/* Nama guru kelas daripada pengepala: hanya teks selepas "Class teacher :" pada item itu sendiri
+   (atau item terus di kanannya), bukan nama sekolah / kelas yang turut ada dalam pengepala. */
+const CT_RE = /(?:Class\s*teacher|Guru\s*kelas)\s*:?\s*/i;
+function classTeacherOf(head) {
+  const i = head.findIndex(t => CT_RE.test(t.s));
+  if (i < 0) return '';
+  const it = head[i];
+  let nm = it.s.slice(it.s.search(CT_RE)).replace(CT_RE, '').trim();
+  if (!nm) {
+    const nx = head.filter(t => t !== it && Math.abs(t.top - it.top) < 2 && t.x0 > it.x0).sort((a, b) => a.x0 - b.x0)[0];
+    nm = nx ? nx.s.trim() : '';
+  }
+  return nm.replace(/\s*(SEKOLAH\s+MENENGAH|SMK\s).*$/i, '').trim();
+}
+
 /* Halaman kelas -> kad ({d,p1,p2,subject,teachers[]}) */
 function readClassPage(pg, ctx) {
   const L = layoutPage(pg);
@@ -178,9 +193,7 @@ function readClassPage(pg, ctx) {
   // nama kelas: baris dengan saiz terbesar selepas tajuk sekolah (cth. "1 AMANAH")
   const sizes = uniq(head.map(t => Math.round(t.size * 10) / 10), 0.3).sort((a, b) => b - a);
   const nameTxt = head.filter(t => /^\d/.test(t.s) || sizes.length && t.size >= sizes[Math.min(1, sizes.length - 1)] - 0.3).sort((a, b) => a.x0 - b.x0);
-  const full = head.map(t => t.s).join(' ');
-  const mt = full.match(/Class teacher\s*:\s*(.+)$/i);
-  const classTeacher = mt ? mt[1].trim() : '';
+  const classTeacher = classTeacherOf(head);
   let name = '';
   const headN = norm(head.map(t => t.s).join(' '));
   const cand = ctx.classNames.filter(n => headN.indexOf(n) >= 0).sort((a, b) => b.length - a.length)[0];
@@ -222,12 +235,35 @@ function buildFromPdf(Parse, tpages, cpages, xl) {
   times.forEach((t, i) => { if (t) x.periods.push({ name: String(i + 1), short: String(i + 1), period: String(i + 1), starttime: t.start, endtime: t.end }); });
   if (!x.periods.length) rep.notes.push('Masa waktu tidak dapat dibaca daripada pengepala PDF.');
 
-  // guru kelas daripada PDF kelas
-  (cpages || []).forEach(cp => {
-    const c = cByName.get(N(cp.name));
-    const t = tByName.get(N(cp.classTeacher));
-    if (c && t) c.teacherid = t.id;
+  // guru kelas: lajur "Class teacher" dalam sheet Teachers xlsx (kod ringkas kelas), kemudian PDF kelas mengisi yang tiada
+  const tByShort = new Map(x.teachers.filter(t => t.short).map(t => [compact(t.short), t]));
+  const tByCompact = new Map(x.teachers.map(t => [compact(t.name), t]));
+  const cariGuru = nm => { const k = String(nm || '').trim(); if (!k) return null; return tByName.get(N(k)) || tByCompact.get(compact(k)) || tByShort.get(compact(k)) || null; };
+  const cariKelas = v => { const k = String(v || '').trim(); if (!k) return null; return cByShort.get(compact(k)) || cByName.get(N(k)) || x.classes.find(c => compact(c.name) === compact(k)) || null; };
+  const ctKey = xl.Teachers.rows.length ? Object.keys(xl.Teachers.rows[0]).find(k => /^\s*(class\s*teacher|guru\s*kelas)\s*$/i.test(k)) : null;
+  const dariXl = new Map();
+  if (ctKey) xl.Teachers.rows.filter(r => r['Name']).forEach(r => {
+    const v = String(r[ctKey] || '').trim(); if (!v) return;
+    const t = tByName.get(N(String(r['Name']).trim()));
+    v.split(/[,;]/).forEach(code => {
+      const c = cariKelas(code);
+      if (!c) { rep.notes.push('Guru kelas dalam xlsx: kelas "' + code.trim() + '" untuk ' + String(r['Name']).trim() + ' tidak ditemui'); return; }
+      if (t && !dariXl.has(c.id)) dariXl.set(c.id, t);
+    });
   });
+  const dariPdf = new Map();
+  (cpages || []).forEach(cp => {
+    const c = cByName.get(N(cp.name)); if (!c || !cp.classTeacher) return;
+    const t = cariGuru(cp.classTeacher);
+    if (t) dariPdf.set(c.id, t); else rep.notes.push('Guru kelas ' + c.name + ' dalam PDF ("' + cp.classTeacher + '") tiada dalam senarai guru xlsx');
+  });
+  x.classes.forEach(c => {
+    const a = dariXl.get(c.id), b = dariPdf.get(c.id);
+    if (a && b && a !== b) rep.classTeacherDiff.push(c.name + ': xlsx ' + a.name + ', PDF kelas ' + b.name + ' (xlsx digunakan)');
+    const t = a || b; if (t) c.teacherid = t.id;
+  });
+  rep.classTeacherCount = [x.classes.filter(c => c.teacherid).length, x.classes.length];
+  rep.classTeacherNone = x.classes.filter(c => !c.teacherid).map(c => c.name);
 
   // kolam kad guru
   const pool = {};
@@ -369,6 +405,12 @@ function pdfIssues(Parse, M, rep, cp) {
   const out = [];
   const add = (level, title, items) => out.push({ level, area: 'PDF', title, items: items || [] });
   if (rep.notes.length) add('warn', 'Masalah membaca PDF', rep.notes);
+  if (rep.classTeacherCount) {
+    const [n, all] = rep.classTeacherCount;
+    if (n === all && all) add('ok', 'Guru kelas dibaca: ' + n + '/' + all + ' kelas.', []);
+    else add('warn', 'Guru kelas dibaca: ' + n + '/' + all + ' kelas. Kelas tanpa guru kelas:', rep.classTeacherNone || []);
+  }
+  if (rep.classTeacherDiff && rep.classTeacherDiff.length) add('warn', rep.classTeacherDiff.length + ' guru kelas berbeza antara xlsx dan PDF kelas', rep.classTeacherDiff);
   if (rep.badLabels.length) add('warn', rep.badLabels.length + ' label kelas dalam PDF guru tidak dikenali', rep.badLabels);
   if (rep.leftoverTeacher.length) add('warn', rep.leftoverTeacher.length + ' kad dalam PDF guru tiada padanan dalam pelajaran xlsx (guru, kelas, subjek atau panjang waktu berbeza)', rep.leftoverTeacher);
   if (!cp) add('warn', 'PDF jadual kelas belum dimuat naik. Semakan antara jadual guru dan jadual kelas tidak dapat dibuat, dan pelajaran tanpa guru (cth. rehat kelas) tidak diletakkan.', []);

@@ -629,10 +629,19 @@ function gkNilai(x) {
   if (x.kelas in S.gkUbah) return S.gkUbah[x.kelas];
   return x.sumber === 'tetapan' ? [x.e || '-', x.e2 || ''] : ['', ''];
 }
+/** Amaran apabila kelas "ikut jadual waktu" tetapi jadual tidak memberi guru kelas. */
+function amaranJadual(U) {
+  const ikut = U.guruKelas.filter(x => x.t && x.sumber !== 'tetapan');
+  if (!ikut.length) return '';
+  const dapat = ikut.filter(x => x.sumber === 'jadual' && x.e).length;
+  if (dapat === ikut.length) return '';
+  if (!U.guruKelas.some(x => x.sumber === 'jadual')) return `<div class="msg amb">Jadual waktu dalam Jadual Relief belum ada guru kelas, jadi ${ikut.length} kelas yang "ikut jadual waktu" tiada guru kelas. Muat naik semula fail jadual (PDF jadual kelas dan Excel) dalam Jadual Relief, atau pilih guru kelas di bawah.</div>`;
+  return `<div class="msg amb">${ikut.length - dapat} daripada ${ikut.length} kelas yang "ikut jadual waktu" belum ada guru kelas yang sepadan dengan akaun portal. Pilih guru kelas bagi kelas itu di bawah.</div>`;
+}
 function htmlGuruKelas(j, U) {
   const pilihan = U.guru, opsi = (nilai) => pilihan.map(g => `<option value="${esc(g.e)}"${g.e === nilai ? ' selected' : ''}>${esc(g.n)}</option>`).join('');
   let h = `<div class="kad" style="margin-top:22px"><h3>Guru kelas ${j.tahunHc}</h3><p class="sub" style="margin-bottom:10px">Guru kelas 1 dan guru kelas 2 sama-sama boleh melihat keputusan kelas, menulis ulasan dan mencetak slip. Lalai diambil daripada lajur guru kelas dalam jadual waktu aSc. Tukar di sini, atau import senarai HEM di bawah.</p>
-     <div class="tbw"><table><thead><tr><th>Kelas</th><th>Guru kelas 1</th><th>Guru kelas 2</th><th>Sumber</th></tr></thead><tbody>${U.guruKelas.filter(x => x.t).sort((a, b) => susunK(a.kelas, b.kelas)).map(x => {
+     ${amaranJadual(U)}<div class="tbw"><table><thead><tr><th>Kelas</th><th>Guru kelas 1</th><th>Guru kelas 2</th><th>Sumber</th></tr></thead><tbody>${U.guruKelas.filter(x => x.t).sort((a, b) => susunK(a.kelas, b.kelas)).map(x => {
       const v = gkNilai(x), mati = !v[0] || v[0] === '-';
       return `<tr><td><b>${esc(x.kelas)}</b></td><td><select data-gk="${esc(x.kelas)}" data-gi="0"><option value="">Ikut jadual waktu${x.sumber === 'jadual' ? ' (' + esc(x.n || x.asc || 'tiada padanan') + ')' : ''}</option>${opsi(v[0])}<option value="-"${v[0] === '-' ? ' selected' : ''}>Tiada guru kelas</option></select></td><td><select data-gk="${esc(x.kelas)}" data-gi="1"${mati ? ' disabled' : ''}><option value="">Tiada</option>${opsi(v[1])}</select></td><td>${x.sumber === 'tetapan' ? '<span class="pill amb">ditetapkan</span>' : x.sumber === 'jadual' ? (x.e ? '<span class="pill ok">jadual</span>' : `<span class="pill">jadual: ${esc(x.asc)} tiada akaun</span>`) : '<span class="pill">tiada</span>'}</td></tr>`;
     }).join('')}</tbody></table></div>
@@ -674,7 +683,9 @@ function padanKelas(kod, kelas) {
   if (!n) return '';
   const sama = kelas.filter(k => normK(k) === n);
   if (sama.length === 1) return sama[0];
-  const m = n.match(/^([1-6])([A-Z])/);
+  // 4/5 SAINS, 4S, 5S ialah kelas yang sama dengan 4/5 AMANAH
+  const sains = n.match(/^([45])(SAINS?|S)$/);
+  const m = sains ? [n, sains[1], 'A'] : n.match(/^([1-6])([A-Z])/);
   if (!m) return '';
   const c = kelas.filter(k => { const x = normK(k).match(/^(?:T|TING(?:KATAN)?)?([1-6])([A-Z])/); return x && x[1] === m[1] && x[2] === m[2]; });
   return c.length === 1 ? c[0] : '';
