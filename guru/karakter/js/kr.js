@@ -16,7 +16,7 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
 
-const S = { mula: null, tab: 'kelas', sesi: '', kls: null, kelas: '', i: 0, ubah: {}, paparan: 'satu', rk: null, rkF: '', edit: null, cat: null, catKelas: '', catMurid: null };
+const S = { h: null, hv: 'saya', hF: null, hE: null, g: null, gBulan: '', gSel: null, mula: null, tab: 'kelas', sesi: '', kls: null, kelas: '', i: 0, ubah: {}, paparan: 'satu', rk: null, rkF: '', edit: null, cat: null, catKelas: '', catMurid: null };
 window.__kr = S;
 
 /* ---------- pelayan ---------- */
@@ -75,14 +75,14 @@ function bacaHash() {
   return o;
 }
 function tulisHash() {
-  const h = 't=' + S.tab + (S.sesi ? '&s=' + encodeURIComponent(S.sesi) : '') + (S.tab === 'kelas' && S.kelas ? '&k=' + encodeURIComponent(S.kelas) : '');
+  const h = 't=' + S.tab + (S.sesi ? '&s=' + encodeURIComponent(S.sesi) : '') + (S.tab === 'kelas' && S.kelas ? '&k=' + encodeURIComponent(S.kelas) : '') + (S.tab === 'harian' && S.hv !== 'saya' ? '&v=' + S.hv : '');
   try { history.replaceState(null, '', '#' + h); } catch (e) {}
 }
 function bolehTab(t) {
   if (!S.mula) return false;
   if (t === 'kelas') return S.mula.saya.urus || S.mula.kelasSaya.length > 0;
   if (t === 'ringkasan' || t === 'tetapan') return S.mula.saya.urus;
-  return t === 'catatan';
+  return t === 'catatan' || t === 'harian';
 }
 function terima(r) {
   S.mula = r;
@@ -102,25 +102,26 @@ async function mula() {
     const h = bacaHash();
     if (h.s) S.sesi = h.s;
     terima(await panggil('mula'));
-    S.tab = bolehTab('kelas') ? 'kelas' : 'catatan';
+    S.tab = bolehTab('kelas') ? 'kelas' : 'harian';
     if (h.t && bolehTab(h.t)) S.tab = h.t;
     if (h.k && S.tab === 'kelas') S.kelas = h.k;
+    if (h.v === 'grid' && S.tab === 'harian' && S.mula.saya.urus) S.hv = 'grid';
     $('#tabs').hidden = false;
     lukis();
   } catch (e) {
     $('#view').innerHTML = `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" onclick="location.reload()">Cuba lagi</button>`;
   }
 }
-function adaUbah() { return Object.keys(S.ubah).length > 0 || !!(S.edit && S.edit._ubah); }
+function adaUbah() { return Object.keys(S.ubah).length > 0 || !!(S.edit && S.edit._ubah) || !!(S.hF && S.hF.ubah) || !!(S.hE && S.hE._ubah); }
 function bolehTinggal() {
   if (!adaUbah()) return true;
   if (!confirm('Ada perubahan yang belum disimpan. Tinggalkan tanpa menyimpan?')) return false;
-  S.ubah = {}; if (S.edit) S.edit = null;
+  S.ubah = {}; if (S.edit) S.edit = null; S.hF = null; S.hE = null;
   return true;
 }
 function pergiTab(t) {
   if (t === S.tab || !bolehTinggal()) return;
-  S.tab = t;
+  S.tab = t; S.hF = null;
   $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
   lukis(); window.scrollTo(0, 0);
 }
@@ -131,6 +132,7 @@ function lukis() {
   else if (S.tab === 'catatan') lukisCatatan();
   else if (S.tab === 'ringkasan') lukisRingkasan();
   else if (S.tab === 'tetapan') lukisTetapan();
+  else if (S.tab === 'harian') lukisHarian();
 }
 function htmlAmaran() { return (S.mula.amaran || []).map(a => `<div class="msg amb">${esc(a)}</div>`).join(''); }
 function htmlSesi(id) {
@@ -585,6 +587,332 @@ document.addEventListener('change', e => {
   else ubahTet(t);
 });
 
-window.__krUji = { cadangan, namaPendek, htmlSlip };
+/* ---------- Pelaksanaan harian (laporan sesi pagi) ---------- */
+const HARI_N = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+const H_CATATAN_MAKS = 300, H_NILAI_MAKS = 5, GAMBAR_PX = 1024;
+const hariSenarai = L => L.map(n => HARI_N[n]).join(', ');
+function htmlHNav() {
+  if (!S.h || !S.h.urus) return '';
+  const b = (v, t) => `<button class="btn s${S.hv === v ? ' b' : ''}" type="button" data-x="hView" data-v="${v}">${t}</button>`;
+  return `<div class="alat">${b('saya', 'Tugasan saya')}${b('grid', 'Pantau kelas')}${b('tet', 'Tetapan harian')}</div>`;
+}
+function htmlStatusH(r, lewat) {
+  if (!r) return `<span class="pill ${lewat ? 'merah' : 'amb'}">${lewat ? 'Belum diisi (lewat)' : 'Belum diisi'}</span>`;
+  if (r.status === 'ya') return `<span class="pill ok">Dilaksanakan</span>${r.lewat ? ' <span class="pill">Diisi lewat</span>' : ''}`;
+  return `<span class="pill merah">Tidak dilaksanakan</span>${r.sebab ? ' <span class="pill">' + esc(r.sebab) + '</span>' : ''}`;
+}
+async function lukisHarian(paksa) {
+  if (paksa || !S.h) {
+    $('#view').innerHTML = '<div class="muat"><span class="spin"></span>Memuatkan pelaksanaan harian...</div>';
+    try { S.h = (await panggil('harian')).harian; }
+    catch (e) { $('#view').innerHTML = `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="hMuat">Cuba lagi</button>`; return; }
+  }
+  if (!S.h.urus && S.hv !== 'saya') S.hv = 'saya';
+  if (S.hF) return lukisBorangH();
+  if (S.hv === 'grid') return lukisGridH();
+  if (S.hv === 'tet') return lukisTetH();
+  const H = S.h, k = H.konfig;
+  let h = `<h2>Pelaksanaan harian</h2><p class="sub">Laporan ringkas setiap sesi Pembentukan Karakter (${esc(k.masa)} hingga ${esc(k.tamat)}, ${esc(hariSenarai(k.hari))}) sebagai bukti pelaksanaan. Kelas anda diambil daripada jadual waktu aSc pada waktu itu; jika ada relief yang diterbitkan, guru relief yang mengisi.</p>`;
+  h += htmlHNav();
+  if (!k.mula) {
+    h += `<div class="msg amb">Laporan pelaksanaan harian belum bermula. ${H.urus ? 'Tetapkan tarikh mula dalam Tetapan harian. Tiada tugasan atau peringatan dihantar sebelum itu.' : 'Penyelaras belum menetapkan tarikh mula.'}</div>`;
+    return void ($('#view').innerHTML = h);
+  }
+  if (!H.jadual) {
+    h += `<div class="msg amb">Jadual waktu aSc belum dimuat naik dalam Jadual Relief, jadi sistem belum tahu guru bagi setiap kelas.${H.urus ? ' Penyelaras masih boleh mengisi laporan dalam Pantau kelas.' : ''}</div>`;
+    return void ($('#view').innerHTML = h);
+  }
+  if (!H.waktu) h += `<div class="msg amb">Tiada waktu dalam jadual aSc yang meliputi ${esc(k.masa)}. Semak masa sesi dalam Tetapan harian.</div>`;
+  else h += `<p class="lemah" style="margin:-6px 0 12px">Waktu ${H.waktu.n} dalam jadual aSc (${esc(H.waktu.mula)} hingga ${esc(H.waktu.tamat)}). Mula ${esc(tkh(k.mula))}.</p>`;
+  if (!H.sekolah) h += `<div class="msg">Hari ini bukan hari sesi Pembentukan Karakter.</div>`;
+  if (!H.tugas.length) return void ($('#view').innerHTML = h + '<div class="kosong">Tiada kelas Pembentukan Karakter untuk anda dalam 10 hari sesi yang lepas.</div>');
+  const kum = {};
+  H.tugas.forEach(x => { (kum[x.t] = kum[x.t] || []).push(x); });
+  Object.keys(kum).sort().reverse().forEach(t => {
+    h += `<div class="grp">${esc(kum[t][0].hari)}, ${esc(tkh(t))}${t === H.hariIni ? ' &middot; hari ini' : ''}</div><div class="kg">`;
+    kum[t].forEach(x => {
+      h += `<button class="kk hk${x.r ? '' : ' belum'}" type="button" data-x="hBuka" data-t="${esc(x.t)}" data-k="${esc(x.kelas)}"><b>${esc(x.kelas)}${x.relief ? ' <span class="pill">Relief</span>' : ''}</b>
+        <span class="m">${htmlStatusH(x.r, x.lewat)}</span><span class="m">${x.r ? (x.r.status === 'ya' ? esc(x.r.aktiviti) + ' &middot; ' + x.r.nilai.length + ' nilai' : 'Diisi oleh ' + esc(x.r.oleh)) : 'Tekan untuk mengisi'}</span></button>`;
+    });
+    h += '</div>';
+  });
+  $('#view').innerHTML = h;
+}
+function namaNilaiH(id) { for (const t of S.h.teras) for (const v of t.nilai) if (v.id === id) return v.nama; return id; }
+function bukaBorangH(t, kelas, r, dari) {
+  r = r || null;
+  S.hF = { t, kelas, dari: dari || 'saya', r, status: r ? r.status : '', nilai: r ? r.nilai.slice() : [], aktiviti: r ? r.aktiviti : '', sebab: r ? r.sebab : '',
+    catatan: r ? r.catatan : '', hadir: r && r.hadir !== '' ? String(r.hadir) : '', adaGambar: !!(r && r.gambar), gambarBaru: '', buangGambar: false, ubah: false };
+  lukisBorangH(); window.scrollTo(0, 0);
+}
+function lukisBorangH() {
+  const F = S.hF, H = S.h, x = H.tugas.find(y => y.t === F.t && y.kelas === F.kelas);
+  let h = `<div class="alat"><button class="btn s" type="button" data-x="hTutup">&lsaquo; ${F.dari === 'grid' ? 'Pantau kelas' : 'Tugasan saya'}</button><span class="sp"></span></div>
+    <h2>${esc(F.kelas)}</h2><p class="sub">${esc(HARI_N[new Date(F.t + 'T00:00:00Z').getUTCDay()])}, ${esc(tkh(F.t))} &middot; ${esc(H.konfig.masa)} hingga ${esc(H.konfig.tamat)}${x && x.relief ? ' &middot; relief' : ''}</p>`;
+  if (F.dari === 'grid') h += '<div class="msg">Anda mengisi sebagai penyelaras. Nama anda direkodkan sebagai pengisi.</div>';
+  if (F.r) h += `<div class="msg ok">Sudah diisi oleh ${esc(F.r.oleh)} pada ${esc(tkh(String(F.r.masa).slice(0, 10)))} ${esc(String(F.r.masa).slice(11, 16))}. Anda boleh mengemas kini.</div>`;
+  else if (x && x.lewat) h += '<div class="msg amb">Laporan ini sudah melepasi tempoh mengisi dan akan ditanda sebagai diisi lewat.</div>';
+  h += `<div class="kad hf"><label class="f">Adakah sesi dilaksanakan?</label><div class="sk hs"><button type="button" data-x="hStatus" data-v="ya" aria-pressed="${F.status === 'ya'}">Dilaksanakan</button><button type="button" data-x="hStatus" data-v="tidak" aria-pressed="${F.status === 'tidak'}">Tidak dilaksanakan</button></div>`;
+  if (F.status === 'tidak') {
+    h += `<label class="f" for="hSebab" style="margin-top:14px">Sebab</label><select id="hSebab"><option value="">Pilih sebab</option>${H.sebab.map(s => `<option${s === F.sebab ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>`;
+  } else if (F.status === 'ya') {
+    h += `<label class="f" style="margin-top:14px">Nilai yang diterapkan <span class="lemah" id="hNb">(${F.nilai.length} / ${H_NILAI_MAKS})</span></label>`;
+    H.teras.forEach(t => {
+      h += `<div class="teras"><h4>${esc(t.nama)}</h4><div class="chips">${t.nilai.map(v => `<button type="button" data-x="hNilai" data-v="${esc(v.id)}" aria-pressed="${F.nilai.includes(v.id)}">${esc(v.nama)}</button>`).join('')}</div></div>`;
+    });
+    h += `<div class="baris"><div style="flex:1;min-width:200px"><label class="f" for="hAkt">Aktiviti</label><select id="hAkt"><option value="">Pilih aktiviti</option>${H.aktiviti.map(s => `<option${s === F.aktiviti ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
+      <div><label class="f" for="hHadir">Murid hadir (pilihan)</label><input id="hHadir" type="number" min="0" max="80" inputmode="numeric" value="${esc(F.hadir)}" style="width:120px"></div></div>`;
+  }
+  if (F.status) {
+    h += `<label class="f" for="hCat" style="margin-top:14px">Catatan ${F.status === 'tidak' && F.sebab === 'Lain-lain' ? '(wajib untuk Lain-lain)' : '(pilihan)'}</label><textarea id="hCat" maxlength="${H_CATATAN_MAKS}" placeholder="${F.status === 'ya' ? 'Contoh: Murid berkongsi pengalaman membantu keluarga.' : 'Sebab ringkas'}">${esc(F.catatan)}</textarea><div class="lemah" id="hCn">${F.catatan.length} / ${H_CATATAN_MAKS}</div>`;
+    h += `<label class="f" style="margin-top:14px">Gambar bukti (pilihan, satu gambar)</label><div class="gb">`;
+    if (F.gambarBaru) h += `<img src="${F.gambarBaru}" alt="Gambar baharu"><button class="btn s no" type="button" data-x="hBuangBaru">Buang gambar ini</button>`;
+    else if (F.adaGambar && !F.buangGambar) h += `<span class="pill ok">Gambar sudah dimuat naik</span><button class="btn s" type="button" data-x="hLihatG" data-t="${esc(F.t)}" data-k="${esc(F.kelas)}">Lihat</button><button class="btn s no" type="button" data-x="hBuangG">Buang</button><label class="btn s">Tukar<input type="file" accept="image/*" id="hFail" hidden></label>`;
+    else h += `<label class="btn s">Pilih gambar<input type="file" accept="image/*" id="hFail" hidden></label>${F.buangGambar ? '<span class="lemah">Gambar lama akan dibuang semasa disimpan.</span>' : '<span class="lemah">Gambar dikecilkan secara automatik sebelum dihantar.</span>'}`;
+    h += '</div>';
+  }
+  h += `<div class="alat" style="margin:16px 0 0"><span class="sp"></span><button class="btn b" type="button" data-x="hSimpan"${F.status ? '' : ' disabled'}>Simpan laporan</button></div></div>`;
+  h += '<div id="hGb"></div>';
+  $('#view').innerHTML = h;
+}
+function kecilkanGambar(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        const s = Math.min(1, GAMBAR_PX / Math.max(im.naturalWidth, im.naturalHeight));
+        const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let q = 0.8, d = c.toDataURL('image/jpeg', q);
+        while (d.length > 1400000 && q > 0.35) { q -= 0.15; d = c.toDataURL('image/jpeg', q); }
+        URL.revokeObjectURL(url); res(d);
+      } catch (e) { rej(e); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Fail ini bukan gambar yang boleh dibaca.')); };
+    im.src = url;
+  });
+}
+async function simpanH(b) {
+  const F = S.hF;
+  if (F.status === 'tidak' && !F.sebab) return void toast('Pilih sebab dahulu.', 'no');
+  if (F.status === 'tidak' && F.sebab === 'Lain-lain' && !F.catatan.trim()) return void toast('Tulis sebab ringkas dalam catatan.', 'no');
+  if (F.status === 'ya' && !F.nilai.length) return void toast('Pilih sekurang-kurangnya satu nilai.', 'no');
+  if (F.status === 'ya' && !F.aktiviti) return void toast('Pilih jenis aktiviti.', 'no');
+  sibuk(b, true);
+  try {
+    const d = { tarikh: F.t, kelas: F.kelas, status: F.status, catatan: F.catatan.trim() };
+    if (F.status === 'ya') Object.assign(d, { nilai: F.nilai, aktiviti: F.aktiviti, hadir: F.hadir });
+    else d.sebab = F.sebab;
+    if (F.gambarBaru) d.gambar = F.gambarBaru; else if (F.buangGambar) d.buangGambar = true;
+    const r = await panggil('simpanHarian', d);
+    const x = S.h.tugas.find(y => y.t === F.t && y.kelas === F.kelas); if (x) x.r = r.rekod;
+    const dari = F.dari; S.hF = null;
+    if (dari === 'grid') { S.g = null; S.gSel = { k: d.kelas, t: d.tarikh }; }
+    toast('Laporan pelaksanaan disimpan'); lukisHarian();
+  } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
+}
+async function lihatGambarH(b) {
+  sibuk(b, true);
+  try {
+    const r = await panggil('gambarHarian', { tarikh: b.dataset.t, kelas: b.dataset.k });
+    const d = $('#hGb'); if (d) { d.innerHTML = `<div class="kad gbz"><img src="${r.data}" alt="Gambar pelaksanaan ${esc(b.dataset.k)}"><button class="btn s" type="button" data-x="hTutupG">Tutup gambar</button></div>`; d.scrollIntoView && d.scrollIntoView({ block: 'nearest' }); }
+  } catch (e) { toast(e.message, 'no'); }
+  sibuk(b, false);
+}
+
+/* --- Pantau kelas (penyelaras) --- */
+async function lukisGridH(paksa) {
+  if (!S.gBulan) S.gBulan = S.h.hariIni.slice(0, 7);
+  if (paksa || !S.g || S.g.bulan !== S.gBulan) {
+    $('#view').innerHTML = '<div class="muat"><span class="spin"></span>Memuatkan rekod pelaksanaan...</div>';
+    try { S.g = (await panggil('gridHarian', { bulan: S.gBulan })).grid; }
+    catch (e) { $('#view').innerHTML = htmlHNav() + `<div class="msg no">${esc(e.message)}</div>`; return; }
+  }
+  const G = S.g;
+  let h = `<h2>Pantau pelaksanaan</h2><p class="sub">Rekod setiap kelas bagi bulan dipilih. &#10003; dilaksanakan, &#10007; tidak dilaksanakan, &ndash; belum diisi, R relief. Tekan petak untuk butiran atau untuk mengisi bagi pihak guru.</p>${htmlHNav()}`;
+  h += `<div class="alat"><input type="month" id="gBulan" value="${esc(G.bulan)}" aria-label="Bulan"><span class="sp"></span><button class="btn" type="button" data-x="gMuat">Muat semula</button><button class="btn emas" type="button" data-x="gPdf">PDF bulanan</button><button class="btn" type="button" data-x="gCsv">CSV</button></div>`;
+  if (!G.konfig.mula) return void ($('#view').innerHTML = h + '<div class="msg amb">Tetapkan tarikh mula dalam Tetapan harian dahulu.</div>');
+  if (!G.jadual) h += '<div class="msg amb">Jadual waktu aSc belum dimuat naik, jadi guru bagi setiap kelas belum diketahui.</div>';
+  if (!G.hari.length) return void ($('#view').innerHTML = h + '<div class="kosong">Tiada hari sesi dalam bulan ini.</div>');
+  const tot = G.kelas.reduce((a, k) => { const j = G.kelasJ[k]; return { j: a.j + j.j, ya: a.ya + j.ya, tidak: a.tidak + j.tidak, belum: a.belum + j.belum }; }, { j: 0, ya: 0, tidak: 0, belum: 0 });
+  h += `<div class="ringkas"><div><b>${G.hari.length}</b><span>hari sesi</span></div><div><b>${tot.ya}</b><span>dilaksanakan</span></div><div><b>${tot.tidak}</b><span>tidak dilaksanakan</span></div><div><b>${tot.belum}</b><span>belum diisi</span></div><div><b>${tot.j ? Math.round(tot.ya * 100 / tot.j) : 0}%</b><span>kadar pelaksanaan</span></div></div>`;
+  h += htmlGridJadual(G, false);
+  h += '<div id="gDet"></div>';
+  h += `<h3 style="margin-top:18px">Mengikut guru</h3><div class="tbw"><table><thead><tr><th>Guru</th><th class="c">Sesi</th><th class="c">Dilaksanakan</th><th class="c">Tidak</th><th class="c">Belum diisi</th><th class="c">Kadar</th></tr></thead><tbody>${G.guru.map(g => `<tr><td class="nm">${esc(g.n)}</td><td class="c">${g.j}</td><td class="c">${g.ya}</td><td class="c">${g.tidak}</td><td class="c${g.belum ? ' merahT' : ''}">${g.belum}</td><td class="c"><b>${g.j ? Math.round(g.ya * 100 / g.j) : 0}%</b></td></tr>`).join('') || '<tr><td colspan="6" class="lemah">Tiada rekod lagi.</td></tr>'}</tbody></table></div>`;
+  $('#view').innerHTML = h;
+  if (S.gSel) lukisDetG();
+}
+function simbolH(c) { return !c ? '' : c.s === 'ya' ? '&#10003;' : c.s === 'tidak' ? '&#10007;' : '&ndash;'; }
+function htmlGridJadual(G, cetak) {
+  let h = `<div class="${cetak ? '' : 'tbw '}gh"><table class="gridH"><thead><tr><th>Kelas</th>${G.hari.map(d => `<th class="c"><span>${esc(d.hari.slice(0, 3))}</span>${Number(d.t.slice(8))}</th>`).join('')}<th class="c">&#10003;</th><th class="c">%</th></tr></thead><tbody>`;
+  G.kelas.forEach(k => {
+    const j = G.kelasJ[k];
+    h += `<tr><td class="nm">${esc(k)}</td>${G.hari.map(d => {
+      const c = G.sel[k][d.t], cls = !c ? (d.depan ? 'dp' : '') : c.s, pilih = S.gSel && S.gSel.k === k && S.gSel.t === d.t;
+      const isi = simbolH(c) + (c && c.rl ? '<sup>R</sup>' : '');
+      return cetak ? `<td class="c ${cls}">${isi}</td>` : `<td class="c ${cls}${pilih ? ' pilih' : ''}"><button type="button" data-x="gSel" data-k="${esc(k)}" data-t="${esc(d.t)}"${d.depan ? ' disabled' : ''} aria-label="${esc(k + ' ' + d.t)}">${isi || '&nbsp;'}</button></td>`;
+    }).join('')}<td class="c">${j.ya}/${j.j}</td><td class="c"><b>${j.j ? Math.round(j.ya * 100 / j.j) + '%' : '-'}</b></td></tr>`;
+  });
+  return h + '</tbody></table></div>';
+}
+function lukisDetG() {
+  const d = $('#gDet'); if (!d || !S.gSel) return;
+  const G = S.g, c = G.sel[S.gSel.k] && G.sel[S.gSel.k][S.gSel.t], r = c && c.r;
+  let h = `<div class="kad det"><div class="alat" style="margin:0 0 8px"><h3 style="margin:0">${esc(S.gSel.k)}, ${esc(tkh(S.gSel.t))}</h3><span class="sp"></span><button class="btn s" type="button" data-x="gTutup">Tutup</button></div>`;
+  h += `<p style="margin:0 0 6px">Guru: <b>${esc(c && c.g.length ? c.g.join(', ') : 'tiada dalam jadual')}</b>${c && c.rl ? ' <span class="pill">Relief</span>' : ''}</p>`;
+  h += `<p style="margin:0 0 6px">${htmlStatusH(r, false)}</p>`;
+  if (r) {
+    if (r.status === 'ya') h += `<p style="margin:0 0 6px">Nilai: ${esc(r.nilai.map(namaNilaiH).join(', '))}<br>Aktiviti: ${esc(r.aktiviti)}${r.hadir !== '' ? ' &middot; ' + esc(r.hadir) + ' murid hadir' : ''}</p>`;
+    if (r.catatan) h += `<p style="margin:0 0 6px">Catatan: ${esc(r.catatan)}</p>`;
+    h += `<p class="lemah" style="margin:0 0 8px">Diisi oleh ${esc(r.oleh)} pada ${esc(tkh(String(r.masa).slice(0, 10)))} ${esc(String(r.masa).slice(11, 16))}${r.lewat ? ' (lewat)' : ''}</p>`;
+  }
+  h += `<div class="alat" style="margin:0">${r && r.gambar ? `<button class="btn s" type="button" data-x="hLihatG" data-t="${esc(S.gSel.t)}" data-k="${esc(S.gSel.k)}">Lihat gambar</button>` : ''}<button class="btn s b" type="button" data-x="gIsi">${r ? 'Kemas kini bagi pihak guru' : 'Isi bagi pihak guru'}</button></div><div id="hGb"></div></div>`;
+  d.innerHTML = h;
+}
+function csvGridH() {
+  const G = S.g, rows = [['Tarikh', 'Hari', 'Kelas', 'Guru', 'Relief', 'Status', 'Sebab', 'Nilai', 'Aktiviti', 'Murid hadir', 'Catatan', 'Diisi oleh', 'Masa diisi', 'Lewat']];
+  G.hari.forEach(d => G.kelas.forEach(k => {
+    const c = G.sel[k][d.t]; if (!c) return;
+    const r = c.r || {};
+    rows.push([d.t, d.hari, k, c.g.join(' / '), c.rl ? 'Ya' : '', c.s === 'ya' ? 'Dilaksanakan' : c.s === 'tidak' ? 'Tidak dilaksanakan' : 'Belum diisi', r.sebab || '',
+      (r.nilai || []).map(namaNilaiH).join('; '), r.aktiviti || '', r.hadir ?? '', r.catatan || '', r.oleh || '', r.masa || '', r.lewat ? 'Ya' : '']);
+  }));
+  simpanCsv('Pelaksanaan_karakter_' + G.bulan + '.csv', rows);
+}
+function namaBulan(b) { const [y, m] = b.split('-').map(Number); return ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'][m - 1] + ' ' + y; }
+function htmlPdfGrid(G, logo, bah, bil) {
+  const tot = G.kelas.reduce((a, k) => { const j = G.kelasJ[k]; return { j: a.j + j.j, ya: a.ya + j.ya, tidak: a.tidak + j.tidak, belum: a.belum + j.belum }; }, { j: 0, ya: 0, tidak: 0, belum: 0 });
+  const kep = `<div class="ph"><img src="${logo}" alt=""><div><div class="s-sek">${SEKOLAH}</div><h1>LAPORAN PELAKSANAAN PEMBENTUKAN KARAKTER</h1><div class="sb">${esc(namaBulan(G.bulan))} &middot; ${esc(G.konfig.masa)} hingga ${esc(G.konfig.tamat)} (${esc(hariSenarai(G.konfig.hari))})${bil > 1 ? ' &middot; muka surat ' + (bah + 1) + ' / ' + bil : ''}</div></div></div>`;
+  if (bah === 0) {
+    return `<div class="slipL">${kep}<p class="sb">${G.hari.length} hari sesi &middot; ${tot.ya} dilaksanakan, ${tot.tidak} tidak dilaksanakan, ${tot.belum} belum diisi &middot; kadar pelaksanaan ${tot.j ? Math.round(tot.ya * 100 / tot.j) : 0}%</p>${htmlGridJadual(G, true)}
+      <p class="sb" style="margin-top:6px">&#10003; dilaksanakan &middot; &#10007; tidak dilaksanakan &middot; &ndash; belum diisi &middot; R guru relief &middot; petak kosong: tiada kelas dalam jadual pada waktu itu.</p>
+      ${bil === 1 ? htmlTtH(G) : ''}</div>`;
+  }
+  return `<div class="slipL">${kep}<h2>Mengikut guru</h2><table><thead><tr><th>Guru</th><th>Sesi</th><th>Dilaksanakan</th><th>Tidak</th><th>Belum diisi</th><th>Kadar</th></tr></thead><tbody>${G.guru.map(g => `<tr><td>${esc(g.n)}</td><td>${g.j}</td><td>${g.ya}</td><td>${g.tidak}</td><td>${g.belum}</td><td>${g.j ? Math.round(g.ya * 100 / g.j) : 0}%</td></tr>`).join('')}</tbody></table>${htmlTtH(G)}</div>`;
+}
+function htmlTtH(G) {
+  return `<div class="s-tt"><div><div class="s-gs"></div><b>${esc(S.mula.saya.nama)}</b><span>Disediakan oleh (penyelaras)</span></div><div><div class="s-gs"></div><b>${esc(G.pengetua || '')}</b><span>Disahkan oleh (Pengetua)</span></div><div><div class="s-gs"></div><b>&nbsp;</b><span>Tarikh</span></div></div>`;
+}
+async function pdfGridH(btn) {
+  if (pdfSibuk) return;
+  const G = S.g;
+  pdfSibuk = true; sibuk(btn, true);
+  const t0 = toast('Menyediakan PDF bulanan...'), root = $('#pdfStage');
+  try {
+    await sediaPdf();
+    const logo = await logoData();
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    root.className = 'on slipM landskap';
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'landscape', compress: true });
+    const bil = G.guru.length ? 2 : 1;
+    for (let i = 0; i < bil; i++) {
+      root.innerHTML = htmlPdfGrid(G, logo || LOGO, i, bil);
+      if (!logo) root.querySelectorAll('img').forEach(im => im.remove());
+      await new Promise(r => setTimeout(r, 20));
+      const el = root.firstElementChild, hh = Math.max(794, el.scrollHeight);
+      const cv = await window.html2canvas(el, { scale: 2, width: 1123, height: hh, windowWidth: 1123, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0 });
+      if (i > 0) pdf.addPage('a4', 'landscape');
+      const tinggi = Math.min(210, 297 * hh / 1123), lebar = tinggi < 210 ? 297 : 297 * 794 / hh;
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, lebar, tinggi, undefined, 'FAST');
+      cv.width = cv.height = 0;
+    }
+    const nama = 'Pelaksanaan_karakter_' + G.bulan + '.pdf';
+    pdf.save(nama); toast('PDF dimuat turun: ' + nama);
+  } catch (e) { toast('PDF gagal dijana: ' + (e && e.message ? e.message : e), 'no'); }
+  finally { if (t0) t0.remove(); root.className = ''; root.innerHTML = ''; pdfSibuk = false; sibuk(btn, false); }
+}
+
+/* --- Tetapan harian (penyelaras) --- */
+function lukisTetH() {
+  const k = S.h.konfig;
+  if (!S.hE) S.hE = { mula: k.mula, hari: k.hari.slice(), masa: k.masa, tamat: k.tamat, tingkatan: k.tingkatan.slice(), tenggang: k.tenggang, tiada: k.tiada.map(x => ({ t: x.t, sebab: x.sebab })), _ubah: false };
+  const E = S.hE;
+  let h = `<h2>Tetapan pelaksanaan harian ${S.mula.tahun}</h2><p class="sub">Sistem mencari waktu dalam jadual aSc yang meliputi masa mula sesi, kemudian menugaskan guru yang mengajar setiap kelas pada waktu itu. Relief yang diterbitkan menggantikan guru asal.</p>${htmlHNav()}`;
+  if (!k.mula) h += '<div class="msg amb">Laporan harian belum bermula. Tiada tugasan atau peringatan sehingga tarikh mula ditetapkan dan disimpan.</div>';
+  h += `<div class="tet ted"><div class="kad"><h3>Tarikh dan masa</h3><div class="baris">
+    <div><label class="f" for="eMula">Tarikh mula</label><input type="date" id="eMula" data-eh="mula" value="${esc(E.mula)}"></div>
+    <div><label class="f" for="eMasa">Masa mula</label><input type="time" id="eMasa" data-eh="masa" value="${esc(E.masa)}"></div>
+    <div><label class="f" for="eTamat">Masa tamat</label><input type="time" id="eTamat" data-eh="tamat" value="${esc(E.tamat)}"></div>
+    <div><label class="f" for="eTg">Tempoh mengisi (hari sesi)</label><input type="number" id="eTg" data-eh="tenggang" min="0" max="10" value="${esc(E.tenggang)}" style="width:110px"></div></div>
+    <p class="lemah" style="margin:8px 0 0">Laporan yang diisi selepas tempoh ini ditanda lewat. Guru boleh mengisi sehingga 31 hari ke belakang; selepas itu hanya penyelaras.</p></div>`;
+  h += `<div class="kad"><h3>Hari sesi</h3><div class="baris">${[1, 2, 3, 4, 5].map(d => `<label class="cb"><input type="checkbox" data-eh="hari" value="${d}"${E.hari.includes(d) ? ' checked' : ''}> ${HARI_N[d]}</label>`).join('')}</div></div>`;
+  h += `<div class="kad"><h3>Tingkatan terlibat</h3><div class="baris">${[1, 2, 3, 4, 5, 6].map(t => `<label class="cb"><input type="checkbox" data-eh="tk" value="${t}"${E.tingkatan.includes(t) ? ' checked' : ''}> ${namaT(t)}</label>`).join('')}</div></div>`;
+  h += `<div class="kad"><h3>Tarikh tiada sesi</h3><p class="lemah" style="margin:0 0 8px">Cuti, peperiksaan, hari sukan atau program sekolah. Tiada tugasan pada tarikh ini.</p>`;
+  E.tiada.forEach((x, i) => { h += `<div class="row"><input type="date" data-eht="t" data-i="${i}" value="${esc(x.t)}" aria-label="Tarikh" style="flex:none"><input data-eht="sebab" data-i="${i}" value="${esc(x.sebab)}" maxlength="60" placeholder="Sebab, contohnya Hari Sukan" aria-label="Sebab"><button class="btn s no" type="button" data-x="hBuangTiada" data-i="${i}">Buang</button></div>`; });
+  h += `<button class="btn s" type="button" data-x="hTambahTiada">Tambah tarikh</button></div>`;
+  h += `<div class="melekat"><button class="btn b" type="button" data-x="hSimpanTet">Simpan tetapan harian</button><button class="btn" type="button" data-x="hBatalTet">Batal perubahan</button>${E._ubah ? '<span class="tanda">Ada perubahan belum disimpan</span>' : ''}</div></div>`;
+  $('#view').innerHTML = h;
+}
+async function simpanTetH(b) {
+  const E = S.hE;
+  if (E.tiada.some(x => !x.t)) return void toast('Isi tarikh bagi setiap baris tiada sesi, atau buang baris kosong.', 'no');
+  sibuk(b, true);
+  try {
+    await panggil('tetapanHarian', { konfig: { mula: E.mula, hari: E.hari, masa: E.masa, tamat: E.tamat, tingkatan: E.tingkatan, tenggang: Number(E.tenggang), tiada: E.tiada } });
+    S.hE = null; S.g = null;
+    toast('Tetapan harian disimpan'); lukisHarian(true);
+  } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
+}
+function ubahTetH(t) {
+  if (!S.hE) return false;
+  const E = S.hE;
+  if (t.dataset.eh === 'hari') E.hari = $$('[data-eh="hari"]').filter(c => c.checked).map(c => Number(c.value));
+  else if (t.dataset.eh === 'tk') E.tingkatan = $$('[data-eh="tk"]').filter(c => c.checked).map(c => Number(c.value));
+  else if (t.dataset.eh) E[t.dataset.eh] = t.value;
+  else if (t.dataset.eht) E.tiada[Number(t.dataset.i)][t.dataset.eht] = t.value;
+  else return false;
+  E._ubah = true; return true;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  const x = b.dataset.x;
+  if (x === 'hMuat') lukisHarian(true);
+  else if (x === 'hView') { if (!bolehTinggal()) return; S.hv = b.dataset.v; S.hF = null; tulisHash(); lukisHarian(); }
+  else if (x === 'hBuka') { const y = S.h.tugas.find(z => z.t === b.dataset.t && z.kelas === b.dataset.k); bukaBorangH(b.dataset.t, b.dataset.k, y && y.r, 'saya'); }
+  else if (x === 'hTutup') { if (!bolehTinggal()) return; S.hF = null; lukisHarian(); }
+  else if (x === 'hStatus') { S.hF.status = b.dataset.v; S.hF.ubah = true; lukisBorangH(); }
+  else if (x === 'hNilai') {
+    const F = S.hF, v = b.dataset.v, i = F.nilai.indexOf(v);
+    if (i >= 0) F.nilai.splice(i, 1);
+    else { if (F.nilai.length >= H_NILAI_MAKS) return void toast('Pilih paling banyak ' + H_NILAI_MAKS + ' nilai.', 'no'); F.nilai.push(v); }
+    F.ubah = true; b.setAttribute('aria-pressed', F.nilai.includes(v));
+    const n = $('#hNb'); if (n) n.textContent = '(' + F.nilai.length + ' / ' + H_NILAI_MAKS + ')';
+  }
+  else if (x === 'hBuangBaru') { S.hF.gambarBaru = ''; lukisBorangH(); }
+  else if (x === 'hBuangG') { S.hF.buangGambar = true; S.hF.ubah = true; lukisBorangH(); }
+  else if (x === 'hLihatG') lihatGambarH(b);
+  else if (x === 'hTutupG') { const d = $('#hGb'); if (d) d.innerHTML = ''; }
+  else if (x === 'hSimpan') simpanH(b);
+  else if (x === 'gMuat') lukisGridH(true);
+  else if (x === 'gCsv') csvGridH();
+  else if (x === 'gPdf') pdfGridH(b);
+  else if (x === 'gSel') { S.gSel = { k: b.dataset.k, t: b.dataset.t }; $$('table.gridH td.pilih').forEach(c => c.classList.remove('pilih')); b.parentElement.classList.add('pilih'); lukisDetG(); }
+  else if (x === 'gTutup') { S.gSel = null; $$('table.gridH td.pilih').forEach(c => c.classList.remove('pilih')); $('#gDet').innerHTML = ''; }
+  else if (x === 'gIsi') { const c = S.g.sel[S.gSel.k][S.gSel.t]; bukaBorangH(S.gSel.t, S.gSel.k, c && c.r, 'grid'); }
+  else if (x === 'hTambahTiada') { S.hE.tiada.push({ t: '', sebab: '' }); S.hE._ubah = true; lukisTetH(); }
+  else if (x === 'hBuangTiada') { S.hE.tiada.splice(Number(b.dataset.i), 1); S.hE._ubah = true; lukisTetH(); }
+  else if (x === 'hSimpanTet') simpanTetH(b);
+  else if (x === 'hBatalTet') { S.hE = null; lukisTetH(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target, F = S.hF;
+  if (F && t.id === 'hCat') { F.catatan = t.value; F.ubah = true; const n = $('#hCn'); if (n) n.textContent = t.value.length + ' / ' + H_CATATAN_MAKS; }
+  else if (F && t.id === 'hHadir') { F.hadir = t.value; F.ubah = true; }
+  else if (S.tab === 'harian' && S.hv === 'tet') ubahTetH(t);
+});
+document.addEventListener('change', async e => {
+  const t = e.target, F = S.hF;
+  if (F && t.id === 'hSebab') { F.sebab = t.value; F.ubah = true; lukisBorangH(); }
+  else if (F && t.id === 'hAkt') { F.aktiviti = t.value; F.ubah = true; }
+  else if (F && t.id === 'hFail' && t.files && t.files[0]) {
+    try { F.gambarBaru = await kecilkanGambar(t.files[0]); F.buangGambar = false; F.ubah = true; lukisBorangH(); }
+    catch (err) { toast(err.message || 'Gambar tidak dapat dibaca.', 'no'); }
+  }
+  else if (t.id === 'gBulan' && /^\d{4}-\d{2}$/.test(t.value)) { S.gBulan = t.value; S.gSel = null; lukisGridH(); }
+  else if (S.tab === 'harian' && S.hv === 'tet') ubahTetH(t);
+});
+
+window.__krUji = { cadangan, namaPendek, htmlSlip, htmlPdfGrid };
 document.addEventListener('DOMContentLoaded', mula);
 })();

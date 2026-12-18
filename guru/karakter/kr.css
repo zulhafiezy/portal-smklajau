@@ -189,3 +189,38 @@ table.grid td.c select.ubah{border-color:var(--biru2);box-shadow:0 0 0 1px var(-
 #pdfStage .slip .s-kr td.l{text-align:left}
 #pdfStage .slip .s-kr tr.tr td{background:#eef1f8;font-weight:800;color:#0a1438;text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
 #pdfStage .slip .s-kr td.on{font-size:15px;font-weight:800;color:#21409a}
+/* ===== Pelaksanaan harian ===== */
+.pill.merah{background:var(--nobg);color:var(--no);border-color:transparent}
+.kk.hk.belum{border-color:color-mix(in srgb,var(--amb) 55%,var(--garis))}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--garis);background:var(--kad2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--teks)}
+.chips button[aria-pressed=true]{background:var(--biru);border-color:var(--biru);color:#fff}
+.sk.hs button{font-size:14px;padding:8px 14px}
+.hf textarea{width:100%;min-height:80px;resize:vertical;padding:9px 11px;border:1px solid var(--garis);border-radius:11px;background:var(--kad2);font:14px/1.5 inherit;color:inherit}
+.hf .teras{margin:0 0 10px}
+.gb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gb img{max-width:220px;max-height:160px;border-radius:10px;border:1px solid var(--garis)}
+.gbz img{max-width:100%;border-radius:12px;display:block;margin:0 0 8px}
+.gh{margin-bottom:12px}
+table.gridH th.c span{display:block;font-size:9.5px;font-weight:600}
+table.gridH td.c{padding:0;min-width:30px}
+table.gridH td.c button{width:100%;min-height:32px;border:0;background:none;cursor:pointer;font-weight:800;font-size:14px;color:inherit}
+table.gridH td.c button:disabled{cursor:default}
+table.gridH td.ya{background:var(--okbg);color:var(--ok)}table.gridH td.tidak{background:var(--nobg);color:var(--no)}table.gridH td.belum{background:var(--ambbg);color:var(--amb)}
+table.gridH td.dp{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--kad2) 5px 10px)}
+table.gridH td.pilih{outline:2px solid var(--biru2);outline-offset:-2px}
+table.gridH sup{font-size:9px;margin-left:1px}
+td.merahT{color:var(--no);font-weight:800}
+.det p{font-size:14px}
+#pdfStage.landskap{width:1123px}
+#pdfStage .slipL{width:1123px;min-height:794px;padding:34px 40px 28px;box-sizing:border-box;background:#fff;color:#111;font:11px/1.4 "Plus Jakarta Sans",Arial,sans-serif;display:flex;flex-direction:column}
+#pdfStage .slipL .s-sek{font-size:11px;font-weight:800;letter-spacing:.06em;color:#21409a}
+#pdfStage .slipL table.gridH th,#pdfStage .slipL table.gridH td{padding:3px 2px;font-size:10px}
+#pdfStage .slipL table.gridH td:first-child{padding:3px 6px;white-space:nowrap;text-align:left}
+#pdfStage .slipL table.gridH td.ya{background:#e5f6ec;color:#0e7a45;font-weight:800}
+#pdfStage .slipL table.gridH td.tidak{background:#fdebef;color:#b3123f;font-weight:800}
+#pdfStage .slipL table.gridH td.belum{background:#fff4da;color:#8a5a00}
+#pdfStage .slipL table.gridH th span{display:block;font-size:8px}
+#pdfStage .slipL .s-tt{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:auto;padding-top:26px}
+#pdfStage .slipL .s-tt div{display:flex;flex-direction:column;font-size:11px}
+#pdfStage .slipL .s-gs{border-bottom:1px solid #333;height:40px;margin-bottom:5px}
+#pdfStage .slipL .s-tt span{color:#555}
