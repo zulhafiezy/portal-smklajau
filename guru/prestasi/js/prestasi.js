@@ -209,7 +209,7 @@ function lukisHari() {
 async function muatBulan(segar) {
   muatan('Mengira prestasi ' + tempohLabel(S.bulan) + '...');
   try {
-    const j = await panggil('bulan', { tempoh: S.bulan, segar: !!segar });
+    const j = await panggil('bulan', { tempoh: S.bulan, bulan: S.bulan, segar: !!segar });
     S.data = j; if (S.tab === 'guru' && !S.guru) lukisBulan();
   } catch (e) { if (S.tab === 'guru') ralat(e); }
 }
@@ -402,7 +402,8 @@ function lukisTetapan() {
     <div class="had"><div><label class="f" for="tHijau">Hijau jika sekurang-kurangnya (%)</label><input id="tHijau" type="number" min="1" max="100" value="${t.hijau}"></div>
     <div><label class="f" for="tKuning">Kuning jika sekurang-kurangnya (%)</label><input id="tKuning" type="number" min="1" max="100" value="${t.kuning}"></div></div></div>`;
   const wj = t.wajaran || {}, kunciW = Object.keys(m.skorNama || wj);
-  h += `<div class="kad"><h3>Wajaran skor keseluruhan</h3><p class="sub">Wajaran menentukan berapa banyak setiap penunjuk menyumbang kepada skor keseluruhan guru. Jumlah mesti 100. Letak 0 untuk tidak mengira sesuatu penunjuk.</p>
+  if (!t.wajaran) h += `<div class="kad"><h3>Wajaran skor keseluruhan</h3><div class="msg amb" style="margin:0">Pelayan portal belum dikemas kini untuk skor keseluruhan. Minta super admin deploy Prestasi.gs terkini.</div></div>`;
+  else h += `<div class="kad"><h3>Wajaran skor keseluruhan</h3><p class="sub">Wajaran menentukan berapa banyak setiap penunjuk menyumbang kepada skor keseluruhan guru. Jumlah mesti 100. Letak 0 untuk tidak mengira sesuatu penunjuk.</p>
     <p class="sub">Cadangan sistem dikira daripada 3 bulan terkini yang sudah tamat dan ada data sekurang-kurangnya 10 guru. Penunjuk yang direkod oleh lebih ramai guru, dan yang lebih membezakan prestasi antara guru, diberi wajaran lebih. Cadangan tidak digunakan sehingga anda tekan Guna cadangan dan Simpan tetapan.</p>
     <div class="tbw"><table class="pr kecil wj"><thead><tr><th>Penunjuk</th><th class="c">Wajaran</th><th class="c">Cadangan</th><th>Sebab cadangan</th></tr></thead><tbody>${kunciW.map(k => `<tr><td class="nm">${esc(namaSkor(k))}</td><td class="c"><input class="wjI" data-k="${k}" type="number" min="0" max="100" step="5" value="${wj[k] ?? 0}" aria-label="Wajaran ${esc(namaSkor(k))}"></td><td class="c wjC" data-k="${k}">...</td><td class="wjS" data-k="${k}"></td></tr>`).join('')}
     <tr class="jum"><td class="nm">Jumlah</td><td class="c" id="wjJum"></td><td class="c" id="wjCJum"></td><td></td></tr></tbody></table></div>
@@ -416,8 +417,7 @@ function lukisTetapan() {
   h += `<div class="melekat"><button class="btn b" type="button" data-x="simpanTet">Simpan tetapan</button></div>`;
   $('#view').innerHTML = h;
   kiraJumWj();
-  if (S.cadang) lukisCadang();
-  muatCadang();
+  if (t.wajaran) { if (S.cadang) lukisCadang(); muatCadang(); }
   if (S.padan) lukisPadan();
   muatPadan();
 }
