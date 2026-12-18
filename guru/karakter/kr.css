@@ -287,3 +287,17 @@ tr.notaR td{background:var(--kad2)}
  .sk.n button{width:42px;height:40px}
  details.lagi .menu{right:auto;left:0}
 }
+/* Senarai laporan harian dan PDF laporan (v4) */
+table.slT td.al{white-space:nowrap;text-align:right}
+table.slT tr.buka>td{background:var(--kad2)}
+table.slT .det{padding:4px 2px;font-size:14px}
+table.slT .det .tbw{margin:6px 0}
+#pdfStage .slipH .s-info td:first-child{width:110px}
+#pdfStage .slipH .s-info td{font-size:13.5px;vertical-align:top}
+#pdfStage .slip .s-kr th{font-size:10px;line-height:1.25}
+#pdfStage .slip .s-kr td{font-size:12.5px;padding:5px 7px}
+.slip .s-ulk{min-height:0}
+.slip .s-gbr{flex:1;min-height:220px;border:1px solid #cfd5e6;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:4px 0 0;background:#f7f8fc}
+.slip .s-gbr img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.slip .s-gbr span{color:#777;font-size:13px}
+.slip .s-gbr + .s-tt{padding-top:18px}

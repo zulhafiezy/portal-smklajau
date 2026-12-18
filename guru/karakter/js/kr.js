@@ -22,7 +22,8 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
 
 const S = { mula: null, tab: 'harian', sesi: '', kls: null, kelas: '', i: 0, ubah: {}, paparan: 'satu', rk: null, rkF: '', edit: null,
-  h: null, hF: null, g: null, gBulan: '', gSel: null, pv: 'laksana' };
+  h: null, hF: null, g: null, gBulan: '', gSel: null, pv: 'laksana',
+  hv: '', sl: null, slBulan: '', slF: { kelas: '', status: '', guru: '' }, slBuka: '' };
 window.__kr = S;
 /* ---------- pelayan ---------- */
 function keRuangGuru() { try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {} location.replace('../'); }
@@ -35,7 +36,7 @@ async function panggil(aksi, data) {
   try { j = await r.json(); } catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Cuba lagi.'); }
   if (!j.ok) {
     if (j.kod === 'perlu_masuk' || j.kod === 'tidak_aktif') { keRuangGuru(); throw Object.assign(new Error(j.mesej || 'Sila log masuk.'), { kod: j.kod }); }
-    if (j.kod === 'tiada_karakter' || (j.kod === 'tiada_tindakan' && aksi === 'mula')) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Laporan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
+    if (j.kod === 'tiada_karakter' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || aksi === 'senaraiHarian'))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Laporan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
     throw Object.assign(new Error(j.mesej || 'Ralat pelayan.'), { kod: j.kod });
   }
   return j;
@@ -82,7 +83,7 @@ function bacaHash() {
 }
 function tulisHash() {
   const h = 't=' + S.tab + (S.sesi && (S.tab === 'kelas' || (S.tab === 'pantau' && S.pv === 'laporan')) ? '&s=' + encodeURIComponent(S.sesi) : '')
-    + (S.tab === 'kelas' && S.kelas ? '&k=' + encodeURIComponent(S.kelas) : '') + (S.tab === 'pantau' ? '&v=' + S.pv : '');
+    + (S.tab === 'kelas' && S.kelas ? '&k=' + encodeURIComponent(S.kelas) : '') + (S.tab === 'pantau' ? '&v=' + S.pv : '') + (S.tab === 'harian' && S.hv ? '&v=' + S.hv : '');
   try { history.replaceState(null, '', '#' + h); } catch (e) {}
 }
 function bolehTab(t) {
@@ -122,7 +123,8 @@ async function mula() {
     terima(await panggil('mula'));
     S.tab = 'harian';
     if (x.t && bolehTab(x.t)) S.tab = x.t;
-    if (S.tab === 'pantau') S.pv = x.v === 'laporan' ? 'laporan' : 'laksana';
+    if (S.tab === 'pantau') S.pv = x.v === 'laporan' || x.v === 'senarai' ? x.v : 'laksana';
+    if (S.tab === 'harian' && x.v === 'senarai') { if (S.mula.saya.urus) { S.tab = 'pantau'; S.pv = 'senarai'; } else S.hv = 'senarai'; }
     if (h.k && S.tab === 'kelas') S.kelas = h.k;
     $('#tabs').hidden = false;
     lukis();
@@ -139,7 +141,7 @@ function bolehTinggal() {
 }
 function pergiTab(t) {
   if (t === S.tab || !bolehTinggal()) return;
-  S.tab = t; S.hF = null; S.gSel = null;
+  S.tab = t; S.hF = null; S.gSel = null; S.hv = '';
   lukis(); window.scrollTo(0, 0);
 }
 function lukis() {
@@ -416,11 +418,12 @@ async function slipPdf(btn, hanya) {
 /* ---------- Pantau (penyelaras) ---------- */
 function htmlPNav() {
   const b = (v, t) => `<button type="button" data-x="pView" data-v="${v}" aria-pressed="${S.pv === v}">${t}</button>`;
-  return `<div class="seg" role="group" aria-label="Paparan pantau">${b('laksana', 'Laporan harian')}${b('laporan', 'Laporan murid')}</div>`;
+  return `<div class="seg" role="group" aria-label="Paparan pantau">${b('laksana', 'Laporan harian')}${b('laporan', 'Laporan murid')}${b('senarai', 'Senarai laporan')}</div>`;
 }
 function lukisPantau(paksa) {
   if (S.hF) return lukisBorangH();
   if (S.pv === 'laporan') return lukisRingkasan(paksa);
+  if (S.pv === 'senarai') return lukisSenarai(paksa);
   return lukisGridH(paksa);
 }
 async function lukisRingkasan(paksa) {
@@ -656,11 +659,14 @@ async function lukisHarian(paksa) {
     catch (e) { $('#view').innerHTML = `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="hMuat">Cuba lagi</button>`; return; }
   }
   if (S.hF) return lukisBorangH();
+  if (S.hv === 'senarai') return lukisSenarai(paksa);
   const H = S.h, k = H.konfig, nm = k.nilaiMaks || 3;
   let h = htmlIntro('Laporan harian', `Sesi ${esc(k.masa)} hingga ${esc(k.tamat)} (${esc(hariSenarai(k.hari))}). Isi pelaksanaan dan beri skor murid bagi nilai yang diterapkan.`,
     `<p>Kelas anda diambil daripada jadual waktu aSc pada waktu sesi. Jika ada relief yang diterbitkan, guru relief yang mengisi.</p>
      <p>Pilih paling banyak ${nm} nilai, kemudian beri skor 1 hingga ${skalaN()} kepada setiap murid yang hadir. Tekan Semua ${tahapLalai()} untuk memberi tahap yang sama kepada semua murid, kemudian tukar yang berbeza. Tandakan Tidak hadir bagi murid yang tiada. Skor ini menjadi tahap cadangan dalam laporan murid.</p>
-     <p>Laporan yang diisi selepas ${esc(k.tenggang)} hari sesi ditanda lewat. Guru boleh mengisi sehingga 31 hari ke belakang.</p>`);
+     <p>Laporan yang diisi selepas ${esc(k.tenggang)} hari sesi ditanda lewat. Guru boleh mengisi sehingga 31 hari ke belakang.</p>
+     <p>Tekan Laporan yang dihantar untuk melihat laporan yang sudah diisi dan memuat turun PDF.</p>`);
+  h += `<div class="alat"><span class="sp"></span><button class="btn s" type="button" data-x="hSenarai">Laporan yang dihantar</button></div>`;
   if (!k.mula) {
     h += `<div class="msg amb">Laporan harian belum bermula. ${H.urus ? 'Tetapkan tarikh mula dalam tab Tetapan. Tiada tugasan atau peringatan dihantar sebelum itu.' : 'Penyelaras belum menetapkan tarikh mula.'}</div>`;
     return void ($('#view').innerHTML = h);
@@ -698,7 +704,7 @@ function lukisBorangH() {
   let h = `<div class="alat"><button class="btn s" type="button" data-x="hTutup">&lsaquo; ${F.dari === 'grid' ? 'Pantau' : 'Laporan harian'}</button><span class="sp"></span></div>
     <h2>${esc(F.kelas)}</h2><p class="sub">${esc(F.hari)}, ${esc(tkh(F.t))} &middot; ${esc(H.konfig.masa)} hingga ${esc(H.konfig.tamat)}${F.relief ? ' &middot; relief' : ''}${F.dari === 'grid' && F.guru.length ? ' &middot; guru ' + esc(F.guru.join(', ')) : ''}</p>`;
   if (F.dari === 'grid') h += '<div class="msg">Anda mengisi sebagai penyelaras. Nama anda direkodkan sebagai pengisi.</div>';
-  if (F.r) h += `<div class="msg ok">Sudah diisi oleh ${esc(F.r.oleh)} pada ${esc(tkh(String(F.r.masa).slice(0, 10)))} ${esc(String(F.r.masa).slice(11, 16))}. Anda boleh mengemas kini.</div>`;
+  if (F.r) h += `<div class="msg ok">Sudah diisi oleh ${esc(F.r.oleh)} pada ${esc(tkh(String(F.r.masa).slice(0, 10)))} ${esc(String(F.r.masa).slice(11, 16))}. Anda boleh mengemas kini. <button class="btn s" type="button" data-x="hPdf" style="margin-left:6px">PDF laporan ini</button></div>`;
   else if (F.lewat) h += '<div class="msg amb">Laporan ini sudah melepasi tempoh mengisi dan akan ditanda sebagai diisi lewat.</div>';
   h += `<div class="kad hf"><label class="f">Adakah sesi dilaksanakan?</label><div class="sk hs"><button type="button" data-x="hStatus" data-v="ya" aria-pressed="${F.status === 'ya'}">Ya, dilaksanakan</button><button type="button" data-x="hStatus" data-v="tidak" aria-pressed="${F.status === 'tidak'}">Tidak</button></div>`;
   if (F.status === 'tidak') {
@@ -788,7 +794,7 @@ async function simpanH(b) {
   try {
     const r = await panggil('simpanHarian', d);
     const x = S.h.tugas.find(y => y.t === F.t && y.kelas === F.kelas); if (x) x.r = r.rekod;
-    const dari = F.dari; S.hF = null;
+    const dari = F.dari; S.hF = null; S.sl = null;
     if (dari === 'grid') { S.g = null; S.gSel = { k: d.kelas, t: d.tarikh }; }
     S.kls = null; S.rk = null;
     toast('Laporan harian disimpan'); lukis();
@@ -827,6 +833,215 @@ async function lihatGambarH(b) {
     const d = $('#hGb'); if (d) { d.innerHTML = `<div class="kad gbz"><img src="${r.data}" alt="Gambar pelaksanaan ${esc(b.dataset.k)}"><button class="btn s" type="button" data-x="hTutupG">Tutup gambar</button></div>`; d.scrollIntoView && d.scrollIntoView({ block: 'nearest' }); }
   } catch (e) { toast(e.message, 'no'); }
   sibuk(b, false);
+}
+
+/* ---------- Senarai laporan yang dihantar + PDF bukti pelaksanaan ---------- */
+const SL_BAHAGIAN = 60;
+function slKunci(x) { return x.t + '|' + x.kelas; }
+function slBulanLalai() { return (S.mula.hari || '').slice(0, 7); }
+async function muatSenarai(paksa) {
+  const bulan = S.slBulan || slBulanLalai();
+  if (paksa || !S.sl || S.sl.bulan !== bulan) {
+    const r = await panggil('senaraiHarian', { bulan });
+    if (!r.senarai) throw new Error(MSG_PELAYAN);
+    S.sl = r.senarai; S.slBulan = S.sl.bulan;
+  }
+  return S.sl;
+}
+function slTapis() {
+  const F = S.slF;
+  return S.sl.rekod.filter(x => (!F.kelas || x.kelas === F.kelas) && (!F.status || x.r.status === F.status) && (!F.guru || x.guru.includes(F.guru) || x.r.oleh === F.guru));
+}
+function slGuruSemua() {
+  const s = new Set(); S.sl.rekod.forEach(x => { x.guru.forEach(n => s.add(n)); if (x.r.oleh) s.add(x.r.oleh); });
+  return [...s].sort((a, b) => a.localeCompare(b));
+}
+/** Kiraan murid pada setiap tahap bagi setiap nilai. */
+function ringkasSkor(x) {
+  const n = skalaN(), sk = x.r.skor || {}, out = [];
+  (x.r.nilai || []).forEach(v => {
+    const c = new Array(n).fill(0);
+    Object.keys(sk).forEach(m => { const l = Number(sk[m][v]); if (l >= 1 && l <= n) c[l - 1]++; });
+    const j = c.reduce((a, b) => a + b, 0), atas = n >= 2 ? c[n - 1] + c[n - 2] : c[n - 1];
+    out.push({ v, c, j, pc: j ? Math.round(atas * 100 / j) : null });
+  });
+  return out;
+}
+function slHadir(x) {
+  const th = x.r.th || [];
+  if (x.r.status !== 'ya') return '';
+  const bil = x.bil || 0, hadir = x.r.hadir !== '' && x.r.hadir != null ? Number(x.r.hadir) : bil - th.length;
+  return bil ? `${hadir} / ${bil} murid hadir` : `${hadir} murid hadir`;
+}
+function htmlSkorRingkas(x) {
+  const sk = K().skala, R = ringkasSkor(x);
+  if (!R.length) return '';
+  return `<div class="tbw"><table><thead><tr><th class="nm">Nilai</th>${sk.map((s, i) => `<th class="c" title="${esc(s)}">${i + 1}</th>`).join('')}<th class="c">Murid</th><th class="c">Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>${R.map(o => `<tr><td class="nm">${esc(namaNilai(o.v))}</td>${o.c.map(n => `<td class="c">${n || '-'}</td>`).join('')}<td class="c">${o.j}</td><td class="c"><b>${o.pc == null ? '-' : o.pc + '%'}</b></td></tr>`).join('')}</tbody></table></div>`;
+}
+function htmlSlDet(x) {
+  const r = x.r, th = r.th || [];
+  let h = '<div class="det">';
+  if (r.status === 'ya') {
+    h += `<p style="margin:0 0 6px">Nilai: <b>${esc(r.nilai.map(namaNilai).join(', '))}</b><br>Aktiviti: ${esc(r.aktiviti)} &middot; ${esc(slHadir(x))}</p>`;
+    if (th.length) h += `<p style="margin:0 0 6px">Tidak hadir: ${esc(th.join(', '))}</p>`;
+    h += htmlSkorRingkas(x);
+  } else h += `<p style="margin:0 0 6px">Sebab: ${esc(r.sebab || '-')}</p>`;
+  if (r.catatan) h += `<p style="margin:8px 0 6px">Catatan: ${esc(r.catatan)}</p>`;
+  h += `<p class="lemah" style="margin:8px 0">Diisi oleh ${esc(r.oleh)} pada ${esc(tkh(String(r.masa).slice(0, 10)))} ${esc(String(r.masa).slice(11, 16))}${r.lewat ? ' (lewat)' : ''}</p>`;
+  h += `<div class="alat" style="margin:0">${r.gambar ? `<button class="btn s" type="button" data-x="hLihatG" data-t="${esc(x.t)}" data-k="${esc(x.kelas)}">Lihat gambar</button>` : '<span class="lemah">Tiada gambar</span>'}<button class="btn s b" type="button" data-x="slPdf1" data-key="${esc(slKunci(x))}">PDF laporan ini</button></div><div id="hGb"></div></div>`;
+  return h;
+}
+async function lukisSenarai(paksa) {
+  const pantau = S.tab === 'pantau';
+  const kep = pantau
+    ? htmlIntro('Pantau', 'Semua laporan harian yang dihantar. Muat turun PDF sebagai bukti pelaksanaan.', '<p>Tapis mengikut kelas, status atau guru, kemudian pilih PDF bukti dalam menu Lagi. Fail mengandungi jadual bulanan (jika semua kelas), indeks laporan, dan satu muka surat bagi setiap laporan dengan gambar. Fail besar dipecahkan kepada bahagian ' + SL_BAHAGIAN + ' laporan.</p>') + htmlPNav()
+    : `<div class="alat"><button class="btn s" type="button" data-x="hKembali">&lsaquo; Laporan harian</button></div>` + htmlIntro('Laporan yang dihantar', S.sl && !S.sl.urus ? 'Laporan yang anda isi atau dijadualkan untuk anda, dan laporan kelas anda sebagai guru kelas.' : 'Laporan harian yang sudah dihantar.', '');
+  if (paksa || !S.sl || S.sl.bulan !== (S.slBulan || slBulanLalai())) {
+    $('#view').innerHTML = kep + '<div class="muat"><span class="spin"></span>Memuatkan laporan...</div>';
+    try { await muatSenarai(paksa); }
+    catch (e) { $('#view').innerHTML = kep + `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="slMuat">Cuba lagi</button>`; return; }
+  }
+  const D = S.sl, F = S.slF, kelas = [...new Set(D.rekod.map(x => x.kelas))], guru = slGuruSemua();
+  if (F.kelas && !kelas.includes(F.kelas)) F.kelas = '';
+  if (F.guru && !guru.includes(F.guru)) F.guru = '';
+  const L = slTapis(), ya = L.filter(x => x.r.status === 'ya').length;
+  let h = kep + `<div class="alat">
+    <input type="month" id="slBulan" value="${esc(D.bulan)}" aria-label="Bulan">
+    ${kelas.length > 1 ? `<select id="slKelas" aria-label="Kelas"><option value="">Semua kelas</option>${kelas.map(k => `<option${k === F.kelas ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>` : ''}
+    <select id="slStatus" aria-label="Status"><option value="">Semua status</option><option value="ya"${F.status === 'ya' ? ' selected' : ''}>Dilaksanakan</option><option value="tidak"${F.status === 'tidak' ? ' selected' : ''}>Tidak dilaksanakan</option></select>
+    ${guru.length > 1 ? `<select id="slGuru" aria-label="Guru"><option value="">Semua guru</option>${guru.map(g => `<option${g === F.guru ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}
+    <span class="sp"></span>${htmlLagi(`<button type="button" data-x="slPdf"${L.length ? '' : ' disabled'}>PDF bukti (${L.length} laporan)</button><button type="button" data-x="slCsv"${L.length ? '' : ' disabled'}>Muat turun CSV</button><button type="button" data-x="slMuat">Muat semula</button>`)}</div>`;
+  h += `<p class="lemah" style="margin:-4px 0 10px">${L.length} laporan &middot; ${ya} dilaksanakan, ${L.length - ya} tidak dilaksanakan</p>`;
+  if (!L.length) { $('#view').innerHTML = h + `<div class="kosong">Tiada laporan dihantar bagi ${esc(namaBulan(D.bulan))}${F.kelas || F.status || F.guru ? ' dengan tapisan ini' : ''}.</div>`; return; }
+  h += '<div class="tbw"><table class="slT"><thead><tr><th class="nm">Laporan</th><th>Guru</th><th>Status</th><th></th></tr></thead><tbody>';
+  L.forEach(x => {
+    const k = slKunci(x), buka = S.slBuka === k;
+    h += `<tr${buka ? ' class="buka"' : ''}><td class="nm"><b>${esc(x.kelas)}</b><span class="lemah" style="display:block">${esc(x.hari)}, ${esc(tkh(x.t))}</span></td><td>${esc(x.guru.join(', ') || x.r.oleh)}${x.relief ? ' <span class="pill">Relief</span>' : ''}</td><td>${htmlStatusH(x.r)}</td>
+      <td class="c al"><button class="btn s" type="button" data-x="slLihat" data-key="${esc(k)}" aria-expanded="${buka}">${buka ? 'Tutup' : 'Lihat'}</button> <button class="btn s" type="button" data-x="slPdf1" data-key="${esc(k)}">PDF</button></td></tr>`;
+    if (buka) h += `<tr class="notaR"><td colspan="4">${htmlSlDet(x)}</td></tr>`;
+  });
+  h += '</tbody></table></div>';
+  $('#view').innerHTML = h;
+}
+function csvSenarai() {
+  const L = slTapis();
+  const rows = [['Tarikh', 'Hari', 'Kelas', 'Guru', 'Relief', 'Status', 'Sebab', 'Nilai', 'Aktiviti', 'Murid hadir', 'Jumlah murid', 'Tidak hadir', 'Purata skor', 'Catatan', 'Diisi oleh', 'Masa diisi', 'Lewat', 'Gambar']];
+  L.forEach(x => {
+    const r = x.r, R = ringkasSkor(x);
+    const pur = R.map(o => { const t = o.c.reduce((a, n, i) => a + n * (i + 1), 0); return namaNilai(o.v) + ' ' + (o.j ? (t / o.j).toFixed(1) : '-'); }).join('; ');
+    rows.push([x.t, x.hari, x.kelas, x.guru.join(' / '), x.relief ? 'Ya' : '', r.status === 'ya' ? 'Dilaksanakan' : 'Tidak dilaksanakan', r.sebab || '',
+      (r.nilai || []).map(namaNilai).join('; '), r.aktiviti || '', r.status === 'ya' ? (r.hadir ?? '') : '', x.bil || '', (r.th || []).join('; '), pur, r.catatan || '', r.oleh || '', r.masa || '', r.lewat ? 'Ya' : '', r.gambar ? 'Ada' : '']);
+  });
+  simpanCsv(failNama('Laporan_harian_karakter_' + S.sl.bulan + (S.slF.kelas ? '_' + S.slF.kelas : '')) + '.csv', rows);
+}
+
+/* ---- PDF ---- */
+function htmlPdfLaporan(x, logo, gambar) {
+  const r = x.r, sk = K().skala, kf = (S.sl && S.sl.konfig) || (S.h && S.h.konfig) || {}, th = r.th || [];
+  const baris = (a, b) => `<tr><td>${a}</td><td>${b}</td></tr>`;
+  let info = baris('Kelas', `<b>${esc(x.kelas)}</b>`) + baris('Tarikh', `${esc(x.hari)}, ${esc(tkh(x.t))}${kf.masa ? ' &middot; ' + esc(kf.masa) + ' hingga ' + esc(kf.tamat) : ''}`)
+    + baris('Guru', esc(x.guru.join(', ') || r.oleh) + (x.relief ? ' (guru relief)' : ''))
+    + baris('Status', r.status === 'ya' ? '<b>Dilaksanakan</b>' : `<b>Tidak dilaksanakan</b>${r.sebab ? ': ' + esc(r.sebab) : ''}`);
+  if (r.status === 'ya') {
+    info += baris('Nilai', esc(r.nilai.map(namaNilai).join(', '))) + baris('Aktiviti', esc(r.aktiviti || '-')) + baris('Kehadiran', esc(slHadir(x)));
+    if (th.length) info += baris('Tidak hadir', esc(th.join(', ')));
+  }
+  let jad = '';
+  if (r.status === 'ya') {
+    const R = ringkasSkor(x);
+    jad = `<div class="s-ulh">Skor murid (bilangan murid pada setiap tahap)</div><table class="s-mp s-kr"><thead><tr><th style="text-align:left">Nilai</th>${sk.map((s, i) => `<th>${i + 1}<br>${esc(s)}</th>`).join('')}<th>Murid</th><th>Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>${R.map(o => `<tr><td class="l">${esc(namaNilai(o.v))}</td>${o.c.map(n => `<td>${n || '-'}</td>`).join('')}<td>${o.j}</td><td><b>${o.pc == null ? '-' : o.pc + '%'}</b></td></tr>`).join('')}</tbody></table>`;
+  }
+  const masa = String(r.masa || '');
+  return `<div class="slip slipH">
+   <div class="s-kep"><img class="lg" src="${logo}" alt=""><div><div class="s-sek">${SEKOLAH}</div><div class="s-jud">LAPORAN PELAKSANAAN PEMBENTUKAN KARAKTER</div><div class="s-pp">Laporan harian sesi pagi</div></div></div>
+   <table class="s-info">${info}</table>
+   ${jad}
+   ${r.catatan ? `<div class="s-ul s-ulk"><div class="s-ulh">Catatan guru</div><div class="s-ult">${esc(r.catatan)}</div></div>` : ''}
+   <div class="s-gbr">${gambar ? `<img src="${gambar}" alt="">` : `<span>${r.gambar ? 'Gambar tidak dapat dimuatkan.' : 'Tiada gambar bukti dimuat naik.'}</span>`}</div>
+   <div class="s-tt">
+    <div><div class="s-gs"></div><b>${esc(r.oleh)}</b><span>Disediakan oleh, ${esc(tkh(masa.slice(0, 10)))} ${esc(masa.slice(11, 16))}${r.lewat ? ' (lewat)' : ''}</span></div>
+    <div><div class="s-gs"></div><b>&nbsp;</b><span>Disemak oleh (penyelaras)</span></div>
+    <div><div class="s-gs"></div><b>&nbsp;</b><span>Tarikh</span></div>
+   </div>
+   <div class="s-kaki">Skala: ${sk.map((s, i) => (i + 1) + ' ' + esc(s)).join(', ')}. Dijana melalui Portal SMK Lajau.</div>
+  </div>`;
+}
+const SL_INDEKS = 24;
+function htmlPdfIndeks(L, logo, bah, bil, tajuk) {
+  const ya = L.filter(x => x.r.status === 'ya').length, D = L.slice(bah * SL_INDEKS, (bah + 1) * SL_INDEKS);
+  return `<div class="slip">
+   <div class="s-kep"><img class="lg" src="${logo}" alt=""><div><div class="s-sek">${SEKOLAH}</div><div class="s-jud">LAPORAN PELAKSANAAN PEMBENTUKAN KARAKTER</div><div class="s-pp">${esc(tajuk)}${bil > 1 ? ' &middot; indeks ' + (bah + 1) + ' / ' + bil : ''}</div></div></div>
+   ${bah === 0 ? `<div class="s-rg"><div><span>Laporan</span><b>${L.length}</b></div><div><span>Dilaksanakan</span><b>${ya}</b></div><div><span>Tidak dilaksanakan</span><b>${L.length - ya}</b></div></div>` : ''}
+   <table class="s-mp"><thead><tr><th style="width:34px">Bil</th><th>Tarikh</th><th>Kelas</th><th>Guru</th><th>Status</th><th>Nilai</th></tr></thead><tbody>
+   ${D.map((x, i) => `<tr><td>${bah * SL_INDEKS + i + 1}</td><td class="l">${esc(x.hari.slice(0, 3))} ${esc(tkh(x.t))}</td><td class="l">${esc(x.kelas)}</td><td class="l">${esc(x.guru.join(', ') || x.r.oleh)}</td><td>${x.r.status === 'ya' ? 'Ya' : 'Tidak'}</td><td class="l">${x.r.status === 'ya' ? esc(x.r.nilai.map(namaNilai).join(', ')) : esc(x.r.sebab || '')}</td></tr>`).join('')}
+   </tbody></table>
+   <div class="s-kaki" style="margin-top:auto">Setiap laporan disertakan pada muka surat berikutnya mengikut susunan indeks.</div>
+  </div>`;
+}
+async function halamanPdf(pdf, root, html, landskap, pertama, logo) {
+  root.className = 'on slipM' + (landskap ? ' landskap' : '');
+  root.innerHTML = html;
+  if (!logo) root.querySelectorAll('img.lg, .ph img').forEach(im => im.remove());
+  await Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); })));
+  await new Promise(r => setTimeout(r, 20));
+  const el = root.firstElementChild, W = landskap ? 1123 : 794, H0 = landskap ? 794 : 1123, hh = Math.max(H0, el.scrollHeight || 0);
+  const cv = await window.html2canvas(el, { scale: 2, width: W, height: hh, windowWidth: W, backgroundColor: '#ffffff', useCORS: true, logging: false, scrollX: 0, scrollY: 0 });
+  if (!pertama) pdf.addPage('a4', landskap ? 'landscape' : 'portrait');
+  const pw = landskap ? 297 : 210, ph = landskap ? 210 : 297, tinggi = Math.min(ph, pw * hh / W), lebar = tinggi < ph ? pw : pw * H0 / hh;
+  pdf.addImage(cv.toDataURL('image/jpeg', 0.85), 'JPEG', 0, 0, lebar, tinggi, undefined, 'FAST');
+  cv.width = cv.height = 0;
+}
+async function gambarUntuk(x) {
+  if (!x.r.gambar) return '';
+  try { return (await panggil('gambarHarian', { tarikh: x.t, kelas: x.kelas })).data || ''; } catch (e) { return ''; }
+}
+/** Jana PDF: satu laporan (L.length 1) atau fail bukti (grid + indeks + satu muka surat setiap laporan). */
+async function pdfLaporan(btn, L, bukti) {
+  if (pdfSibuk || !L.length) return;
+  pdfSibuk = true; sibuk(btn, true);
+  const t0 = toast('Menyediakan PDF, sila tunggu...'), root = $('#pdfStage');
+  const bulan = L[0].t.slice(0, 7), kls = bukti ? S.slF.kelas : L[0].kelas;
+  try {
+    await sediaPdf();
+    const logo = await logoData();
+    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+    const { jsPDF } = window.jspdf;
+    let G = null;
+    if (bukti && S.sl.urus && !S.slF.kelas && !S.slF.status && !S.slF.guru) {
+      try { G = (await panggil('gridHarian', { bulan })).grid; } catch (e) { G = null; }
+    }
+    const bah = bukti ? Math.ceil(L.length / SL_BAHAGIAN) : 1;
+    const tajuk = namaBulan(bulan) + (kls ? ' · ' + kls : ' · semua kelas') + (S.slF.status && bukti ? (S.slF.status === 'ya' ? ' · dilaksanakan' : ' · tidak dilaksanakan') : '') + (S.slF.guru && bukti ? ' · ' + S.slF.guru : '');
+    let n = 0;
+    for (let p = 0; p < bah; p++) {
+      const D = L.slice(p * SL_BAHAGIAN, (p + 1) * SL_BAHAGIAN);
+      const pertamaL = !!(p === 0 && G);
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: pertamaL ? 'landscape' : 'portrait', compress: true });
+      let pertama = true;
+      if (p === 0 && G) { await halamanPdf(pdf, root, htmlPdfGrid(G, logo || LOGO, 0, 1), true, true, logo); pertama = false; }
+      if (p === 0 && bukti) {
+        const bi = Math.ceil(L.length / SL_INDEKS);
+        for (let i = 0; i < bi; i++) { await halamanPdf(pdf, root, htmlPdfIndeks(L, logo || LOGO, i, bi, tajuk), false, pertama, logo); pertama = false; }
+      }
+      for (const x of D) {
+        n++; if (t0) t0.textContent = 'Menjana laporan ' + n + ' / ' + L.length + '...';
+        const gb = await gambarUntuk(x);
+        await halamanPdf(pdf, root, htmlPdfLaporan(x, logo || LOGO, gb), false, pertama, logo); pertama = false;
+      }
+      const nama = failNama(bukti ? 'Bukti_pelaksanaan_karakter_' + bulan + (kls ? '_' + kls : '') + (bah > 1 ? '_bahagian' + (p + 1) : '') : 'Laporan_karakter_' + L[0].t + '_' + L[0].kelas) + '.pdf';
+      pdf.save(nama);
+      if (p < bah - 1) await new Promise(r => setTimeout(r, 600));
+    }
+    toast(bah > 1 ? 'PDF dimuat turun dalam ' + bah + ' bahagian (' + L.length + ' laporan).' : 'PDF dimuat turun (' + L.length + ' laporan).');
+  } catch (e) { toast('PDF gagal dijana: ' + (e && e.message ? e.message : e), 'no'); }
+  finally { if (t0) t0.remove(); root.className = ''; root.innerHTML = ''; pdfSibuk = false; sibuk(btn, false); }
+}
+/** PDF dari borang (laporan yang sudah disimpan). */
+function pdfDariBorang(b) {
+  const F = S.hF; if (!F || !F.r) return;
+  if (F.ubah && !confirm('Ada perubahan yang belum disimpan. PDF akan menggunakan laporan yang sudah disimpan. Teruskan?')) return;
+  const x = { t: F.t, hari: F.hari, kelas: F.kelas, guru: F.guru.length ? F.guru : (F.dari === 'saya' ? [S.mula.saya.nama] : []), relief: F.relief, bil: F.murid.length, r: F.r };
+  pdfLaporan(b, [x], false);
 }
 
 /* ---------- acara ---------- */
@@ -885,6 +1100,14 @@ document.addEventListener('click', async e => {
   /* laporan harian */
   else if (x === 'hMuat') lukisHarian(true);
   else if (x === 'hBuka') { const y = S.h.tugas.find(z => z.t === b.dataset.t && z.kelas === b.dataset.k); if (y) bukaBorangH(y, 'saya'); }
+  else if (x === 'hSenarai') { if (S.mula.saya.urus) { S.tab = 'pantau'; S.pv = 'senarai'; } else S.hv = 'senarai'; S.slBuka = ''; lukis(); window.scrollTo(0, 0); }
+  else if (x === 'hKembali') { S.hv = ''; lukis(); window.scrollTo(0, 0); }
+  else if (x === 'slLihat') { S.slBuka = S.slBuka === b.dataset.key ? '' : b.dataset.key; lukisSenarai(); }
+  else if (x === 'slMuat') lukisSenarai(true);
+  else if (x === 'slCsv') csvSenarai();
+  else if (x === 'slPdf') pdfLaporan(b, slTapis(), true);
+  else if (x === 'slPdf1') { const y = S.sl && S.sl.rekod.find(z => slKunci(z) === b.dataset.key); if (y) pdfLaporan(b, [y], false); }
+  else if (x === 'hPdf') pdfDariBorang(b);
   else if (x === 'hTutup') { if (!bolehTinggal()) return; S.hF = null; lukis(); }
   else if (x === 'hStatus') { S.hF.status = b.dataset.v; tandaUbahH(); lukisBorangH(); }
   else if (x === 'hNilai') {
@@ -963,6 +1186,8 @@ document.addEventListener('change', async e => {
     t.classList.toggle('ubah', !!S.ubah[m.nama] && (S.ubah[m.nama].n[v] || 0) !== ((m.n || {})[v] || 0));
     kemasSimpanBtn();
   }
+  else if (t.id === 'slBulan' && /^\d{4}-\d{2}$/.test(t.value)) { S.slBulan = t.value; S.slBuka = ''; lukisSenarai(); }
+  else if (t.id === 'slKelas' || t.id === 'slStatus' || t.id === 'slGuru') { S.slF[{ slKelas: 'kelas', slStatus: 'status', slGuru: 'guru' }[t.id]] = t.value; S.slBuka = ''; lukisSenarai(); }
   else if (t.id === 'rkF') { S.rkF = t.value; lukisRingkasan(); }
   else if (t.id === 'gBulan' && /^\d{4}-\d{2}$/.test(t.value)) { S.gBulan = t.value; S.gSel = null; lukisGridH(); }
   else if (F && t.id === 'hSebab') { F.sebab = t.value; tandaUbahH(); lukisBorangH(); }
@@ -979,6 +1204,6 @@ window.addEventListener('resize', () => {
   if (k !== lebarLama) { lebarLama = k; if (S.hF && S.hF.status === 'ya') lukisSkor(); }
 });
 
-window.__krUji = { cadangan, namaPendek, htmlSlip, htmlPdfGrid, tabDariHash };
+window.__krUji = { cadangan, namaPendek, htmlSlip, htmlPdfGrid, tabDariHash, htmlPdfLaporan, ringkasSkor, pdfLaporan };
 document.addEventListener('DOMContentLoaded', mula);
 })();
