@@ -311,3 +311,6 @@ td.nm .tr,td .tr{display:block;font-size:12px;font-weight:400;color:var(--lemah)
 .kad.belum li span{display:block;font-size:12.5px;margin-top:2px}
 .kad.belum details.sem{margin-top:6px}
 p.semak{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+/* Butang tindakan: Muat semula dan Muat turun (v6) */
+.alat .aksi{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto;justify-content:flex-end}
+.alat .aksi details.lagi:last-child .menu{left:auto;right:0}

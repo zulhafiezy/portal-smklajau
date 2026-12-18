@@ -163,6 +163,7 @@ function htmlIntro(tajuk, baris, cara, ringan) {
   if (ringan) return `<h2>${tajuk}</h2>${cara || baris ? `<details class="cara"><summary>Cara guna</summary><div>${baris ? `<p>${baris}</p>` : ''}${cara || ''}</div></details>` : ''}`;
   return `<h2>${tajuk}</h2><p class="sub">${baris}</p>${cara ? `<details class="cara"><summary>Cara guna</summary><div>${cara}</div></details>` : ''}`;
 }
+function htmlMenu(label, isi) { return `<details class="lagi"><summary class="btn">${label}</summary><div class="menu">${isi}</div></details>`; }
 function htmlLagi(isi) { return `<details class="lagi"><summary class="btn">Lagi</summary><div class="menu">${isi}</div></details>`; }
 const skalaN = () => K().skala.length;
 const tahapLalai = () => Math.min(3, skalaN());
@@ -447,7 +448,7 @@ async function lukisTaburan(paksa) {
   let h = kep + htmlIntro('Taburan tahap', `${esc(R.sesi.nama)}: bilangan murid pada setiap tahap bagi setiap nilai.`, '<p>Taburan dikira daripada tahap yang dipakai dalam slip: tahap yang ditetapkan guru kelas, jika tiada, tahap daripada skor harian.</p>', true);
   h += htmlSesi();
   const tk = [...new Set(R.kelas.map(k => k.t))].sort((a, b) => a - b);
-  h += `<div class="alat"><select id="rkF" aria-label="Tapis"><option value="">Semua kelas</option>${tk.map(t => `<option value="t${t}"${S.rkF === 't' + t ? ' selected' : ''}>${namaT(t)}</option>`).join('')}${R.kelas.map(k => `<option value="k${esc(k.k)}"${S.rkF === 'k' + k.k ? ' selected' : ''}>${esc(k.k)}</option>`).join('')}</select><span class="sp"></span>${htmlLagi('<button type="button" data-x="muatRk">Muat semula</button><button type="button" data-x="csvRk">Muat turun CSV</button>')}</div>`;
+  h += `<div class="alat"><select id="rkF" aria-label="Tapis"><option value="">Semua kelas</option>${tk.map(t => `<option value="t${t}"${S.rkF === 't' + t ? ' selected' : ''}>${namaT(t)}</option>`).join('')}${R.kelas.map(k => `<option value="k${esc(k.k)}"${S.rkF === 'k' + k.k ? ' selected' : ''}>${esc(k.k)}</option>`).join('')}</select><span class="aksi"><button class="btn" type="button" data-x="muatRk">Muat semula</button>${htmlMenu('Muat turun', '<button type="button" data-x="csvRk">CSV (Excel)</button>')}</span></div>`;
   const pilihK = R.kelas.filter(k => !S.rkF || (S.rkF[0] === 't' ? 't' + k.t === S.rkF : 'k' + k.k === S.rkF));
   h += `<div class="tbw"><table><thead><tr><th class="nm">Nilai</th>${sk.map((x, i) => `<th class="c" title="${esc(x)}">${i + 1}</th>`).join('')}<th class="c">Dinilai</th><th class="c">Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>`;
   nv.forEach(v => {
@@ -476,7 +477,7 @@ async function lukisGridH(paksa) {
   let h = htmlIntro('Pantau', 'Laporan harian setiap kelas bagi bulan dipilih. Tekan petak untuk butiran atau untuk mengisi bagi pihak guru.',
     `<p>&#10003; dilaksanakan, &#10007; tidak dilaksanakan, &ndash; belum diisi, R guru relief. Petak kosong bermaksud tiada kelas dalam jadual aSc pada waktu itu.</p>${G.waktu ? `<p>Sesi dipadankan dengan waktu ${G.waktu.n} dalam jadual aSc (${esc(G.waktu.mula)} hingga ${esc(G.waktu.tamat)}).</p>` : ''}`, true);
   h += htmlPNav();
-  h += `<div class="alat"><input type="month" id="gBulan" value="${esc(G.bulan)}" aria-label="Bulan"><span class="sp"></span>${htmlLagi('<button type="button" data-x="gMuat">Muat semula</button><button type="button" data-x="gPdf">PDF bulanan</button><button type="button" data-x="gCsv">Muat turun CSV</button>')}</div>`;
+  h += `<div class="alat"><input type="month" id="gBulan" value="${esc(G.bulan)}" aria-label="Bulan"><span class="aksi"><button class="btn" type="button" data-x="gMuat">Muat semula</button>${htmlMenu('Muat turun', '<button type="button" data-x="gPdf">PDF bulanan</button><button type="button" data-x="gCsv">CSV (Excel)</button>')}</span></div>`;
   if (!G.konfig.mula) return void ($('#view').innerHTML = h + '<div class="msg amb">Laporan harian belum bermula. Tetapkan tarikh mula dalam Tetapan.</div>');
   if (!G.jadual) h += '<div class="msg amb">Jadual waktu aSc belum dimuat naik dalam Jadual Relief, jadi guru bagi setiap kelas belum diketahui.</div>';
   else if (!G.waktu) h += `<div class="msg amb">Tiada waktu dalam jadual aSc yang meliputi ${esc(G.konfig.masa)}. Semak masa sesi dalam Tetapan.</div>`;
@@ -930,7 +931,7 @@ async function lukisSenarai(paksa) {
     ${kelas.length > 1 ? `<select id="slKelas" aria-label="Kelas"><option value="">Semua kelas</option>${kelas.map(k => `<option${k === F.kelas ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>` : ''}
     <select id="slStatus" aria-label="Status"><option value="">Semua status</option><option value="ya"${F.status === 'ya' ? ' selected' : ''}>Dilaksanakan</option><option value="tidak"${F.status === 'tidak' ? ' selected' : ''}>Tidak dilaksanakan</option><option value="bs"${F.status === 'bs' ? ' selected' : ''}>Belum disemak</option><option value="ss"${F.status === 'ss' ? ' selected' : ''}>Sudah disemak</option></select>
     ${guru.length > 1 ? `<select id="slGuru" aria-label="Guru"><option value="">Semua guru</option>${guru.map(g => `<option${g === F.guru ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}
-    <span class="sp"></span>${htmlLagi(`<button type="button" data-x="slPdf"${L.length ? '' : ' disabled'}>PDF bukti (${L.length} laporan)</button>${D.urus ? `<button type="button" data-x="slSemakSemua"${L.some(x => !x.r.semak) ? '' : ' disabled'}>Tandakan disemak (${L.filter(x => !x.r.semak).length} laporan)</button>` : ''}<button type="button" data-x="slCsv"${L.length ? '' : ' disabled'}>Muat turun CSV</button><button type="button" data-x="slMuat">Muat semula</button>`)}</div>`;
+    <span class="aksi">${D.urus ? `<button class="btn b" type="button" data-x="slSemakSemua"${L.some(x => !x.r.semak) ? '' : ' disabled'}>Tandakan disemak (${L.filter(x => !x.r.semak).length} laporan)</button>` : ''}<button class="btn" type="button" data-x="slMuat">Muat semula</button>${htmlMenu('Muat turun', `<button type="button" data-x="slPdf"${L.length ? '' : ' disabled'}>PDF bukti (${L.length} laporan)</button><button type="button" data-x="slCsv"${L.length ? '' : ' disabled'}>CSV (Excel)</button>`)}</span></div>`;
   h += `<p class="lemah" style="margin:-4px 0 10px">${L.length} laporan &middot; ${ya} dilaksanakan, ${L.length - ya} tidak dilaksanakan &middot; ${L.filter(x => x.r.semak).length} disemak</p>`;
   if (!L.length) { $('#view').innerHTML = h + `<div class="kosong">Tiada laporan dihantar bagi ${esc(namaBulan(D.bulan))}${F.kelas || F.status || F.guru ? ' dengan tapisan ini' : ''}.</div>`; return; }
   h += '<div class="tbw"><table class="slT"><thead><tr><th class="nm">Laporan</th><th>Guru</th><th>Status</th><th></th></tr></thead><tbody>';
