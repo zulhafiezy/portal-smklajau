@@ -19,7 +19,7 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
 
-const S = { mula: null, tab: '', hari: null, bulan: '', data: null, cari: '', guru: null, guruTempoh: '', saya: null, sayaTempoh: '', tet: null };
+const S = { padan: null, mula: null, tab: '', hari: null, bulan: '', data: null, cari: '', guru: null, guruTempoh: '', saya: null, sayaTempoh: '', tet: null };
 window.__prestasi = S;
 
 /* ---------- pelayan ---------- */
@@ -83,6 +83,7 @@ function bulanLalai() {
 const IND = [
   { k: 'hadir', n: 'Kehadiran', f: x => { const ad = Math.max(0, x.hari - x.cuti); return { p: pct(x.masuk, ad), t: `${x.masuk}/${ad} hari`, d: [x.cuti ? x.cuti + ' hari tidak hadir (relief)' : '', x.tanpaKeluar ? x.tanpaKeluar + ' hari tanpa clock out' : ''].filter(String).join(', ') }; }, u: '../#hadirguru' },
   { k: 'lewat', n: 'Lewat', src: 'hadir', f: x => ({ k: x.lewat, t: x.lewat ? 'daripada ' + x.masuk + ' hari' : 'tiada', d: '' }), u: '../#hadirguru' },
+  { k: 'kk', n: 'Kehadiran kelas', f: x => ({ p: pct(x.rekod, x.waktu), t: `${x.rekod}/${x.waktu} waktu`, d: x.waktu > x.rekod ? (x.waktu - x.rekod) + ' waktu belum direkod' : '' }), u: '../kelas/' },
   { k: 'erph', n: 'e-RPH', f: x => { const j = x.H + x.L + x.B; return { p: pct(x.H + x.L, j), t: `${x.H + x.L}/${j} minggu`, d: [x.L ? x.L + ' lewat' : '', x.B ? x.B + ' belum' : ''].filter(String).join(', ') }; }, u: '../erph/' },
   { k: 'kr', n: 'Laporan karakter', f: x => ({ p: pct(x.ya + x.tidak, x.tugas), t: `${x.ya + x.tidak}/${x.tugas} sesi`, d: [x.belum ? x.belum + ' belum diisi' : '', x.lewat ? x.lewat + ' lewat' : '', x.tidak ? x.tidak + ' sesi tidak dijalankan' : ''].filter(String).join(', ') }), u: '../karakter/' },
   { k: 'opr', n: 'OPR aktiviti', f: x => ({ p: pct(x.siap, x.jumlah), t: `${x.siap}/${x.jumlah} OPR`, d: [x.lewat ? x.lewat + ' lewat' : '', x.belum ? x.belum + ' dalam tempoh' : ''].filter(String).join(', ') }), u: '../aktiviti/' },
@@ -102,7 +103,7 @@ function legend() {
   return `<div class="legend"><span><i class="ok"></i>${t.hijau}% ke atas</span><span><i class="amb"></i>${t.kuning}% hingga ${t.hijau - 1}%</span><span><i class="no"></i>bawah ${t.kuning}%</span><span>- tiada data bagi penunjuk itu</span></div>`;
 }
 function amaranTiada(tiada) {
-  const N = { relief: 'Relief', hadir: 'Kehadiran guru', erph: 'e-RPH', karakter: 'Laporan karakter', opr: 'Aktiviti dan OPR', buku: 'Semakan buku', peperiksaan: 'Peperiksaan', keceriaan: 'Keceriaan kelas', kantin: 'Kantin' };
+  const N = { relief: 'Relief', hadir: 'Kehadiran guru', kelas: 'Kehadiran kelas', erph: 'e-RPH', karakter: 'Laporan karakter', opr: 'Aktiviti dan OPR', buku: 'Semakan buku', peperiksaan: 'Peperiksaan', keceriaan: 'Keceriaan kelas', kantin: 'Kantin' };
   return tiada && tiada.length ? `<div class="msg amb">Data ${esc(tiada.map(k => N[k] || k).join(', '))} tidak dapat dibaca sekarang. Penunjuk itu kosong bagi tempoh ini.</div>` : '';
 }
 
@@ -172,6 +173,18 @@ function lukisHari() {
     const x = H.relief;
     k.push(x.terbit ? kadIk('Relief', String(x.tidakHadir), '', `<span class="d">guru tidak hadir, ${x.waktu} waktu relief</span>${x.nama.length ? `<details><summary>Nama</summary><ul>${x.nama.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}`, '../relief/')
       : kadIk('Relief', '-', '', '<span class="d">Jadual relief hari ini belum diterbitkan</span>', '../relief/'));
+  }
+  if (H.kelas) {
+    const x = H.kelas, T = 'Kehadiran kelas', U = '../kelas/';
+    if (x.jadual === false) k.push(kadIk(T, '-', '', '<span class="d">Jadual aSc belum dimuat naik dalam modul Relief</span>', U));
+    else if (!x.hariIni) k.push(kadIk(T, '-', '', '<span class="d">Bukan hari persekolahan</span>', U));
+    else if (!x.jum) k.push(kadIk(T, '-', '', '<span class="d">Belum ada waktu yang tamat setakat ini</span>', U));
+    else {
+      const n = x.belum.length + x.lebih;
+      const bl = n ? `<details><summary>${n} waktu belum direkod</summary><ul>${x.belum.map(b => `<li>Waktu ${b.n} ${esc(b.k)}: ${esc(b.g)}</li>`).join('')}${x.lebih ? `<li>dan ${x.lebih} lagi</li>` : ''}</ul></details>` : '<span class="d">Semua waktu sudah direkod</span>';
+      const cuti = x.bilKelas < 3 ? '. Kurang 3 kelas direkod setakat ini; jika hari ini cuti atau ada program, abaikan' : '';
+      k.push(kadIk(T, `${x.ada}/${x.jum}`, nada(pct(x.ada, x.jum)), `<span class="d">waktu yang sudah tamat ada rekod${cuti}</span>${bl}`, U));
+    }
   }
   if (H.erph) {
     const x = H.erph;
@@ -245,6 +258,18 @@ function htmlIkutBulan(B, pdf) {
   const tr = B.ikutBulan.map(m => `<tr><td class="nm">${esc(bulanLabel(m.bulan))}${m.hariSekolah ? `<small>${m.hariSekolah} hari sekolah</small>` : ''}</td>${IND.map(I => `<td class="c">${sel(nilai(m, I), pdf)}</td>`).join('')}</tr>`).join('');
   return `<table class="pr"><thead>${th}</thead><tbody>${tr}</tbody></table>`;
 }
+const KK_PAPAR = 60;
+function kkBelum(B) { const x = B.jumlah && B.jumlah.kk; return x && x.tiada && x.tiada.length ? x : null; }
+function htmlKkBaris(x) {
+  const L = x.tiada.slice().sort().slice(0, KK_PAPAR), lagi = x.tiada.length - L.length + (x.lebih || 0);
+  return L.map(s => { const [t, k, n] = s.split('|'); return `<li>${esc(tarikhLabel(t))}, waktu ${esc(n)}, ${esc(k)}</li>`; }).join('') + (lagi ? `<li>dan ${lagi} lagi</li>` : '');
+}
+function htmlKkBelum(B, saya) {
+  const x = kkBelum(B); if (!x) return '';
+  const sub = saya ? 'Waktu mengajar dalam jadual anda yang tiada rekod pada hari PdPc. Jika waktu itu tiada PdPc (program atau peperiksaan), abaikan. Rekod yang tertinggal boleh diisi dalam Kehadiran Kelas.'
+    : 'Waktu mengajar dalam jadual yang tiada rekod pada hari PdPc. Jika waktu itu tiada PdPc (program atau peperiksaan), tiada tindakan perlu.';
+  return `<div class="kad"><h3>Waktu belum direkod (Kehadiran Kelas)</h3><p class="sub">${sub}</p><ul class="kk-l">${htmlKkBaris(x)}</ul></div>`;
+}
 function htmlTempohPilih(id, nilaiKini) {
   return `<select id="${id}">${senaraiTempoh().map(t => `<option value="${t.v}"${t.v === nilaiKini ? ' selected' : ''}>${esc(t.n)}</option>`).join('')}</select>`;
 }
@@ -262,6 +287,7 @@ function lukisGuru() {
   h += htmlKadPenunjuk(B);
   const ib = htmlIkutBulan(B, false);
   if (ib) h += `<div class="kad"><h3>Ikut bulan</h3><div class="tbw">${ib}</div></div>`;
+  h += htmlKkBelum(B, false);
   h += htmlCatatan(B);
   $('#view').innerHTML = h;
 }
@@ -294,6 +320,7 @@ function lukisSaya() {
   h += htmlKadPenunjuk(B);
   const ib = htmlIkutBulan(B, false);
   if (ib) h += `<div class="kad"><h3>Ikut bulan</h3><div class="tbw">${ib}</div></div>`;
+  h += htmlKkBelum(B, true);
   h += `<div class="kad"><h3>Pautan ke modul</h3><p class="sub" style="margin:0">${IND.map(I => `<a href="${I.u}">${esc(I.n)}</a>`).join(' · ')}</p></div>`;
   $('#view').innerHTML = h;
 }
@@ -307,8 +334,39 @@ function lukisTetapan() {
     <div><label class="f" for="tKuning">Kuning jika sekurang-kurangnya (%)</label><input id="tKuning" type="number" min="1" max="100" value="${t.kuning}"></div></div></div>`;
   h += `<div class="kad"><h3>Akses melihat prestasi semua guru</h3><p class="sub">Pengetua dan super admin sentiasa ada akses. Tandakan guru lain (contohnya PK Pentadbiran) yang boleh melihat tab Hari ini dan Prestasi guru, serta menulis catatan.</p>
     <div class="akses-l">${(m.guruSemua || []).map(g => `<label><input type="checkbox" class="aksesCb" value="${esc(g.e)}"${akses.has(g.e) ? ' checked' : ''}>${esc(g.n)}</label>`).join('')}</div></div>`;
+  h += `<div class="kad"><h3>Padanan Kehadiran Kelas dengan jadual aSc</h3><p class="sub">Penunjuk Kehadiran kelas membandingkan waktu mengajar dalam jadual aSc (modul Relief) dengan rekod Kehadiran Kelas. Waktu dipadankan ikut masa mula dan kelas ikut nama. Pilih sendiri jika padanan Auto salah atau tiada.</p><div id="padanW"><div class="muat"><span class="spin"></span>Memuatkan padanan...</div></div></div>`;
+  const lepas = senaraiBulan().filter(b => b < S.mula.hariIni.slice(0, 7));
+  h += `<div class="kad"><h3>Kira semula kehadiran kelas</h3><p class="sub">Bulan yang sudah tamat disimpan kali pertama dikira supaya tidak berubah apabila jadual ditukar atau rekod tahun lepas diarkibkan. Kira semula jika padanan di atas dibetulkan selepas bulan itu tamat.</p>
+    <div class="alat"><select id="kkBulan">${lepas.map(b => `<option value="${b}">${esc(bulanLabel(b))}</option>`).join('')}</select><button class="btn" type="button" data-x="kiraSemula">Kira semula</button></div></div>`;
   h += `<div class="melekat"><button class="btn b" type="button" data-x="simpanTet">Simpan tetapan</button></div>`;
   $('#view').innerHTML = h;
+  if (S.padan) lukisPadan();
+  muatPadan();
+}
+async function muatPadan() {
+  try { S.padan = (await panggil('padan')).padan; if (S.tab === 'tetapan') lukisPadan(); }
+  catch (e) { const w = $('#padanW'); if (w && S.tab === 'tetapan') w.innerHTML = `<div class="msg no">${esc(e.message)}</div>`; }
+}
+function lukisPadan() {
+  const w = $('#padanW'), P = S.padan; if (!w || !P) return;
+  if (!P.ada) { w.innerHTML = `<div class="msg amb">${P.sebab === 'kelas' ? 'Kehadiran Kelas belum dipasang dalam portal.' : 'Jadual aSc belum dimuat naik dalam modul Relief. Muat naik jadual dahulu, kemudian buka tab ini semula.'}</div>`; return; }
+  const auto = (pilih, ke, label) => `<option value=""${pilih === '' ? ' selected' : ''}>Auto${pilih === '' ? ' (' + (ke ? label(ke) : 'tiada padanan') + ')' : ''}</option><option value="-"${pilih === '-' ? ' selected' : ''}>Abaikan</option>`;
+  const lw = n => { const q = P.kelasWaktu.find(x => x.n === n); return 'Waktu ' + n + (q ? ` ${q.mula}-${q.tamat}` : ''); };
+  const tiadaW = P.waktu.filter(q => !q.ke && q.pilih !== '-').length, tiadaK = P.kelas.filter(q => !q.ke && q.pilih !== '-').length;
+  let h = (tiadaW || tiadaK) ? `<div class="msg amb">${[tiadaW ? tiadaW + ' waktu aSc' : '', tiadaK ? tiadaK + ' kelas aSc' : ''].filter(String).join(' dan ')} tiada padanan, jadi tidak dikira. Pilih padanan atau Abaikan.</div>` : '<div class="msg ok">Semua waktu dan kelas aSc ada padanan.</div>';
+  h += `<h4 class="pd-h">Waktu</h4><div class="padan">${P.waktu.map(q => `<label><span>aSc waktu ${esc(q.n)}${q.mula ? ` <small>${esc(q.mula)}-${esc(q.tamat)}</small>` : ''}</span><select class="pdW" data-a="${esc(q.n)}">${auto(q.pilih, q.ke, lw)}${P.kelasWaktu.map(x => `<option value="${esc(x.n)}"${q.pilih === x.n ? ' selected' : ''}>${esc(lw(x.n))}</option>`).join('')}</select></label>`).join('')}</div>`;
+  h += `<h4 class="pd-h">Kelas</h4><div class="padan">${P.kelas.map(q => `<label class="${!q.ke && q.pilih !== '-' ? 'tiada' : ''}"><span>${esc(q.a)}</span><select class="pdK" data-a="${esc(q.a)}">${auto(q.pilih, q.ke, x => x)}${P.kelasKelas.map(x => `<option value="${esc(x)}"${q.pilih === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>`).join('')}</div>`;
+  w.innerHTML = h;
+}
+async function kiraSemula(btn) {
+  const bulan = $('#kkBulan') && $('#kkBulan').value; if (!bulan) return;
+  sibuk(btn, true);
+  try {
+    const j = await panggil('kiraSemula', { bulan });
+    if (S.data && S.data.bulan.bulan === bulan) S.data = null;
+    toast(`Kehadiran kelas ${bulanLabel(bulan)} dikira semula bagi ${j.guru} guru.`);
+  } catch (e) { toast(e.message, 'no'); }
+  finally { sibuk(btn, false); }
 }
 async function simpanTetapan(btn) {
   const hijau = Number($('#tHijau').value), kuning = Number($('#tKuning').value);
@@ -316,8 +374,15 @@ async function simpanTetapan(btn) {
   if (kuning > hijau) { toast('Had kuning mesti lebih rendah daripada had hijau.', 'no'); return; }
   sibuk(btn, true);
   try {
-    const j = await panggil('tetapan', { hijau, kuning, akses: $$('.aksesCb').filter(c => c.checked).map(c => c.value) });
-    Object.assign(S.mula.tetapan, j.tetapan); toast('Tetapan disimpan.');
+    const data = { hijau, kuning, akses: $$('.aksesCb').filter(c => c.checked).map(c => c.value) };
+    if (S.padan && S.padan.ada && $('.pdW, .pdK')) {
+      const peta = sel => { const o = {}; $$(sel).forEach(x => { if (x.value) o[x.dataset.a] = x.value; }); return o; };
+      data.kkWaktu = peta('.pdW'); data.kkKelas = peta('.pdK');
+    }
+    const j = await panggil('tetapan', data);
+    Object.assign(S.mula.tetapan, j.tetapan);
+    if (data.kkWaktu) { S.data = null; S.padan = null; await muatPadan(); }
+    toast('Tetapan disimpan.');
   } catch (e) { toast(e.message, 'no'); }
   finally { sibuk(btn, false); }
 }
@@ -436,6 +501,8 @@ function pdfButiran(btn, B, denganCatatan) {
   const blok = [{ h2: 'Ringkasan penunjuk', html: legendPdf() + htmlRingkasPdf(B) }];
   const ib = htmlIkutBulan(B, true);
   if (ib) blok.push({ h2: 'Ikut bulan', html: ib });
+  const kb = kkBelum(B);
+  if (kb) blok.push({ h2: 'Waktu belum direkod (Kehadiran Kelas)', html: `<ul class="kk-l">${htmlKkBaris(kb)}</ul>` });
   if (denganCatatan) {
     const c = B.catatan || [];
     blok.push({ h2: 'Catatan pengetua', html: c.length ? c.map(x => `<div class="cat-p"><b>${esc(bulanLabel(x.bulan))}</b> (${esc(x.oleh)}): ${esc(x.teks)}</div>`).join('') : '<p>Tiada catatan.</p>' });
@@ -462,6 +529,7 @@ function klik(e) {
   else if (x === 'pdfSaya') pdfButiran(b, S.saya.butiran, false);
   else if (x === 'simpanCat') simpanCatatan(b);
   else if (x === 'simpanTet') simpanTetapan(b);
+  else if (x === 'kiraSemula') kiraSemula(b);
 }
 function tukar(e) {
   const t = e.target;

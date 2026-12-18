@@ -149,3 +149,11 @@ details.lagi .menu button:hover{background:var(--kad2)}
 @media (max-width:640px){.ig{grid-template-columns:1fr 1fr}.ik .v{font-size:21px}}
 .alat .aksi{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .simpan-st{font-size:12px;color:var(--lemah);font-weight:600}
+
+.padan{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 14px;margin:6px 0 4px}
+.padan label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+.padan label small{color:var(--lemah);font-weight:500}
+.padan label.tiada span{color:var(--no)}
+.pd-h{margin:14px 0 4px;font-size:14px}
+ul.kk-l{margin:4px 0 0;padding-left:20px;font-size:14px;columns:2 260px;column-gap:28px}
+ul.kk-l li{break-inside:avoid;margin-bottom:2px}
