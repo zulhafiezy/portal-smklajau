@@ -206,7 +206,7 @@ function lukisMarkah() {
    <p class="tolong">Taip markah (0-100), gred (${skala.map(g => esc(g.g)).join(', ')}) atau TH untuk tidak hadir. Biarkan kosong jika murid tidak mengambil subjek ini.${sk ? ' Keputusan di bawah ' + esc(sk.label) + ' ditanda merah, yang mencapai sasaran ditanda hijau.' : ''} Tekan Enter untuk turun ke murid seterusnya.</p>
    <div class="tbw"><table class="markah"><thead><tr><th>#</th><th>Nama murid</th>${K.map(c => `<th class="c${c.kunci ? ' kunci' : ''}">${esc(c.label)}<span class="jn">${esc(JENIS[c.jenis])}</span></th>`).join('')}</tr></thead><tbody>`;
   d.murid.forEach((m, i) => {
-    h += `<tr><td class="n">${i + 1}</td><td class="nm">${esc(m.nama)}</td>${K.map(c => {
+    h += `<tr><td class="n">${i + 1}</td><td class="nm">${esc(m.nama)}${m.dari ? ` <span class="pill" title="Markah dibawa dari kelas lama">dari ${esc(m.dari)}</span>` : ''}</td>${K.map(c => {
       const v = nilaiKini(i, c), g = gredDari(v, skala);
       return `<td class="c ${kelasSel(i, c)}" data-sel="${i}|${c.id}"><input value="${esc(v)}" data-i="${i}" data-c="${c.id}" inputmode="text" autocomplete="off" aria-label="${esc(c.label)} ${esc(m.nama)}"${bolehLajur(c) ? '' : ' readonly tabindex="-1"'}><span class="g">${g ? esc(g.g) : (String(v).toUpperCase() === 'TH' ? 'TH' : '')}</span></td>`;
     }).join('')}</tr>`;

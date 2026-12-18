@@ -31,7 +31,7 @@ async function panggil(aksi, data, tindakan) {
   try { j = await r.json(); } catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Cuba lagi.'); }
   if (!j.ok) {
     if (j.kod === 'perlu_masuk' || j.kod === 'tidak_aktif') { keRuangGuru(); throw Object.assign(new Error(j.mesej || 'Sila log masuk.'), { kod: j.kod }); }
-    if (j.kod === 'tiada_data' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || (!tindakan && /^(guruKemas|guruBuang|muridUbah)$/.test(aksi))))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Pangkalan data. Tampal Data.gs baharu (dan Kod.gs serta Kelas.gs jika diminta) dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
+    if (j.kod === 'tiada_data' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || (!tindakan && /^(guruKemas|guruBuang|muridUbah|tukarSemak|tukarTerap)$/.test(aksi))))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Pangkalan data. Tampal Data.gs baharu (dan Kod.gs serta Kelas.gs jika diminta) dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
     throw Object.assign(new Error(j.mesej || 'Ralat pelayan.'), { kod: j.kod });
   }
   return j;
@@ -400,6 +400,7 @@ function lukisMurid() {
   if (urus) h += `<button class="btn b" type="button" id="bTambahM">Tambah murid</button><button class="btn" type="button" id="bTurunM">Muat turun CSV</button><label class="btn">Muat naik CSV<input type="file" id="fM" accept=".csv,text/csv" hidden></label>`;
   h += '</div>';
   if (urus) h += `<p class="tolong">Tekan <b>Edit</b> untuk mengubah nama, jantina, No. IC atau kelas seorang murid. Tandakan beberapa murid untuk memindahkan atau membuang mereka sekali gus. Untuk perubahan besar, guna CSV: id, kelas, nama, jantina, ic. Untuk murid baharu dalam CSV, biarkan lajur id kosong. No. IC kosong dalam CSV tidak memadam No. IC sedia ada. Murid yang tiada dalam fail hanya dibuang jika anda menandakan pilihan buang dalam pratonton.</p>`;
+  h += kadTukar();
   if (S.pm) h += pratontonMurid();
   if (urus && S.pilihM.size) h += `<div class="pilih-bar masuk"><b>${S.pilihM.size} murid dipilih</b><label>Pindah ke <select id="pindahKe" aria-label="Pindah ke kelas"><option value="">Pilih kelas</option>${d.kelas.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('')}</select></label><button class="btn s b" type="button" id="bPindah">Pindah</button><button class="btn s no" type="button" id="bBuangPilih">Buang</button><button class="btn s" type="button" id="bKosongPilih">Nyahpilih</button></div>`;
   const semuaDipilih = L.length && L.every(m => S.pilihM.has(m.id));
@@ -409,6 +410,7 @@ function lukisMurid() {
   h += '</div>';
   $('#view').innerHTML = h;
   $('#kelasM').onchange = e => { S.kelasM = e.target.value; lukisMurid(); };
+  const bt = $('#bTukarSemak'); if (bt) bt.onclick = () => semakTukar(bt);
   const c = $('#cariM'); c.oninput = () => { S.cariM = c.value; const p = c.selectionStart; lukisMurid(); const n = $('#cariM'); n.focus(); n.setSelectionRange(p, p); };
   if (!urus) return;
   $('#bTurunM').onclick = () => {
@@ -442,6 +444,61 @@ function lukisMurid() {
     };
   }
   ikatPratontonMurid();
+}
+/* ---------- Tahap 2: tukar rekod lama kepada ID murid ---------- */
+function kadTukar() {
+  const m = S.mula; if (!m || !m.hak || !m.hak.tukar) return '';
+  const t = (m.tukar && m.tukar.tarikh) || '';
+  if (t) return `<p class="nota-rasmi">Rekod lama Headcount, Peperiksaan, Laporan Karakter dan Semakan Buku sudah ditukar kepada ID murid pada ${esc(t)}. <button class="btn s" type="button" id="bTukarSemak">Semak semula</button></p>`;
+  return `<div class="msg amb">Rekod lama Headcount, Peperiksaan, Laporan Karakter dan Semakan Buku belum ditukar kepada ID murid. Selepas ditukar, rekod kekal bersama murid apabila nama dibetulkan atau murid dipindahkan kelas. <button class="btn s b" type="button" id="bTukarSemak">Semak rekod lama</button></div>`;
+}
+async function semakTukar(butang) {
+  sibuk(butang, true);
+  try { S.tk = (await panggil('tukarSemak')).tukar; panelTukar(); }
+  catch (x) { toast(x.message, 'no'); }
+  sibuk(butang, false);
+}
+function panelTukar(hasil) {
+  const t = S.tk, murid = (S.murid && S.murid.murid) || [], ikutKelas = {};
+  murid.forEach(x => { (ikutKelas[x.kelas] = ikutKelas[x.kelas] || []).push(x); });
+  const bilTukar = t.statistik.reduce((a, x) => a + x.padan, 0);
+  let h = '<h3>Tukar rekod lama kepada ID murid</h3>';
+  if (hasil) h += `<div class="msg ok">${hasil.ditukar} rekod diberi ID murid.${hasil.salinan.length ? ' Salinan sandaran: ' + hasil.salinan.map(esc).join('; ') + '.' : ''}</div>`;
+  h += `<p class="sub">Rekod lama dipadankan dengan murid semasa mengikut kelas dan nama. ${t.status.tarikh ? 'Kali terakhir ditukar pada ' + esc(t.status.tarikh) + '.' : 'Belum ada apa-apa yang disimpan.'}</p>`;
+  h += '<div class="tbw"><table><thead><tr><th>Modul</th><th>Tab</th><th class="n">Rekod</th><th class="n">Sudah ada ID</th><th class="n">Sepadan</th><th class="n">Tidak sepadan</th></tr></thead><tbody>' +
+    t.statistik.map(x => `<tr><td>${esc(x.mod)}</td><td>${esc(x.tab)}</td><td class="n">${x.jumlah}</td><td class="n">${x.sudah}</td><td class="n">${x.padan}</td><td class="n">${x.tak ? '<b class="no-t">' + x.tak + '</b>' : 0}</td></tr>`).join('') +
+    '</tbody></table></div>';
+  if (t.tak.length) {
+    h += `<h4>Tidak sepadan (${t.tak.length}${t.takLebih ? ' + ' + t.takLebih + ' lagi' : ''})</h4><p class="tolong">Kelas dan nama ini tiada dalam senarai murid semasa, biasanya kerana murid sudah dipindahkan, namanya dibetulkan atau sudah keluar. Pilih murid yang betul, atau biarkan. Rekod yang dibiarkan tidak dipadam, cuma tidak muncul dalam senarai kelas.</p>` +
+      '<div class="tbw"><table><thead><tr><th>Kelas</th><th>Nama dalam rekod</th><th class="n">Rekod</th><th>Modul</th><th>Padankan dengan</th></tr></thead><tbody>' +
+      t.tak.map((x, i) => {
+        const cad = x.cadangan || [], lalai = cad.length === 1 ? cad[0].id : '';
+        const kl = (ikutKelas[x.kelas] || []).filter(m => !cad.some(c => c.id === m.id));
+        return `<tr><td>${esc(x.kelas)}</td><td class="nm">${esc(x.nama)}</td><td class="n">${x.bil}</td><td>${x.mod.map(esc).join(', ')}</td><td><select data-tk="${i}" aria-label="Padankan ${esc(x.nama)}"><option value="">Biarkan</option>` +
+          (cad.length ? `<optgroup label="Nama sama">${cad.map(c => `<option value="${esc(c.id)}"${c.id === lalai ? ' selected' : ''}>${esc(c.nama)} (${esc(c.kelas)}, ${esc(c.id)})</option>`).join('')}</optgroup>` : '') +
+          (kl.length ? `<optgroup label="Murid ${esc(x.kelas)}">${kl.map(c => `<option value="${esc(c.id)}">${esc(c.nama)} (${esc(c.id)})</option>`).join('')}</optgroup>` : '') +
+          '</select></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  h += `<div class="alat" style="margin-top:12px"><button class="btn b" type="button" id="bTukarTerap"${bilTukar || t.tak.length ? '' : ' disabled'}>Tukar sekarang</button><span class="lemah">${bilTukar} rekod sepadan${t.tak.length ? ', ditambah padanan yang anda pilih' : ''}. Salinan sandaran setiap tab yang berubah dibuat dahulu.</span></div>`;
+  bukaPanel(h, p => {
+    const b = $('#bTukarTerap', p); if (!b) return;
+    b.onclick = async () => {
+      const pilih = {};
+      p.querySelectorAll('select[data-tk]').forEach(sl => { pilih[t.tak[Number(sl.dataset.tk)].kunci] = sl.value; });
+      const dipadan = Object.values(pilih).filter(Boolean).length;
+      const soal = 'Tukar rekod lama kepada ID murid?\n\n' + bilTukar + ' rekod sepadan' + (dipadan ? ' dan ' + dipadan + ' padanan pilihan anda' : '') +
+        ' akan diberi ID murid. Salinan sandaran setiap tab yang berubah dibuat dahulu dalam Google Sheet yang sama.';
+      if (!confirm(soal)) return;
+      sibuk(b, true);
+      try {
+        const j = await panggil('tukarTerap', { pilih });
+        S.tk = j.tukar; S.mula.tukar = j.tukar.status;
+        toast(j.hasil.ditukar + ' rekod diberi ID murid.');
+        lukisMurid(); panelTukar(j.hasil);
+      } catch (x) { toast(x.message, 'no'); sibuk(b, false); }
+    };
+  });
 }
 async function ubahMurid(ops, butang, mesej) {
   sibuk(butang, true);

@@ -217,7 +217,7 @@ function lukisMarkah() {
    <div class="tbw"><table class="markah"><thead><tr><th>#</th><th>Nama murid</th><th class="c">Markah</th><th class="c">Gred</th></tr></thead><tbody>`;
   d.murid.forEach((m, i) => {
     const v = nilaiKini(i), g = gredDari(v, skala);
-    h += `<tr><td class="n">${i + 1}</td><td class="nm">${esc(m.nama)}</td><td class="c"><input value="${esc(v)}" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Markah ${esc(m.nama)}"${d.bolehUbah ? '' : ' readonly tabindex="-1"'}></td><td class="c gr${g && !g.l ? ' gagal' : ''}" data-g="${i}">${g ? esc(g.g) : (v.toUpperCase() === 'TH' ? 'TH' : '')}</td></tr>`;
+    h += `<tr><td class="n">${i + 1}</td><td class="nm">${esc(m.nama)}${m.pindah ? ` <span class="pill amb" title="Dipindahkan selepas markah peperiksaan ini diisi. Markah kekal dalam kelas ini.">pindah ke ${esc(m.pindah)}</span>` : ''}</td><td class="c"><input value="${esc(v)}" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Markah ${esc(m.nama)}"${d.bolehUbah ? '' : ' readonly tabindex="-1"'}></td><td class="c gr${g && !g.l ? ' gagal' : ''}" data-g="${i}">${g ? esc(g.g) : (v.toUpperCase() === 'TH' ? 'TH' : '')}</td></tr>`;
   });
   h += `</tbody><tfoot><tr><td></td><td colspan="3" id="stat"></td></tr></tfoot></table></div></div>`;
   $('#view').innerHTML = h;
@@ -347,7 +347,7 @@ function htmlKeputusan(K) {
   h += `<div class="tbw"><table class="kep"><thead><tr><th>#</th><th>Nama murid</th>${k.subjek.map(s => `<th class="c sj" title="${esc(s)}">${esc(s)}</th>`).join('')}<th class="c">Bil.</th><th class="c">Jumlah</th><th class="c">Purata</th><th class="c">GP</th><th class="c">Kdd. kelas</th><th class="c">Kdd. ting.</th><th>Ulasan guru kelas</th><th></th></tr></thead><tbody>`;
   susunMurid(k.murid).forEach((m, i) => {
     const iAsal = k.murid.indexOf(m), ul = iAsal in S.ulUbah ? S.ulUbah[iAsal] : m.ulasan;
-    h += `<tr><td class="n">${i + 1}</td><td class="nm">${esc(m.nama)}</td>${k.subjek.map(s => {
+    h += `<tr><td class="n">${i + 1}</td><td class="nm">${esc(m.nama)}${m.pindah ? ` <span class="pill amb">pindah ke ${esc(m.pindah)}</span>` : ''}</td>${k.subjek.map(s => {
       const v = m.n[s]; if (v === undefined) return '<td class="c kos">-</td>';
       if (v === 'TH') return '<td class="c">TH</td>';
       const g = gredDari(v, skala);
