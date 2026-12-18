@@ -575,7 +575,7 @@ async function muatPp(){
 function lukisKr(L){
  const el=$('krL');if(!el)return;
  if(!Array.isArray(L)||!L.length){el.innerHTML='';return}
- const s=p=>'&s='+encodeURIComponent(p.sesi||''),h=p=>p.jenis==='harian'?'#t=harian':p.jenis==='harianUrus'?'#t=pantau&v=laksana':p.jenis==='urus'?'#t=pantau&v=laporan'+s(p):'#t=kelas'+s(p)+(p.kelas?'&k='+encodeURIComponent(p.kelas):'');
+ const s=p=>'&s='+encodeURIComponent(p.sesi||''),h=p=>p.jenis==='harian'?'#t=harian':p.jenis==='harianUrus'?'#t=pantau&v=laksana':p.jenis==='urus'?'#t=kelas'+s(p):'#t=kelas'+s(p)+(p.kelas?'&k='+encodeURIComponent(p.kelas):'');
  el.innerHTML=L.slice(0,3).map(p=>`<a class="rphL L" href="karakter/${h(p)}"><span class="rd"></span><span><b>${p.jenis==='harian'||p.jenis==='harianUrus'?'Pembentukan Karakter':'Laporan Karakter'}</b> ${esc(p.teks)}</span><span class="rb">${p.jenis==='urus'||p.jenis==='harianUrus'?'Lihat':'Isi'}</span></a>`).join('');
 }
 let krMasa=0;

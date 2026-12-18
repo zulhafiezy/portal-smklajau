@@ -23,7 +23,7 @@ const token = (() => { try { return localStorage.getItem('rg_token') || ''; } ca
 
 const S = { mula: null, tab: 'harian', sesi: '', kls: null, kelas: '', i: 0, ubah: {}, paparan: 'satu', rk: null, rkF: '', edit: null,
   h: null, hF: null, g: null, gBulan: '', gSel: null, pv: 'laksana',
-  hv: '', sl: null, slBulan: '', slF: { kelas: '', status: '', guru: '' }, slBuka: '' };
+  hv: '', kv: '', sl: null, slBulan: '', slF: { kelas: '', status: '', guru: '' }, slBuka: '' };
 window.__kr = S;
 /* ---------- pelayan ---------- */
 function keRuangGuru() { try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {} location.replace('../'); }
@@ -36,7 +36,7 @@ async function panggil(aksi, data) {
   try { j = await r.json(); } catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Cuba lagi.'); }
   if (!j.ok) {
     if (j.kod === 'perlu_masuk' || j.kod === 'tidak_aktif') { keRuangGuru(); throw Object.assign(new Error(j.mesej || 'Sila log masuk.'), { kod: j.kod }); }
-    if (j.kod === 'tiada_karakter' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || aksi === 'senaraiHarian'))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Laporan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
+    if (j.kod === 'tiada_karakter' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || aksi === 'senaraiHarian' || aksi === 'semakHarian'))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Laporan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
     throw Object.assign(new Error(j.mesej || 'Ralat pelayan.'), { kod: j.kod });
   }
   return j;
@@ -83,7 +83,7 @@ function bacaHash() {
 }
 function tulisHash() {
   const h = 't=' + S.tab + (S.sesi && (S.tab === 'kelas' || (S.tab === 'pantau' && S.pv === 'laporan')) ? '&s=' + encodeURIComponent(S.sesi) : '')
-    + (S.tab === 'kelas' && S.kelas ? '&k=' + encodeURIComponent(S.kelas) : '') + (S.tab === 'pantau' ? '&v=' + S.pv : '') + (S.tab === 'harian' && S.hv ? '&v=' + S.hv : '');
+    + (S.tab === 'kelas' && S.kelas ? '&k=' + encodeURIComponent(S.kelas) : '') + (S.tab === 'pantau' ? '&v=' + S.pv : '') + (S.tab === 'harian' && S.hv ? '&v=' + S.hv : '') + (S.tab === 'kelas' && !S.kelas && S.kv ? '&v=' + S.kv : '');
   try { history.replaceState(null, '', '#' + h); } catch (e) {}
 }
 function bolehTab(t) {
@@ -104,7 +104,7 @@ function terima(r) {
 function tabDariHash(h) {
   let t = h.t || '', v = h.v || '';
   if (t === 'catatan') t = 'harian';
-  else if (t === 'ringkasan') { t = 'pantau'; v = 'laporan'; }
+  else if (t === 'ringkasan' || (t === 'pantau' && v === 'laporan')) { t = 'kelas'; v = ''; }
   else if (t === 'harian' && v === 'grid') { t = 'pantau'; v = 'laksana'; }
   else if (t === 'harian' && v === 'tet') t = 'tetapan';
   return { t, v };
@@ -123,7 +123,8 @@ async function mula() {
     terima(await panggil('mula'));
     S.tab = 'harian';
     if (x.t && bolehTab(x.t)) S.tab = x.t;
-    if (S.tab === 'pantau') S.pv = x.v === 'laporan' || x.v === 'senarai' ? x.v : 'laksana';
+    if (S.tab === 'pantau') S.pv = x.v === 'senarai' ? 'senarai' : 'laksana';
+    if (S.tab === 'kelas' && x.v === 'taburan' && S.mula.saya.urus && !h.k) S.kv = 'taburan';
     if (S.tab === 'harian' && x.v === 'senarai') { if (S.mula.saya.urus) { S.tab = 'pantau'; S.pv = 'senarai'; } else S.hv = 'senarai'; }
     if (h.k && S.tab === 'kelas') S.kelas = h.k;
     $('#tabs').hidden = false;
@@ -141,13 +142,13 @@ function bolehTinggal() {
 }
 function pergiTab(t) {
   if (t === S.tab || !bolehTinggal()) return;
-  S.tab = t; S.hF = null; S.gSel = null; S.hv = '';
+  S.tab = t; S.hF = null; S.gSel = null; S.hv = ''; S.kv = '';
   lukis(); window.scrollTo(0, 0);
 }
 function lukis() {
   $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab));
   tulisHash();
-  if (S.tab === 'kelas') { if (S.kelas) bukaKelas(S.kelas); else lukisSenaraiKelas(); }
+  if (S.tab === 'kelas') { if (S.kelas) bukaKelas(S.kelas); else if (S.kv === 'taburan') lukisTaburan(); else lukisSenaraiKelas(); }
   else if (S.tab === 'pantau') lukisPantau();
   else if (S.tab === 'tetapan') lukisTetapan();
   else lukisHarian();
@@ -158,22 +159,32 @@ function htmlSesi(id) {
   return `<div class="sesi-p"><select id="${id || 'sesiP'}" aria-label="Sesi laporan">${K().sesi.map(x => `<option value="${esc(x.id)}"${x.id === s.id ? ' selected' : ''}>${esc(x.nama)}</option>`).join('')}</select>${statusSesi(s)}</div>`;
 }
 /** Pengenalan satu baris; penerangan penuh dalam butang Cara guna. */
-function htmlIntro(tajuk, baris, cara) {
+function htmlIntro(tajuk, baris, cara, ringan) {
+  if (ringan) return `<h2>${tajuk}</h2>${cara || baris ? `<details class="cara"><summary>Cara guna</summary><div>${baris ? `<p>${baris}</p>` : ''}${cara || ''}</div></details>` : ''}`;
   return `<h2>${tajuk}</h2><p class="sub">${baris}</p>${cara ? `<details class="cara"><summary>Cara guna</summary><div>${cara}</div></details>` : ''}`;
 }
 function htmlLagi(isi) { return `<details class="lagi"><summary class="btn">Lagi</summary><div class="menu">${isi}</div></details>`; }
 const skalaN = () => K().skala.length;
 const tahapLalai = () => Math.min(3, skalaN());
 function namaNilai(id) { for (const t of K().teras) for (const v of t.nilai) if (v.id === id) return v.nama; return id; }
-const namaNilaiH = namaNilai;
+function terasNilai(id) { for (const t of K().teras) for (const v of t.nilai) if (v.id === id) return t.nama; return ''; }
+/** Nilai bersama terasnya, contohnya "Kerohanian: Amanah". */
+function namaNilaiT(id) { const t = terasNilai(id); return (t ? t + ': ' : '') + namaNilai(id); }
+const namaNilaiH = namaNilaiT;
+function htmlNilaiSel(id) { const t = terasNilai(id); return `${esc(namaNilai(id))}${t ? `<span class="lemah tr">${esc(t)}</span>` : ''}`; }
 
 /* ---------- Laporan murid (guru kelas) ---------- */
 function lukisSenaraiKelas() {
   const M = S.mula, s = sesiKini(), kem = M.kemajuan[s.id] || {};
   const L = M.saya.urus ? M.kelas : M.kelas.filter(k => k.saya);
   let h = htmlIntro('Laporan murid', `${esc(s.nama)}. Tahap setiap nilai sudah diisi daripada skor harian; semak, tulis ulasan dan cetak slip.`,
-    `<p>Tahap cadangan ialah tahap yang paling kerap diberi dalam laporan harian sejak laporan murid yang lepas (jika seri, yang paling akhir). Anda boleh menukar mana-mana tahap; tahap yang anda tetapkan menggantikan cadangan.</p><p>Nilai yang belum pernah diberi skor dipaparkan sebagai Belum dinilai. Seorang murid lengkap apabila semua nilai ada tahap dan ulasan sudah ditulis. Tiada markah dan tiada gred.</p>`);
+    `<p>Tahap cadangan ialah tahap yang paling kerap diberi dalam laporan harian sejak laporan murid yang lepas (jika seri, yang paling akhir). Anda boleh menukar mana-mana tahap; tahap yang anda tetapkan menggantikan cadangan.</p><p>Nilai yang belum pernah diberi skor dipaparkan sebagai Belum dinilai. Seorang murid lengkap apabila semua nilai ada tahap dan ulasan sudah ditulis. Tiada markah dan tiada gred.</p>`, M.saya.urus);
   h += htmlAmaran() + htmlSesi();
+  if (M.saya.urus && L.length) {
+    const tot = L.reduce((a, k) => { const p = kem[k.k] || { bil: k.bil, siap: 0 }; return { bil: a.bil + (p.bil || 0), siap: a.siap + (p.siap || 0) }; }, { bil: 0, siap: 0 });
+    h += `<div class="ringkas"><div><b>${L.length}</b><span>kelas</span></div><div><b>${tot.bil}</b><span>murid</span></div><div><b>${tot.siap}</b><span>murid lengkap</span></div><div><b>${tot.bil ? Math.round(tot.siap * 100 / tot.bil) : 0}%</b><span>siap</span></div></div>`;
+    h += `<div class="alat"><span class="sp"></span><button class="btn s" type="button" data-x="kTaburan">Taburan tahap mengikut nilai</button></div>`;
+  }
   if (!K().disimpan && M.saya.urus) h += '<div class="msg amb">Tetapan masih lalai. Semak dan simpan dalam tab Tetapan supaya tarikh laporan ditetapkan dan peringatan dihantar.</div>';
   if (!L.length) return void ($('#view').innerHTML = h + '<div class="kosong">Tiada kelas untuk anda dalam laporan ini. Guru kelas diambil daripada senarai guru kelas dalam Peperiksaan.</div>');
   const kum = {};
@@ -418,34 +429,25 @@ async function slipPdf(btn, hanya) {
 /* ---------- Pantau (penyelaras) ---------- */
 function htmlPNav() {
   const b = (v, t) => `<button type="button" data-x="pView" data-v="${v}" aria-pressed="${S.pv === v}">${t}</button>`;
-  return `<div class="seg" role="group" aria-label="Paparan pantau">${b('laksana', 'Laporan harian')}${b('laporan', 'Laporan murid')}${b('senarai', 'Senarai laporan')}</div>`;
+  return `<div class="seg" role="group" aria-label="Paparan pantau">${b('laksana', 'Jadual bulanan')}${b('senarai', 'Senarai laporan')}</div>`;
 }
 function lukisPantau(paksa) {
   if (S.hF) return lukisBorangH();
-  if (S.pv === 'laporan') return lukisRingkasan(paksa);
   if (S.pv === 'senarai') return lukisSenarai(paksa);
   return lukisGridH(paksa);
 }
-async function lukisRingkasan(paksa) {
+async function lukisTaburan(paksa) {
+  const kep = `<div class="alat"><button class="btn s" type="button" data-x="kTutup">&lsaquo; Semua kelas</button></div>`;
   if (paksa || !S.rk || S.rk.sesi.id !== S.sesi) {
-    $('#view').innerHTML = '<div class="muat"><span class="spin"></span>Memuatkan ringkasan...</div>';
+    $('#view').innerHTML = kep + '<div class="muat"><span class="spin"></span>Memuatkan taburan...</div>';
     try { S.rk = await panggil('ringkasan', { sesi: S.sesi }); }
-    catch (e) { $('#view').innerHTML = `<h2>Pantau</h2>${htmlPNav()}<div class="msg no">${esc(e.message)}</div>`; return; }
+    catch (e) { $('#view').innerHTML = kep + `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="muatRk">Cuba lagi</button>`; return; }
   }
   const R = S.rk, sk = K().skala, nv = semuaNilai();
-  const tot = R.kelas.reduce((a, k) => ({ bil: a.bil + k.bil, siap: a.siap + k.siap, separuh: a.separuh + k.separuh }), { bil: 0, siap: 0, separuh: 0 });
-  let h = htmlIntro('Pantau', `${esc(R.sesi.nama)}: kemajuan laporan murid setiap kelas dan taburan tahap.`, '<p>Taburan dikira daripada tahap yang dipakai dalam slip: tahap yang ditetapkan guru kelas, jika tiada, tahap daripada skor harian. Murid lengkap apabila semua nilai ada tahap dan ulasan sudah ditulis.</p>');
-  h += htmlPNav() + htmlSesi();
-  h += `<div class="ringkas"><div><b>${R.kelas.length}</b><span>kelas</span></div><div><b>${tot.bil}</b><span>murid</span></div><div><b>${tot.siap}</b><span>murid lengkap</span></div><div><b>${tot.bil ? Math.round(tot.siap * 100 / tot.bil) : 0}%</b><span>siap</span></div></div>`;
-  h += `<div class="alat"><h3 style="margin:0">Kemajuan kelas</h3><span class="sp"></span>${htmlLagi('<button type="button" data-x="muatRk">Muat semula</button><button type="button" data-x="csvRk">Muat turun CSV</button>')}</div>`;
-  h += '<div class="tbw" style="margin-bottom:18px"><table><thead><tr><th class="nm">Kelas</th><th>Guru kelas</th><th class="c">Murid</th><th class="c">Lengkap</th><th class="c">Separuh</th><th class="c">Belum</th><th style="min-width:120px">Siap</th><th></th></tr></thead><tbody>';
-  R.kelas.forEach(k => {
-    const pc = k.bil ? Math.round(k.siap * 100 / k.bil) : 0;
-    h += `<tr><td class="nm">${esc(k.k)}</td><td>${esc(k.gk.join(' / ') || '-')}</td><td class="c">${k.bil}</td><td class="c">${k.siap}</td><td class="c">${k.separuh}</td><td class="c">${k.bil - k.siap - k.separuh}</td><td>${pc}%<div class="bar"><i style="width:${pc}%"></i></div></td><td><button class="btn s" type="button" data-x="keKelas" data-k="${esc(k.k)}">Buka</button></td></tr>`;
-  });
-  h += '</tbody></table></div>';
+  let h = kep + htmlIntro('Taburan tahap', `${esc(R.sesi.nama)}: bilangan murid pada setiap tahap bagi setiap nilai.`, '<p>Taburan dikira daripada tahap yang dipakai dalam slip: tahap yang ditetapkan guru kelas, jika tiada, tahap daripada skor harian.</p>', true);
+  h += htmlSesi();
   const tk = [...new Set(R.kelas.map(k => k.t))].sort((a, b) => a - b);
-  h += `<div class="alat"><h3 style="margin:0">Taburan tahap mengikut nilai</h3><span class="sp"></span><select id="rkF" aria-label="Tapis"><option value="">Semua kelas</option>${tk.map(t => `<option value="t${t}"${S.rkF === 't' + t ? ' selected' : ''}>${namaT(t)}</option>`).join('')}${R.kelas.map(k => `<option value="k${esc(k.k)}"${S.rkF === 'k' + k.k ? ' selected' : ''}>${esc(k.k)}</option>`).join('')}</select></div>`;
+  h += `<div class="alat"><select id="rkF" aria-label="Tapis"><option value="">Semua kelas</option>${tk.map(t => `<option value="t${t}"${S.rkF === 't' + t ? ' selected' : ''}>${namaT(t)}</option>`).join('')}${R.kelas.map(k => `<option value="k${esc(k.k)}"${S.rkF === 'k' + k.k ? ' selected' : ''}>${esc(k.k)}</option>`).join('')}</select><span class="sp"></span>${htmlLagi('<button type="button" data-x="muatRk">Muat semula</button><button type="button" data-x="csvRk">Muat turun CSV</button>')}</div>`;
   const pilihK = R.kelas.filter(k => !S.rkF || (S.rkF[0] === 't' ? 't' + k.t === S.rkF : 'k' + k.k === S.rkF));
   h += `<div class="tbw"><table><thead><tr><th class="nm">Nilai</th>${sk.map((x, i) => `<th class="c" title="${esc(x)}">${i + 1}</th>`).join('')}<th class="c">Dinilai</th><th class="c">Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>`;
   nv.forEach(v => {
@@ -472,7 +474,7 @@ async function lukisGridH(paksa) {
   }
   const G = S.g;
   let h = htmlIntro('Pantau', 'Laporan harian setiap kelas bagi bulan dipilih. Tekan petak untuk butiran atau untuk mengisi bagi pihak guru.',
-    `<p>&#10003; dilaksanakan, &#10007; tidak dilaksanakan, &ndash; belum diisi, R guru relief. Petak kosong bermaksud tiada kelas dalam jadual aSc pada waktu itu.</p>${G.waktu ? `<p>Sesi dipadankan dengan waktu ${G.waktu.n} dalam jadual aSc (${esc(G.waktu.mula)} hingga ${esc(G.waktu.tamat)}).</p>` : ''}`);
+    `<p>&#10003; dilaksanakan, &#10007; tidak dilaksanakan, &ndash; belum diisi, R guru relief. Petak kosong bermaksud tiada kelas dalam jadual aSc pada waktu itu.</p>${G.waktu ? `<p>Sesi dipadankan dengan waktu ${G.waktu.n} dalam jadual aSc (${esc(G.waktu.mula)} hingga ${esc(G.waktu.tamat)}).</p>` : ''}`, true);
   h += htmlPNav();
   h += `<div class="alat"><input type="month" id="gBulan" value="${esc(G.bulan)}" aria-label="Bulan"><span class="sp"></span>${htmlLagi('<button type="button" data-x="gMuat">Muat semula</button><button type="button" data-x="gPdf">PDF bulanan</button><button type="button" data-x="gCsv">Muat turun CSV</button>')}</div>`;
   if (!G.konfig.mula) return void ($('#view').innerHTML = h + '<div class="msg amb">Laporan harian belum bermula. Tetapkan tarikh mula dalam Tetapan.</div>');
@@ -481,11 +483,26 @@ async function lukisGridH(paksa) {
   if (!G.hari.length) return void ($('#view').innerHTML = h + '<div class="kosong">Tiada hari sesi dalam bulan ini.</div>');
   const tot = G.kelas.reduce((a, k) => { const j = G.kelasJ[k]; return { j: a.j + j.j, ya: a.ya + j.ya, tidak: a.tidak + j.tidak, belum: a.belum + j.belum }; }, { j: 0, ya: 0, tidak: 0, belum: 0 });
   h += `<div class="ringkas"><div><b>${G.hari.length}</b><span>hari sesi</span></div><div><b>${tot.ya}</b><span>dilaksanakan</span></div><div><b>${tot.tidak}</b><span>tidak dilaksanakan</span></div><div><b>${tot.belum}</b><span>belum diisi</span></div><div><b>${tot.j ? Math.round(tot.ya * 100 / tot.j) : 0}%</b><span>kadar pelaksanaan</span></div></div>`;
+  h += htmlBelum(G);
   h += htmlGridJadual(G, false);
   h += '<div id="gDet"></div>';
   h += `<details class="sem"><summary>Mengikut guru (${G.guru.length})</summary><div class="tbw"><table><thead><tr><th class="nm">Guru</th><th class="c">Sesi</th><th class="c">Dilaksanakan</th><th class="c">Tidak</th><th class="c">Belum diisi</th><th class="c">Kadar</th></tr></thead><tbody>${G.guru.map(g => `<tr><td class="nm">${esc(g.n)}</td><td class="c">${g.j}</td><td class="c">${g.ya}</td><td class="c">${g.tidak}</td><td class="c${g.belum ? ' merahT' : ''}">${g.belum}</td><td class="c"><b>${g.j ? Math.round(g.ya * 100 / g.j) : 0}%</b></td></tr>`).join('') || '<tr><td colspan="6" class="lemah">Tiada rekod lagi.</td></tr>'}</tbody></table></div></details>`;
   $('#view').innerHTML = h;
   if (S.gSel) lukisDetG();
+}
+/** Siapa dan kelas mana yang belum mengisi laporan bulan ini, paling banyak dahulu. */
+function htmlBelum(G) {
+  const m = {};
+  G.kelas.forEach(k => Object.keys(G.sel[k] || {}).forEach(t => {
+    const c = G.sel[k][t]; if (!c || c.s !== 'belum') return;
+    const nm = c.g.length ? c.g.join(', ') : 'Tiada guru dalam jadual';
+    (m[nm] = m[nm] || []).push({ k, t });
+  }));
+  const L = Object.keys(m).map(n => ({ n, a: m[n].sort((x, y) => x.t < y.t ? -1 : 1) })).sort((x, y) => y.a.length - x.a.length || x.n.localeCompare(y.n));
+  if (!L.length) return '<div class="msg ok">Semua laporan bulan ini sudah diisi.</div>';
+  const MAX = 6, bil = L.reduce((s, x) => s + x.a.length, 0);
+  const baris = x => `<li><b>${esc(x.n)}</b> &middot; ${x.a.length} laporan<span class="lemah">${x.a.slice(0, 6).map(y => esc(y.k) + ' ' + esc(tkh(y.t).replace(/ \d{4}$/, ''))).join(', ')}${x.a.length > 6 ? ', ...' : ''}</span></li>`;
+  return `<div class="kad belum"><h3 class="bhg" style="margin-top:0">Belum diisi (${bil})</h3><ul>${L.slice(0, MAX).map(baris).join('')}</ul>${L.length > MAX ? `<details class="sem"><summary>${L.length - MAX} guru lagi</summary><ul>${L.slice(MAX).map(baris).join('')}</ul></details>` : ''}</div>`;
 }
 function simbolH(c) { return !c ? '' : c.s === 'ya' ? '&#10003;' : c.s === 'tidak' ? '&#10007;' : '&ndash;'; }
 function lukisDetG() {
@@ -495,9 +512,10 @@ function lukisDetG() {
   h += `<p style="margin:0 0 6px">Guru: <b>${esc(c && c.g.length ? c.g.join(', ') : 'tiada dalam jadual')}</b>${c && c.rl ? ' <span class="pill">Relief</span>' : ''}</p>`;
   h += `<p style="margin:0 0 6px">${htmlStatusH(r, false)}</p>`;
   if (r) {
-    if (r.status === 'ya') h += `<p style="margin:0 0 6px">Nilai: ${esc(r.nilai.map(namaNilai).join(', '))}<br>Aktiviti: ${esc(r.aktiviti)}${r.hadir !== '' ? ' &middot; ' + esc(r.hadir) + ' murid hadir' : ''} &middot; ${r.bilSkor || 0} murid diberi skor</p>`;
+    if (r.status === 'ya') h += `<p style="margin:0 0 6px">Nilai: ${esc(r.nilai.map(namaNilaiT).join(', '))}<br>Aktiviti: ${esc(r.aktiviti)}${r.hadir !== '' ? ' &middot; ' + esc(r.hadir) + ' murid hadir' : ''} &middot; ${r.bilSkor || 0} murid diberi skor</p>`;
     if (r.catatan) h += `<p style="margin:0 0 6px">Catatan: ${esc(r.catatan)}</p>`;
     h += `<p class="lemah" style="margin:0 0 8px">Diisi oleh ${esc(r.oleh)} pada ${esc(tkh(String(r.masa).slice(0, 10)))} ${esc(String(r.masa).slice(11, 16))}${r.lewat ? ' (lewat)' : ''}</p>`;
+    h += htmlSemak(r, S.gSel.t, S.gSel.k);
   }
   h += `<div class="alat" style="margin:0">${r && r.gambar ? `<button class="btn s" type="button" data-x="hLihatG" data-t="${esc(S.gSel.t)}" data-k="${esc(S.gSel.k)}">Lihat gambar</button>` : ''}<button class="btn s b" type="button" data-x="gIsi">${r ? 'Kemas kini bagi pihak guru' : 'Isi bagi pihak guru'}</button></div><div id="hGb"></div></div>`;
   d.innerHTML = h;
@@ -850,7 +868,8 @@ async function muatSenarai(paksa) {
 }
 function slTapis() {
   const F = S.slF;
-  return S.sl.rekod.filter(x => (!F.kelas || x.kelas === F.kelas) && (!F.status || x.r.status === F.status) && (!F.guru || x.guru.includes(F.guru) || x.r.oleh === F.guru));
+  const st = x => !F.status || (F.status === 'bs' ? !x.r.semak : F.status === 'ss' ? !!x.r.semak : x.r.status === F.status);
+  return S.sl.rekod.filter(x => (!F.kelas || x.kelas === F.kelas) && st(x) && (!F.guru || x.guru.includes(F.guru) || x.r.oleh === F.guru));
 }
 function slGuruSemua() {
   const s = new Set(); S.sl.rekod.forEach(x => { x.guru.forEach(n => s.add(n)); if (x.r.oleh) s.add(x.r.oleh); });
@@ -876,25 +895,26 @@ function slHadir(x) {
 function htmlSkorRingkas(x) {
   const sk = K().skala, R = ringkasSkor(x);
   if (!R.length) return '';
-  return `<div class="tbw"><table><thead><tr><th class="nm">Nilai</th>${sk.map((s, i) => `<th class="c" title="${esc(s)}">${i + 1}</th>`).join('')}<th class="c">Murid</th><th class="c">Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>${R.map(o => `<tr><td class="nm">${esc(namaNilai(o.v))}</td>${o.c.map(n => `<td class="c">${n || '-'}</td>`).join('')}<td class="c">${o.j}</td><td class="c"><b>${o.pc == null ? '-' : o.pc + '%'}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="tbw"><table><thead><tr><th class="nm">Nilai</th>${sk.map((s, i) => `<th class="c" title="${esc(s)}">${i + 1}</th>`).join('')}<th class="c">Murid</th><th class="c">Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>${R.map(o => `<tr><td class="nm">${htmlNilaiSel(o.v)}</td>${o.c.map(n => `<td class="c">${n || '-'}</td>`).join('')}<td class="c">${o.j}</td><td class="c"><b>${o.pc == null ? '-' : o.pc + '%'}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 function htmlSlDet(x) {
   const r = x.r, th = r.th || [];
   let h = '<div class="det">';
   if (r.status === 'ya') {
-    h += `<p style="margin:0 0 6px">Nilai: <b>${esc(r.nilai.map(namaNilai).join(', '))}</b><br>Aktiviti: ${esc(r.aktiviti)} &middot; ${esc(slHadir(x))}</p>`;
+    h += `<p style="margin:0 0 6px">Nilai: <b>${esc(r.nilai.map(namaNilaiT).join(', '))}</b><br>Aktiviti: ${esc(r.aktiviti)} &middot; ${esc(slHadir(x))}</p>`;
     if (th.length) h += `<p style="margin:0 0 6px">Tidak hadir: ${esc(th.join(', '))}</p>`;
     h += htmlSkorRingkas(x);
   } else h += `<p style="margin:0 0 6px">Sebab: ${esc(r.sebab || '-')}</p>`;
   if (r.catatan) h += `<p style="margin:8px 0 6px">Catatan: ${esc(r.catatan)}</p>`;
   h += `<p class="lemah" style="margin:8px 0">Diisi oleh ${esc(r.oleh)} pada ${esc(tkh(String(r.masa).slice(0, 10)))} ${esc(String(r.masa).slice(11, 16))}${r.lewat ? ' (lewat)' : ''}</p>`;
+  h += htmlSemak(r, x.t, x.kelas);
   h += `<div class="alat" style="margin:0">${r.gambar ? `<button class="btn s" type="button" data-x="hLihatG" data-t="${esc(x.t)}" data-k="${esc(x.kelas)}">Lihat gambar</button>` : '<span class="lemah">Tiada gambar</span>'}<button class="btn s b" type="button" data-x="slPdf1" data-key="${esc(slKunci(x))}">PDF laporan ini</button></div><div id="hGb"></div></div>`;
   return h;
 }
 async function lukisSenarai(paksa) {
   const pantau = S.tab === 'pantau';
   const kep = pantau
-    ? htmlIntro('Pantau', 'Semua laporan harian yang dihantar. Muat turun PDF sebagai bukti pelaksanaan.', '<p>Tapis mengikut kelas, status atau guru, kemudian pilih PDF bukti dalam menu Lagi. Fail mengandungi jadual bulanan (jika semua kelas), indeks laporan, dan satu muka surat bagi setiap laporan dengan gambar. Fail besar dipecahkan kepada bahagian ' + SL_BAHAGIAN + ' laporan.</p>') + htmlPNav()
+    ? htmlIntro('Pantau', 'Semua laporan harian yang dihantar. Muat turun PDF sebagai bukti pelaksanaan.', '<p>Tapis mengikut kelas, status atau guru, kemudian pilih PDF bukti dalam menu Lagi. Fail mengandungi jadual bulanan (jika semua kelas), indeks laporan, dan satu muka surat bagi setiap laporan dengan gambar. Fail besar dipecahkan kepada bahagian ' + SL_BAHAGIAN + ' laporan.</p><p>Tekan Lihat, kemudian Tandakan disemak selepas anda menyemak laporan. Nama anda dan tarikh dicetak pada ruang Disemak oleh dalam PDF. Jika guru mengemas kini laporan selepas itu, tanda disemak dibuang.</p>', true) + htmlPNav()
     : `<div class="alat"><button class="btn s" type="button" data-x="hKembali">&lsaquo; Laporan harian</button></div>` + htmlIntro('Laporan yang dihantar', S.sl && !S.sl.urus ? 'Laporan yang anda isi atau dijadualkan untuk anda, dan laporan kelas anda sebagai guru kelas.' : 'Laporan harian yang sudah dihantar.', '');
   if (paksa || !S.sl || S.sl.bulan !== (S.slBulan || slBulanLalai())) {
     $('#view').innerHTML = kep + '<div class="muat"><span class="spin"></span>Memuatkan laporan...</div>';
@@ -908,15 +928,15 @@ async function lukisSenarai(paksa) {
   let h = kep + `<div class="alat">
     <input type="month" id="slBulan" value="${esc(D.bulan)}" aria-label="Bulan">
     ${kelas.length > 1 ? `<select id="slKelas" aria-label="Kelas"><option value="">Semua kelas</option>${kelas.map(k => `<option${k === F.kelas ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select>` : ''}
-    <select id="slStatus" aria-label="Status"><option value="">Semua status</option><option value="ya"${F.status === 'ya' ? ' selected' : ''}>Dilaksanakan</option><option value="tidak"${F.status === 'tidak' ? ' selected' : ''}>Tidak dilaksanakan</option></select>
+    <select id="slStatus" aria-label="Status"><option value="">Semua status</option><option value="ya"${F.status === 'ya' ? ' selected' : ''}>Dilaksanakan</option><option value="tidak"${F.status === 'tidak' ? ' selected' : ''}>Tidak dilaksanakan</option><option value="bs"${F.status === 'bs' ? ' selected' : ''}>Belum disemak</option><option value="ss"${F.status === 'ss' ? ' selected' : ''}>Sudah disemak</option></select>
     ${guru.length > 1 ? `<select id="slGuru" aria-label="Guru"><option value="">Semua guru</option>${guru.map(g => `<option${g === F.guru ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select>` : ''}
-    <span class="sp"></span>${htmlLagi(`<button type="button" data-x="slPdf"${L.length ? '' : ' disabled'}>PDF bukti (${L.length} laporan)</button><button type="button" data-x="slCsv"${L.length ? '' : ' disabled'}>Muat turun CSV</button><button type="button" data-x="slMuat">Muat semula</button>`)}</div>`;
-  h += `<p class="lemah" style="margin:-4px 0 10px">${L.length} laporan &middot; ${ya} dilaksanakan, ${L.length - ya} tidak dilaksanakan</p>`;
+    <span class="sp"></span>${htmlLagi(`<button type="button" data-x="slPdf"${L.length ? '' : ' disabled'}>PDF bukti (${L.length} laporan)</button>${D.urus ? `<button type="button" data-x="slSemakSemua"${L.some(x => !x.r.semak) ? '' : ' disabled'}>Tandakan disemak (${L.filter(x => !x.r.semak).length} laporan)</button>` : ''}<button type="button" data-x="slCsv"${L.length ? '' : ' disabled'}>Muat turun CSV</button><button type="button" data-x="slMuat">Muat semula</button>`)}</div>`;
+  h += `<p class="lemah" style="margin:-4px 0 10px">${L.length} laporan &middot; ${ya} dilaksanakan, ${L.length - ya} tidak dilaksanakan &middot; ${L.filter(x => x.r.semak).length} disemak</p>`;
   if (!L.length) { $('#view').innerHTML = h + `<div class="kosong">Tiada laporan dihantar bagi ${esc(namaBulan(D.bulan))}${F.kelas || F.status || F.guru ? ' dengan tapisan ini' : ''}.</div>`; return; }
   h += '<div class="tbw"><table class="slT"><thead><tr><th class="nm">Laporan</th><th>Guru</th><th>Status</th><th></th></tr></thead><tbody>';
   L.forEach(x => {
     const k = slKunci(x), buka = S.slBuka === k;
-    h += `<tr${buka ? ' class="buka"' : ''}><td class="nm"><b>${esc(x.kelas)}</b><span class="lemah" style="display:block">${esc(x.hari)}, ${esc(tkh(x.t))}</span></td><td>${esc(x.guru.join(', ') || x.r.oleh)}${x.relief ? ' <span class="pill">Relief</span>' : ''}</td><td>${htmlStatusH(x.r)}</td>
+    h += `<tr${buka ? ' class="buka"' : ''}><td class="nm"><b>${esc(x.kelas)}</b><span class="lemah" style="display:block">${esc(x.hari)}, ${esc(tkh(x.t))}</span></td><td>${esc(x.guru.join(', ') || x.r.oleh)}${x.relief ? ' <span class="pill">Relief</span>' : ''}</td><td>${htmlStatusH(x.r)}${x.r.semak ? ' <span class="pill ok">Disemak</span>' : ''}</td>
       <td class="c al"><button class="btn s" type="button" data-x="slLihat" data-key="${esc(k)}" aria-expanded="${buka}">${buka ? 'Tutup' : 'Lihat'}</button> <button class="btn s" type="button" data-x="slPdf1" data-key="${esc(k)}">PDF</button></td></tr>`;
     if (buka) h += `<tr class="notaR"><td colspan="4">${htmlSlDet(x)}</td></tr>`;
   });
@@ -925,12 +945,12 @@ async function lukisSenarai(paksa) {
 }
 function csvSenarai() {
   const L = slTapis();
-  const rows = [['Tarikh', 'Hari', 'Kelas', 'Guru', 'Relief', 'Status', 'Sebab', 'Nilai', 'Aktiviti', 'Murid hadir', 'Jumlah murid', 'Tidak hadir', 'Purata skor', 'Catatan', 'Diisi oleh', 'Masa diisi', 'Lewat', 'Gambar']];
+  const rows = [['Tarikh', 'Hari', 'Kelas', 'Guru', 'Relief', 'Status', 'Sebab', 'Nilai', 'Aktiviti', 'Murid hadir', 'Jumlah murid', 'Tidak hadir', 'Purata skor', 'Catatan', 'Diisi oleh', 'Masa diisi', 'Lewat', 'Gambar', 'Disemak oleh', 'Masa disemak']];
   L.forEach(x => {
     const r = x.r, R = ringkasSkor(x);
-    const pur = R.map(o => { const t = o.c.reduce((a, n, i) => a + n * (i + 1), 0); return namaNilai(o.v) + ' ' + (o.j ? (t / o.j).toFixed(1) : '-'); }).join('; ');
+    const pur = R.map(o => { const t = o.c.reduce((a, n, i) => a + n * (i + 1), 0); return namaNilaiT(o.v) + ' ' + (o.j ? (t / o.j).toFixed(1) : '-'); }).join('; ');
     rows.push([x.t, x.hari, x.kelas, x.guru.join(' / '), x.relief ? 'Ya' : '', r.status === 'ya' ? 'Dilaksanakan' : 'Tidak dilaksanakan', r.sebab || '',
-      (r.nilai || []).map(namaNilai).join('; '), r.aktiviti || '', r.status === 'ya' ? (r.hadir ?? '') : '', x.bil || '', (r.th || []).join('; '), pur, r.catatan || '', r.oleh || '', r.masa || '', r.lewat ? 'Ya' : '', r.gambar ? 'Ada' : '']);
+      (r.nilai || []).map(namaNilaiT).join('; '), r.aktiviti || '', r.status === 'ya' ? (r.hadir ?? '') : '', x.bil || '', (r.th || []).join('; '), pur, r.catatan || '', r.oleh || '', r.masa || '', r.lewat ? 'Ya' : '', r.gambar ? 'Ada' : '', r.semak ? r.semak.oleh : '', r.semak ? r.semak.masa : '']);
   });
   simpanCsv(failNama('Laporan_harian_karakter_' + S.sl.bulan + (S.slF.kelas ? '_' + S.slF.kelas : '')) + '.csv', rows);
 }
@@ -943,13 +963,13 @@ function htmlPdfLaporan(x, logo, gambar) {
     + baris('Guru', esc(x.guru.join(', ') || r.oleh) + (x.relief ? ' (guru relief)' : ''))
     + baris('Status', r.status === 'ya' ? '<b>Dilaksanakan</b>' : `<b>Tidak dilaksanakan</b>${r.sebab ? ': ' + esc(r.sebab) : ''}`);
   if (r.status === 'ya') {
-    info += baris('Nilai', esc(r.nilai.map(namaNilai).join(', '))) + baris('Aktiviti', esc(r.aktiviti || '-')) + baris('Kehadiran', esc(slHadir(x)));
+    info += baris('Nilai', r.nilai.map(v => esc(namaNilaiT(v))).join('<br>')) + baris('Aktiviti', esc(r.aktiviti || '-')) + baris('Kehadiran', esc(slHadir(x)));
     if (th.length) info += baris('Tidak hadir', esc(th.join(', ')));
   }
   let jad = '';
   if (r.status === 'ya') {
     const R = ringkasSkor(x);
-    jad = `<div class="s-ulh">Skor murid (bilangan murid pada setiap tahap)</div><table class="s-mp s-kr"><thead><tr><th style="text-align:left">Nilai</th>${sk.map((s, i) => `<th>${i + 1}<br>${esc(s)}</th>`).join('')}<th>Murid</th><th>Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>${R.map(o => `<tr><td class="l">${esc(namaNilai(o.v))}</td>${o.c.map(n => `<td>${n || '-'}</td>`).join('')}<td>${o.j}</td><td><b>${o.pc == null ? '-' : o.pc + '%'}</b></td></tr>`).join('')}</tbody></table>`;
+    jad = `<div class="s-ulh">Skor murid (bilangan murid pada setiap tahap)</div><table class="s-mp s-kr"><thead><tr><th style="text-align:left">Nilai</th>${sk.map((s, i) => `<th>${i + 1}<br>${esc(s)}</th>`).join('')}<th>Murid</th><th>Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>${R.map(o => `<tr><td class="l"><b>${esc(namaNilai(o.v))}</b><span class="tr">${esc(terasNilai(o.v))}</span></td>${o.c.map(n => `<td>${n || '-'}</td>`).join('')}<td>${o.j}</td><td><b>${o.pc == null ? '-' : o.pc + '%'}</b></td></tr>`).join('')}</tbody></table>`;
   }
   const masa = String(r.masa || '');
   return `<div class="slip slipH">
@@ -960,8 +980,8 @@ function htmlPdfLaporan(x, logo, gambar) {
    <div class="s-gbr">${gambar ? `<img src="${gambar}" alt="">` : `<span>${r.gambar ? 'Gambar tidak dapat dimuatkan.' : 'Tiada gambar bukti dimuat naik.'}</span>`}</div>
    <div class="s-tt">
     <div><div class="s-gs"></div><b>${esc(r.oleh)}</b><span>Disediakan oleh, ${esc(tkh(masa.slice(0, 10)))} ${esc(masa.slice(11, 16))}${r.lewat ? ' (lewat)' : ''}</span></div>
-    <div><div class="s-gs"></div><b>&nbsp;</b><span>Disemak oleh (penyelaras)</span></div>
-    <div><div class="s-gs"></div><b>&nbsp;</b><span>Tarikh</span></div>
+    <div><div class="s-gs"></div><b>${r.semak ? esc(r.semak.oleh) : '&nbsp;'}</b><span>Disemak oleh (penyelaras)</span></div>
+    <div><div class="s-gs"></div><b>${r.semak ? esc(tkh(String(r.semak.masa).slice(0, 10))) : '&nbsp;'}</b><span>Tarikh disemak</span></div>
    </div>
    <div class="s-kaki">Skala: ${sk.map((s, i) => (i + 1) + ' ' + esc(s)).join(', ')}. Dijana melalui Portal SMK Lajau.</div>
   </div>`;
@@ -973,7 +993,7 @@ function htmlPdfIndeks(L, logo, bah, bil, tajuk) {
    <div class="s-kep"><img class="lg" src="${logo}" alt=""><div><div class="s-sek">${SEKOLAH}</div><div class="s-jud">LAPORAN PELAKSANAAN PEMBENTUKAN KARAKTER</div><div class="s-pp">${esc(tajuk)}${bil > 1 ? ' &middot; indeks ' + (bah + 1) + ' / ' + bil : ''}</div></div></div>
    ${bah === 0 ? `<div class="s-rg"><div><span>Laporan</span><b>${L.length}</b></div><div><span>Dilaksanakan</span><b>${ya}</b></div><div><span>Tidak dilaksanakan</span><b>${L.length - ya}</b></div></div>` : ''}
    <table class="s-mp"><thead><tr><th style="width:34px">Bil</th><th>Tarikh</th><th>Kelas</th><th>Guru</th><th>Status</th><th>Nilai</th></tr></thead><tbody>
-   ${D.map((x, i) => `<tr><td>${bah * SL_INDEKS + i + 1}</td><td class="l">${esc(x.hari.slice(0, 3))} ${esc(tkh(x.t))}</td><td class="l">${esc(x.kelas)}</td><td class="l">${esc(x.guru.join(', ') || x.r.oleh)}</td><td>${x.r.status === 'ya' ? 'Ya' : 'Tidak'}</td><td class="l">${x.r.status === 'ya' ? esc(x.r.nilai.map(namaNilai).join(', ')) : esc(x.r.sebab || '')}</td></tr>`).join('')}
+   ${D.map((x, i) => `<tr><td>${bah * SL_INDEKS + i + 1}</td><td class="l">${esc(x.hari.slice(0, 3))} ${esc(tkh(x.t))}</td><td class="l">${esc(x.kelas)}</td><td class="l">${esc(x.guru.join(', ') || x.r.oleh)}</td><td>${x.r.status === 'ya' ? 'Ya' : 'Tidak'}</td><td class="l">${x.r.status === 'ya' ? esc(x.r.nilai.map(namaNilaiT).join(', ')) : esc(x.r.sebab || '')}</td></tr>`).join('')}
    </tbody></table>
    <div class="s-kaki" style="margin-top:auto">Setiap laporan disertakan pada muka surat berikutnya mengikut susunan indeks.</div>
   </div>`;
@@ -1044,6 +1064,28 @@ function pdfDariBorang(b) {
   pdfLaporan(b, [x], false);
 }
 
+/* ---- Disemak (penyelaras) ---- */
+function htmlSemak(r, t, k) {
+  const urus = S.mula.saya.urus, sm = r.semak;
+  if (!sm && !urus) return '';
+  let h = '<p class="semak">';
+  if (sm) h += `<span class="pill ok">Disemak</span> oleh ${esc(sm.oleh)} pada ${esc(tkh(String(sm.masa).slice(0, 10)))}`;
+  if (urus) h += ` <button class="btn s${sm ? '' : ' b'}" type="button" data-x="hSemak" data-t="${esc(t)}" data-k="${esc(k)}" data-v="${sm ? '0' : '1'}">${sm ? 'Batal semakan' : 'Tandakan disemak'}</button>`;
+  return h + '</p>';
+}
+async function tandaSemak(b, L, semak) {
+  if (!L.length) return;
+  sibuk(b, true);
+  try {
+    const r = await panggil('semakHarian', { senarai: L.map(x => ({ t: x.t, k: x.k })), semak });
+    const kunci = new Set(L.map(x => x.t + '|' + x.k));
+    if (S.sl) S.sl.rekod.forEach(x => { if (kunci.has(slKunci(x))) x.r.semak = r.semak; });
+    if (S.g) L.forEach(x => { const c = S.g.sel[x.k] && S.g.sel[x.k][x.t]; if (c && c.r) c.r.semak = r.semak; });
+    toast(semak ? (L.length > 1 ? r.bil + ' laporan ditanda disemak.' : 'Laporan ditanda disemak.') : 'Tanda disemak dibuang.');
+    if (S.tab === 'pantau' && S.pv === 'laksana') lukisDetG(); else lukisSenarai();
+  } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
+}
+
 /* ---------- acara ---------- */
 function tutupLagi(b) { const d = b.closest('details.lagi'); if (d) d.open = false; }
 document.addEventListener('click', async e => {
@@ -1055,7 +1097,7 @@ document.addEventListener('click', async e => {
     if (x === 'keKelas') { S.tab = 'kelas'; $$('#tabs [data-tab]').forEach(t => t.setAttribute('aria-pressed', t.dataset.tab === 'kelas')); window.scrollTo(0, 0); }
     S.i = 0; bukaKelas(b.dataset.k);
   }
-  else if (x === 'keSenarai') { if (!bolehTinggal()) return; S.kelas = ''; S.kls = null; lukis(); }
+  else if (x === 'keSenarai') { if (!bolehTinggal()) return; S.kelas = ''; S.kv = ''; S.kls = null; lukis(); }
   else if (x === 'paparan') { S.paparan = b.dataset.v; lukisKelas(); }
   else if (x === 'pilihM') { const i = Number(b.dataset.i); if (i < 0 || i >= S.kls.murid.length) return; S.i = i; lukisKelas(); const s = $('.kr-sen [aria-current="true"]'); if (s && s.scrollIntoView) s.scrollIntoView({ block: 'nearest' }); }
   else if (x === 'tahap' || x === 'ikutH') {
@@ -1089,7 +1131,9 @@ document.addEventListener('click', async e => {
   else if (x === 'csvK') csvKelas();
   /* pantau */
   else if (x === 'pView') { if (S.pv === b.dataset.v) return; S.pv = b.dataset.v; S.gSel = null; tulisHash(); lukisPantau(); }
-  else if (x === 'muatRk') lukisRingkasan(true);
+  else if (x === 'muatRk') lukisTaburan(true);
+  else if (x === 'kTaburan') { S.kv = 'taburan'; S.kelas = ''; lukis(); window.scrollTo(0, 0); }
+  else if (x === 'kTutup') { S.kv = ''; lukis(); window.scrollTo(0, 0); }
   else if (x === 'csvRk') csvRingkasan();
   else if (x === 'gMuat') lukisGridH(true);
   else if (x === 'gCsv') csvGridH();
@@ -1108,6 +1152,11 @@ document.addEventListener('click', async e => {
   else if (x === 'slPdf') pdfLaporan(b, slTapis(), true);
   else if (x === 'slPdf1') { const y = S.sl && S.sl.rekod.find(z => slKunci(z) === b.dataset.key); if (y) pdfLaporan(b, [y], false); }
   else if (x === 'hPdf') pdfDariBorang(b);
+  else if (x === 'hSemak') tandaSemak(b, [{ t: b.dataset.t, k: b.dataset.k }], b.dataset.v === '1');
+  else if (x === 'slSemakSemua') {
+    const L = slTapis().filter(y => !y.r.semak);
+    if (L.length && confirm('Tandakan ' + L.length + ' laporan sebagai disemak? Nama anda akan dicetak pada ruang Disemak oleh.')) tandaSemak(b, L.map(y => ({ t: y.t, k: y.kelas })), true);
+  }
   else if (x === 'hTutup') { if (!bolehTinggal()) return; S.hF = null; lukis(); }
   else if (x === 'hStatus') { S.hF.status = b.dataset.v; tandaUbahH(); lukisBorangH(); }
   else if (x === 'hNilai') {
@@ -1176,8 +1225,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'sesiP') {
     if (!bolehTinggal()) { t.value = S.sesi; return; }
     S.sesi = t.value; S.kls = null; tulisHash();
-    if (S.tab === 'kelas') { if (S.kelas) bukaKelas(S.kelas, true); else lukisSenaraiKelas(); }
-    else if (S.tab === 'pantau') lukisRingkasan(true);
+    if (S.tab === 'kelas') { if (S.kelas) bukaKelas(S.kelas, true); else if (S.kv === 'taburan') lukisTaburan(true); else lukisSenaraiKelas(); }
   }
   else if (t.matches('select[data-gi]') && S.kls) {
     const i = Number(t.dataset.gi), v = t.dataset.v, l = Number(t.value);
@@ -1188,7 +1236,7 @@ document.addEventListener('change', async e => {
   }
   else if (t.id === 'slBulan' && /^\d{4}-\d{2}$/.test(t.value)) { S.slBulan = t.value; S.slBuka = ''; lukisSenarai(); }
   else if (t.id === 'slKelas' || t.id === 'slStatus' || t.id === 'slGuru') { S.slF[{ slKelas: 'kelas', slStatus: 'status', slGuru: 'guru' }[t.id]] = t.value; S.slBuka = ''; lukisSenarai(); }
-  else if (t.id === 'rkF') { S.rkF = t.value; lukisRingkasan(); }
+  else if (t.id === 'rkF') { S.rkF = t.value; lukisTaburan(); }
   else if (t.id === 'gBulan' && /^\d{4}-\d{2}$/.test(t.value)) { S.gBulan = t.value; S.gSel = null; lukisGridH(); }
   else if (F && t.id === 'hSebab') { F.sebab = t.value; tandaUbahH(); lukisBorangH(); }
   else if (F && t.id === 'hAkt') { F.aktiviti = t.value; tandaUbahH(); }
