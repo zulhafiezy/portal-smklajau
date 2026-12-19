@@ -239,6 +239,23 @@ body.il-on .ilX{background:light-dark(var(--iltint),color-mix(in srgb,var(--ilbg
 body.il-on .pt .rphL{background:var(--gl);border-color:var(--glb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .ptS{margin-top:26px}
 @media (max-width:560px){.ilH .jam{grid-template-columns:1fr;width:100%}.ilH .jamB{justify-content:flex-start}}
+
+/* ===== baiki iPhone dan desktop ===== */
+/* halaman tidak boleh lebih lebar daripada skrin (iPhone mengezum keluar jika ada kandungan terkeluar) */
+html,body{max-width:100%;overflow-x:hidden}
+main{min-width:0;overflow-x:clip}
+.ilSt{contain:paint;clip-path:inset(0 round 24px);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%)}
+@media (max-width:560px){input,select,textarea{font-size:16px}.ilSt{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%)}}
+/* desktop: di tengah, lebih lebar, karusel 60% */
+body.il-on main{max-width:1280px;margin:0 auto}
+.ilD{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:center}
+@media (min-width:1200px){.ilSt{height:460px;--cw:312px}.ilC{height:430px}}
+.ilX{padding:24px;gap:12px}
+.ilX h2{font-size:clamp(28px,3vw,40px)}
+.ilX .bk.tutup{min-height:0;padding:6px 14px;border-radius:999px;background:var(--kad2);color:var(--lemah);font-size:13px;font-weight:700}
+.pt{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+@media (max-width:980px){.ilD{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.pt{grid-template-columns:none}}
 </style>
 </head>
 <body>
@@ -583,8 +600,8 @@ function ilPergi(k,awal){
  const K=ilKad(),n=K.length;k=((k%n)+n)%n;ilI=k;LS.set('rg_il',String(k));
  const kurang=matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.querySelectorAll('#ilSt .ilC').forEach(c=>{let d=+c.dataset.il-k;if(d>n/2)d-=n;else if(d<-n/2)d+=n;const a=Math.abs(d);
-  c.style.transform=`translateX(${d*62}%) scale(${(1-0.14*Math.min(a,3)).toFixed(2)})`;c.style.zIndex=20-a;c.style.opacity=a>2?0:(1-0.28*a).toFixed(2);c.style.filter=a?`blur(${(a*1.4).toFixed(1)}px)`:'';
-  c.style.pointerEvents=a>2?'none':'';c.tabIndex=a?-1:0;c.setAttribute('aria-current',a?'false':'true')});
+  const dd=Math.max(-2,Math.min(2,d));c.style.transform=`translateX(${dd*62}%) scale(${(1-0.14*Math.min(a,2)).toFixed(2)})`;c.style.zIndex=20-a;c.style.opacity=a>2?0:(1-0.28*a).toFixed(2);c.style.filter=a?`blur(${(Math.min(a,2)*1.4).toFixed(1)}px)`:'';
+  c.style.visibility=a>2?'hidden':'';c.style.pointerEvents=a>2?'none':'';c.tabIndex=a?-1:0;c.setAttribute('aria-current',a?'false':'true')});
  document.querySelectorAll('#ilP button').forEach(b=>{const on=+b.dataset.ilt===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  const t=K[k],P=palet(t.n),R=document.documentElement.style;R.setProperty('--ilc',P[2]);R.setProperty('--ilt',P[2]);R.setProperty('--ilbg',P[0]);R.setProperty('--iltint',P[1]);
  $('ilNo').textContent=String(k+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
