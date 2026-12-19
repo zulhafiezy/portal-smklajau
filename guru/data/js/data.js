@@ -200,7 +200,7 @@ function lukisGuru() {
   const menunggu = d.guru.filter(g => g.status === 'menunggu' && sah(g));
   const lajurAkaun = akaunL;
   const bolehBuka = g => urus || (d.peranan && g.status === 'aktif' && !g.diri);
-  const baris = g => `<tr class="${g.diri ? 'diri' : ''}${bolehBuka(g) ? ' klik' : ''}"${bolehBuka(g) ? ` data-urus="${esc(g.email)}" tabindex="0" title="Tekan untuk melihat dan mengubah butiran ${esc(g.nama)}"` : ''}><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}${g.status === 'digantung' || g.status === 'ditolak' ? ` <span class="pill no">${esc(STATUS[g.status])}</span>` : ''}${bolehBuka(g) ? '<span class="cv" aria-hidden="true">&rsaquo;</span>' : ''}</td><td>${g.jawatan ? esc(g.jawatan) : `<span class="lemah">${esc(namaPeranan(g.peranan))}</span>`}</td>` +
+  const baris = g => `<tr class="${g.diri ? 'diri' : ''}${bolehBuka(g) ? ' klik' : ''}"${bolehBuka(g) ? ` data-urus="${esc(g.email)}" tabindex="0" title="Tekan untuk melihat dan mengubah butiran ${esc(g.nama)}"` : ''}><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}${g.status === 'digantung' || g.status === 'ditolak' ? ` <span class="pill no">${esc(STATUS[g.status])}</span>` : ''}${bolehBuka(g) ? '<span class="cv" aria-hidden="true">&rsaquo;</span>' : ''}</td><td>${g.jawatan ? esc(g.jawatan) : lajurAkaun ? '' : `<span class="lemah">${esc(namaPeranan(g.peranan))}</span>`}</td>` +
     (lajurAkaun ? `<td>${esc(namaPeranan(g.peranan))}</td>` : '') + `<td>${esc(JAN[g.jantina] || '')}</td>` +
     `<td>${g.namaJadual ? esc(g.namaJadual) : (g.cadangan ? `<span class="tanda" title="Cadangan, belum disahkan">${esc(g.cadangan)}?</span>` : '<span class="pill">tiada</span>')}</td>` +
     `<td class="ic">${g.ic ? esc(g.ic) : '<span class="pill">belum diisi</span>'}</td>` +
@@ -268,7 +268,7 @@ function lukisAkses() {
   const L = d.guru.filter(g => g.status === 'aktif' && (!q || (g.nama + ' ' + (g.email || '') + ' ' + namaPeranan(g.peranan)).toLowerCase().includes(q)))
     .sort((a, b) => (SUSUN_PERANAN.indexOf(a.peranan) - SUSUN_PERANAN.indexOf(b.peranan)) || String(a.nama).localeCompare(String(b.nama)));
   const pilihPeranan = g => {
-    if (!d.peranan || g.diri || (g.peranan === 'admin' && !d.admin)) return `${esc(namaPeranan(g.peranan))}${g.peranan === 'pk' ? ' <span class="pill amb">pilih jenis PK</span>' : ''}`;
+    if (!d.peranan || g.diri || (g.peranan === 'admin' && !d.admin)) return g.peranan === 'pk' ? 'Penolong Kanan <span class="pill amb">pilih jenis PK</span>' : esc(namaPeranan(g.peranan));
     return `<select data-ap="${esc(g.email)}" aria-label="Peranan ${esc(g.nama)}">${Object.keys(PERANAN).filter(k => (k !== 'admin' || d.admin) && ((k !== 'penyemak_rph' && k !== 'pk') || g.peranan === k))
       .map(k => `<option value="${k}"${k === g.peranan ? ' selected' : ''}>${esc(PERANAN[k])}</option>`).join('')}</select>${g.peranan === 'pk' ? ' <span class="pill amb">pilih jenis PK</span>' : ''}`;
   };

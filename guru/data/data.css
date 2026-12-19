@@ -142,13 +142,14 @@ tr.klik .cv{color:var(--lemah);font-weight:700;font-size:18px;line-height:1;marg
 tr.klik:hover .cv{opacity:1;transform:translateX(2px)}
 tr.klik:hover td.nm{color:var(--biru2)}
 .lemah{color:var(--lemah)}
-table.akses th.c{font-size:11px;letter-spacing:.02em;padding:7px 6px}
+table.akses th.c{font-size:10.5px;letter-spacing:.02em;padding:7px 4px}
 table.akses td.c{padding:4px}
 table.akses th:first-child,table.akses td:first-child{position:sticky;left:0;z-index:1;background:var(--kad);box-shadow:1px 0 0 var(--garis)}
 table.akses thead th:first-child{background:var(--kad2);z-index:2}
-table.akses td.nm{min-width:150px}
-table.akses td.pr{white-space:nowrap}table.akses td.pr select{padding:6px 8px;font-size:13px}
-.ak{position:relative;display:inline-grid;place-items:center;width:34px;height:30px;border-radius:9px;border:1px solid var(--garis);background:var(--kad2);color:var(--lemah);cursor:pointer;padding:0;font-weight:800;font-size:15px;transition:background .12s,transform .12s}
+table.akses td.nm{min-width:130px}
+table.akses tr.diri td:first-child{background:color-mix(in srgb,var(--okbg) 60%,var(--kad))}
+table.akses td.pr{min-width:120px;max-width:190px}table.akses td.pr select{padding:6px 8px;font-size:13px;max-width:170px}table.akses td.pr .pill{margin-top:3px}
+.ak{position:relative;display:inline-grid;place-items:center;width:30px;height:28px;border-radius:9px;border:1px solid var(--garis);background:var(--kad2);color:var(--lemah);cursor:pointer;padding:0;font-weight:800;font-size:15px;transition:background .12s,transform .12s}
 .ak.on{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 35%,transparent);color:var(--ok)}
 button.ak:hover{transform:scale(1.06)}button.ak:focus-visible{outline:2px solid var(--biru2);outline-offset:1px}
 .ak.kunci{cursor:default;opacity:.7;border-style:dashed}
@@ -158,3 +159,4 @@ button.ak:hover{transform:scale(1.06)}button.ak:focus-visible{outline:2px solid 
 html.dalam body{min-height:0}
 html.dalam .top,html.dalam .foot{display:none}
 html.dalam main.wrap{padding-top:4px}
+html.dalam .masuk>h2:first-child{display:none}
