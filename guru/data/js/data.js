@@ -287,7 +287,7 @@ function lukisAkses() {
   h += `<div class="alat"><input type="search" id="cariG" placeholder="Cari nama atau peranan" value="${esc(S.cariG)}" aria-label="Cari guru"></div>`;
   if (!L.length) return h + '<div class="kosong">Tiada guru sepadan.</div>';
   h += `<div class="tbw" id="tbAkses"><table class="akses"><thead><tr><th>Nama</th><th>Peranan</th>${SUIS.map(([k, , ttl]) => `<th class="c" title="${esc(ttl)}">${esc(SUIS_PENDEK[k])}</th>`).join('')}</tr></thead><tbody>`;
-  h += L.map(g => `<tr class="${g.diri ? 'diri' : ''}"><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}</td><td class="pr">${pilihPeranan(g)}</td>${SUIS.map(([k]) => sel(g, k)).join('')}</tr>`).join('');
+  h += L.map(g => `<tr class="${g.diri ? 'diri' : ''}"><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}<small class="prK">${esc(g.peranan === 'pk' ? 'Penolong Kanan (pilih jenis)' : namaPeranan(g.peranan))}</small></td><td class="pr">${pilihPeranan(g)}</td>${SUIS.map(([k]) => sel(g, k)).join('')}</tr>`).join('');
   return h + '</tbody></table></div>';
 }
 function ikatAkses() {

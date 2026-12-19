@@ -160,3 +160,5 @@ html.dalam body{min-height:0}
 html.dalam .top,html.dalam .foot{display:none}
 html.dalam main.wrap{padding-top:4px}
 html.dalam .masuk>h2:first-child{display:none}
+.prK{display:none;font-weight:500;font-size:12px;color:var(--lemah);margin-top:2px}
+@media (max-width:600px){table.akses th:nth-child(2),table.akses td.pr{display:none}table.akses .prK{display:block}table.akses td.nm{min-width:118px;max-width:150px}}
