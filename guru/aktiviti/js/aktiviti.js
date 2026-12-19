@@ -221,6 +221,7 @@ function htmlLihat(a) {
       ${a.catatan ? `<div style="grid-column:1/-1"><span>Catatan</span><b>${esc(a.catatan)}</b></div>` : ''}
     </div></div>`;
   if (a.batal) return h + `<div class="msg amb">Aktiviti ini dibatalkan. OPR tidak diperlukan.</div>`;
+  if (a.hrmisBil) h += htmlSurat(a) + htmlHrmis(a);   // pelayan lama tiada surat/HRMIS
   h += `<div class="kad opr-k"><h3>OPR</h3>`;
   const ket = ketAkhir(a);
   if (ket) h += `<p class="tolong">${esc(ket)}.</p>`;
@@ -253,6 +254,96 @@ function htmlLihat(a) {
     h += '</div>';
   }
   return h + '</div>';
+}
+
+/* ---------- Surat aktiviti dan HRMIS ---------- */
+function saizFail(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.0', '') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function htmlSurat(a) {
+  const s = a.surat, inp = '<input type="file" accept="application/pdf,image/*" data-surat hidden>';
+  let h = `<div class="kad sr-k"><h3>Surat aktiviti</h3>`;
+  if (S.suratSibuk === a.id) return h + `<p class="tolong" style="margin:0">Memuat naik surat...</p></div>`;
+  if (s && s.ada) {
+    h += `<div class="sr-f"><span class="sr-i" aria-hidden="true">${s.jenis === 'application/pdf' ? 'PDF' : 'IMG'}</span><span class="sr-n"><b>${esc(s.nama)}</b><small>${esc(saizFail(s.saiz))}${s.olehNama ? ' · dimuat naik oleh ' + esc(s.olehNama) : ''}${s.masa ? ', ' + esc(tkh(s.masa)) : ''}</small></span>
+      <button class="btn b s" type="button" data-x="suratBuka">Buka</button></div>`;
+    if (a.boleh) h += `<div class="alat" style="margin:10px 0 0"><label class="btn s">Tukar surat${inp}</label><button class="btn s no" type="button" data-x="suratBuang">Buang</button></div>`;
+  } else if (s && s.tiada) {
+    h += `<p class="tolong" style="margin:0">Aktiviti ini tiada surat.</p>`;
+    if (a.boleh) h += `<div class="alat" style="margin:10px 0 0"><label class="btn s">Muat naik surat${inp}</label><button class="btn s" type="button" data-x="suratAda">Batal tanda tiada surat</button></div>`;
+  } else {
+    h += `<p class="tolong" style="margin:0">${a.boleh ? 'Surat belum dimuat naik.' : 'Guru bertanggungjawab belum memuat naik surat.'}</p>`;
+    if (a.boleh) h += `<div class="alat" style="margin:10px 0 0"><label class="btn b s">Muat naik surat${inp}</label><button class="btn s" type="button" data-x="suratTiada">Tiada surat</button></div>`;
+  }
+  if (a.boleh) h += `<p class="tolong" style="margin:10px 0 0">PDF atau gambar, paling besar 5 MB. Semua guru boleh membuka surat ini.</p>`;
+  return h + '</div>';
+}
+function htmlHrmis(a) {
+  const mula = String(a.mula) <= S.d.hari, b = a.hrmisBil || { sudah: 0, jumlah: 0 };
+  let h = `<div class="kad hr-k"><h3>HRMIS</h3>`;
+  if (a.hrmisSaya === 'sudah') {
+    h += `<div class="hr-s ok"><b>Anda sudah mengisi aktiviti ini dalam HRMIS.</b></div>
+      <div class="alat" style="margin:10px 0 0"><button class="btn s" type="button" data-x="hrmisBelum">Belum sebenarnya</button></div>`;
+  } else if (a.hrmisSaya === 'belum') {
+    h += mula ? `<p class="tolong">Sudah merekod aktiviti ini dalam HRMIS? Tandakan supaya anda tidak diingatkan lagi.</p>
+      <div class="alat" style="margin:0"><button class="btn b" type="button" data-x="hrmisSudah">Saya sudah isi dalam HRMIS</button>${a.hrmisPic ? '' : '<button class="btn s" type="button" data-x="hrmisKeluar">Saya tidak terlibat</button>'}</div>`
+      : `<p class="tolong" style="margin:0">Anda akan diingatkan untuk mengisi HRMIS selepas aktiviti ini tamat.</p>${a.hrmisPic ? '' : '<div class="alat" style="margin:10px 0 0"><button class="btn s" type="button" data-x="hrmisKeluar">Saya tidak terlibat</button></div>'}`;
+  } else {
+    h += `<p class="tolong">Turut terlibat dalam aktiviti ini? Tambah diri anda supaya anda diingatkan untuk mengisi HRMIS.</p>
+      <div class="alat" style="margin:0"><button class="btn s" type="button" data-x="hrmisSertai">Saya turut terlibat</button></div>`;
+  }
+  if (a.hrmis && a.hrmis.length) {
+    h += `<p class="tolong" style="margin:14px 0 6px">${b.sudah} daripada ${b.jumlah} guru sudah mengisi HRMIS</p><ul class="hr-l">${a.hrmis.map(x =>
+      `<li><span>${esc(x.n)}</span><span class="pill ${x.sudah ? 'ok' : ''}">${x.sudah ? 'Sudah' : 'Belum'}</span></li>`).join('')}</ul>`;
+  } else if (b.jumlah) h += `<p class="tolong" style="margin:12px 0 0">${b.sudah} daripada ${b.jumlah} guru sudah mengisi HRMIS.</p>`;
+  return h + '</div>';
+}
+function bacaDataUrl(file) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = () => rej(new Error('Fail tidak dapat dibaca.')); r.readAsDataURL(file); });
+}
+/** Gambar surat dikecilkan (tulisan masih jelas); PDF dihantar seperti asal. */
+function kecilkanSurat(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const M = 2200, k = Math.min(1, M / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      res(c.toDataURL('image/jpeg', 0.85));
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Gambar ' + file.name + ' tidak dapat dibaca. Cuba PDF atau JPG.')); };
+    im.src = u;
+  });
+}
+async function muatSurat(inp) {
+  const a = S.lihat ? cariAk(S.lihat) : null, f = inp.files && inp.files[0];
+  inp.value = '';
+  if (!a || !f) return;
+  const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+  if (!pdf && !/^image\//.test(f.type)) { toast('Pilih fail PDF atau gambar.', 'no'); return; }
+  if (pdf && f.size > 5 * 1048576) { toast('Fail PDF terlalu besar. Paling besar 5 MB.', 'no'); return; }
+  if (!pdf && f.size > 25 * 1048576) { toast('Gambar terlalu besar.', 'no'); return; }
+  S.suratSibuk = a.id; lukis();
+  try {
+    let data = pdf ? await bacaDataUrl(f) : await kecilkanSurat(f);
+    if (pdf) data = data.replace(/^data:[^;]*;/, 'data:application/pdf;');
+    const nama = pdf ? f.name : f.name.replace(/\.[^.]+$/, '') + '.jpg';
+    const j = await panggil('surat', { id: a.id, data, nama });
+    S.suratSibuk = ''; segar(j); toast('Surat dimuat naik');
+  } catch (e) { S.suratSibuk = ''; lukis(); toast(e.message, 'no'); }
+}
+async function bukaSurat(btn, a) {
+  const w = window.open('', '_blank');
+  if (w) { try { w.document.title = 'Membuka surat...'; w.document.body.innerHTML = '<p style="font:16px system-ui;padding:24px">Membuka surat...</p>'; } catch (e) {} }
+  sibuk(btn, true);
+  try {
+    const j = await panggil('suratBaca', { id: a.id }), s = j.surat;
+    const bin = atob(s.data.split(',')[1]), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([u8], { type: s.jenis }));
+    if (w && !w.closed) w.location.href = url;
+    else { const l = document.createElement('a'); l.href = url; l.download = s.nama || 'surat'; document.body.appendChild(l); l.click(); l.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  } catch (e) { if (w) w.close(); toast(e.message, 'no'); }
+  sibuk(btn, false);
 }
 
 /* ---------- Borang tambah / ubah ---------- */
@@ -479,6 +570,14 @@ async function klik(e) {
     laku(b, 'semak', { id: a.id, keputusan: 'kembali', nota: n }, 'OPR dikembalikan kepada guru');
   }
   else if (x === 'semakBukaSemula' && a) laku(b, 'semak', { id: a.id, keputusan: 'buka' }, 'Semakan dibuka semula');
+  else if (x === 'suratBuka' && a) bukaSurat(b, a);
+  else if (x === 'suratBuang' && a) { if (!confirm('Buang surat bagi "' + a.nama + '"?')) return; laku(b, 'suratBuang', { id: a.id }, 'Surat dibuang'); }
+  else if (x === 'suratTiada' && a) laku(b, 'suratTiada', { id: a.id, tiada: true }, 'Ditanda tiada surat');
+  else if (x === 'suratAda' && a) laku(b, 'suratTiada', { id: a.id, tiada: false }, 'Tanda tiada surat dibatalkan');
+  else if (x === 'hrmisSudah' && a) laku(b, 'hrmis', { id: a.id, status: 'sudah' }, 'Ditanda sudah diisi dalam HRMIS');
+  else if (x === 'hrmisBelum' && a) laku(b, 'hrmis', { id: a.id, status: 'belum' }, 'Ditanda belum diisi');
+  else if (x === 'hrmisSertai' && a) laku(b, 'hrmis', { id: a.id, status: 'sertai' }, 'Anda ditambah. Anda akan diingatkan untuk mengisi HRMIS.');
+  else if (x === 'hrmisKeluar' && a) laku(b, 'hrmis', { id: a.id, status: 'keluar' }, 'Anda dikeluarkan daripada senarai HRMIS aktiviti ini');
   else if (x === 'import') { S.imp = { teks: '', baris: [], siap: false }; lukis(); window.scrollTo(0, 0); }
   else if (x === 'tutupImport') { if (S.imp.teks.trim() && !confirm('Tinggalkan import?')) return; S.imp = null; lukis(); }
   else if (x === 'hantarImport') hantarImport(b);
@@ -508,6 +607,7 @@ function taip(e) {
 async function tukar(e) {
   const t = e.target;
   if (t.dataset.ogambar !== undefined && S.opr) { tambahGambar(t); return; }
+  if (t.dataset.surat !== undefined) { muatSurat(t); return; }
   if (t.dataset.openyemak !== undefined && S.opr) { oprTaip(t); return; }
   if (t.dataset.pilih === 'tahun') {
     const v = t.value; $('#view').innerHTML = muatHtml('Memuatkan aktiviti ' + v + '...');
