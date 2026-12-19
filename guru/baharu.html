@@ -292,7 +292,7 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .hiB{display:flex;gap:8px}
 .hiBt{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--garis);background:var(--kad);color:var(--teks);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;transition:border-color .15s,transform .15s}
 .hiBt:hover{border-color:var(--ilt,var(--biru));transform:translateY(-1px)}.hiBt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.hiG{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}
+.hiG{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:stretch}
 .hiK{border-radius:18px;padding:18px 18px 16px;background:var(--kad);border:1px solid var(--garis);border-left:6px solid var(--ilt,var(--biru));display:flex;flex-direction:column;gap:6px;min-width:0}
 .hiK .lb{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ilt,var(--biru))}
 .hiK .sj{font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
@@ -840,13 +840,14 @@ function lukisHari(h){
  const sekarang=kelas.find(x=>x.m!=null&&x.t!=null&&x.m<=kini&&kini<x.t),depan=kelas.find(x=>x.m!=null&&x.m>kini);
  const selesai=kelas.length&&!sekarang&&!depan;
  const pertama=nd>=0?M[nd][0]:null,namaND=nd>=0?(ndTarikh?tglP(ndTarikh).split(',')[0]:HARI_NAMA[nd]):'';
+ const rND=nd>=0?reliefPada(ndTarikh).length:0,ringkasND=nd>=0?`<div class="nx">${esc(namaND)}: <b>${M[nd].length} kelas</b>${rND?`, <b>${rND} relief</b>`:''}.</div>`:'';
  let k='';
  if(sekarang){const pct=Math.round((kini-sekarang.m)/Math.max(1,sekarang.t-sekarang.m)*100),baki=sekarang.t-kini;
   k=`<div class="lb">Sekarang · Waktu ${esc(sekarang.w)}</div><div class="sj">${esc(sekarang.s||'Kelas')}</div><div class="kl">${esc(sekarang.k)}</div><div class="ms">${jamM(sekarang.m)} hingga ${jamM(sekarang.t)}</div><span class="mn">${baki} minit lagi</span><div class="bar"><i style="width:${pct}%"></i></div>${depan?`<div class="nx">Seterusnya: <b>${esc(depan.s||'Kelas')}</b>, ${esc(depan.k)}, ${jamM(depan.m)}</div>`:''}`}
  else if(depan){const lagi=depan.m-kini;
   k=`<div class="lb">Kelas seterusnya</div><div class="sj">${esc(depan.s||'Kelas')}</div><div class="kl">${esc(depan.k)}</div><div class="ms">Waktu ${esc(depan.w)}, ${jamM(depan.m)} hingga ${jamM(depan.t)}</div>${lagi<=120?`<span class="mn">Mula dalam ${lagi} minit</span>`:''}`}
  else if(selesai){k=`<div class="lb">Hari ini</div><div class="sj">Kelas hari ini sudah selesai</div><div class="ms">Anda mengajar ${kelas.length} slot hari ini.</div>${pertama?`<div class="nx">Kelas pertama ${esc(namaND)}: <b>${esc(pertama.s||'Kelas')}</b>, ${esc(pertama.k)}, ${jamM(pertama.m)}</div>`:''}`}
- else{k=`<div class="lb">${d>=5?'Hujung minggu':'Hari ini'}</div><div class="sj">Tiada kelas hari ini</div>${pertama?`<div class="ms">Kelas pertama ${esc(namaND)}: <b>${esc(pertama.s||'Kelas')}</b>, ${esc(pertama.k)}, ${jamM(pertama.m)}</div>`:''}`}
+ else{k=`<div class="lb">${d>=5?'Hujung minggu':'Hari ini'}</div><div class="sj">Tiada kelas hari ini</div>${pertama?`<div class="ms">Kelas pertama ${esc(namaND)}: <b>${esc(pertama.s||'Kelas')}</b>, ${esc(pertama.k)}, ${jamM(pertama.m)}</div>`:''}${ringkasND}`}
  // senarai: hari ini; jika tiada kelas atau sudah selesai, hari sekolah berikutnya
  const tunjukDepan=(!kelas.length&&!relief.length)||selesai;
  const senarai=tunjukDepan&&nd>=0?susun(kelasHari(nd).concat(reliefPada(ndTarikh))):semua;
