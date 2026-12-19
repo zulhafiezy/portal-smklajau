@@ -477,7 +477,7 @@ async function api(tindakan,data){
 const tok=()=>LS.get('rg_token');
 
 /* paparan */
-function papar(v){['vMuat','vPintu','vApp'].forEach(x=>$(x).hidden=x!==v);const el=$(v);el.classList.remove('masuk');void el.offsetWidth;el.classList.add('masuk')}
+function papar(v){['vMuat','vPintu','vApp'].forEach(x=>$(x).hidden=x!==v);const el=$(v);el.classList.remove('masuk');void el.offsetWidth;el.classList.add('masuk');el.onanimationend=e=>{if(e.target===el)el.classList.remove('masuk')}}
 function panel(p){['pMasuk','pDaftar','pStatus'].forEach(x=>$(x).hidden=x!==p);$('gRalat').hidden=true}
 function ralat(m){$('gRalat').textContent=m;$('gRalat').hidden=false}
 
