@@ -147,6 +147,7 @@ button{font:inherit;color:inherit}
 .pn .ik{position:absolute;z-index:2;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.92)}
 .pn .ik svg{width:34%;height:auto;max-width:170px;stroke-width:1.2}
 .pn.ada-foto .ik{display:none}
+[data-foto="pengetua"] .foto{background-position:center 18%}
 .vm{display:grid;gap:14px}
 .vm div{background:rgba(255,255,255,.6);border-radius:20px;padding:20px 22px}
 .vm small{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
@@ -426,7 +427,7 @@ const API_URL='https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5
 const LOGO='https://i.imgur.com/6RGFP81.png';
 /* GAMBAR SEKOLAH: letak gambar dalam folder gambar/ dan tulis nama failnya di sini, contohnya utama:'gambar/bangunan.jpg'.
    Ruang yang kosong memaparkan panel warna. */
-const FOTO={utama:'',pengetua:'',visi:'',sejarah:'',majlis:'',akademik:'',koko:'',sukan:'',ppki:'',pibg:''};
+const FOTO={utama:'gambar/utama.jpg',pengetua:'gambar/pengetua.jpg',visi:'',sejarah:'',majlis:'gambar/majlis.jpg',akademik:'gambar/akademik.jpg',koko:'gambar/koko.jpg',sukan:'gambar/sukan.jpg',ppki:'',pibg:'gambar/pibg.jpg'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
