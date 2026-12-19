@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ujian log masuk DELIMa · Portal SMK Lajau</title>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+:root{color-scheme:light dark;--biru:#21409a;--bg:light-dark(#f3f5fb,#0b1022);--kad:light-dark(#fff,#141a33);--teks:light-dark(#121833,#e8ecfa);--lemah:light-dark(#5b6385,#9aa3c7);--garis:light-dark(#dfe3f0,#262e52)}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--teks);display:grid;place-items:center;min-height:100vh;padding:20px}
+.kad{background:var(--kad);border:1px solid var(--garis);border-radius:20px;padding:28px;max-width:520px;width:100%}
+h1{font-size:22px;margin:0 0 6px}p{margin:0 0 16px;color:var(--lemah)}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 4px}
+input{width:100%;padding:10px 12px;border:1px solid var(--garis);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px}
+button{margin-top:14px;padding:10px 16px;border:0;border-radius:10px;background:var(--biru);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#butang{margin:18px 0;min-height:44px}
+.hasil{border-radius:12px;padding:14px;margin-top:14px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.ok{background:light-dark(#e6f6ec,#10331d)}.salah{background:light-dark(#fdeaea,#3a1414)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}dt{font-weight:600}dd{margin:0}
+details{margin-top:18px;font-size:14px}summary{cursor:pointer;color:var(--lemah)}
+</style>
+</head>
+<body>
+<main class="kad">
+ <h1>Ujian log masuk DELIMa</h1>
+ <p>Halaman ini hanya menguji sama ada akaun DELIMa boleh log masuk dengan Google untuk Portal SMK Lajau. Tiada data disimpan di halaman ini.</p>
+
+ <div id="tetapan">
+  <label for="cid">Google Client ID</label>
+  <input id="cid" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off">
+  <label for="api">URL Apps Script (pilihan, untuk ujian penuh)</label>
+  <input id="api" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+  <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="semua" style="width:auto"> Benarkan akaun bukan DELIMa (untuk uji super admin Gmail)</label>
+  <button id="simpan" type="button">Simpan dan papar butang</button>
+ </div>
+
+ <div id="butang"></div>
+ <div id="hasil"></div>
+
+ <details><summary>Apa yang diuji</summary>
+  <p style="margin-top:8px">1. Butang Google muncul dan anda boleh pilih akaun DELIMa.<br>2. Google tidak menunjukkan "Access blocked" atau "Akses disekat".<br>3. E-mel dan domain akaun dipaparkan di bawah.<br>4. Jika URL Apps Script diisi, pelayan juga mengesahkan log masuk anda.</p>
+ </details>
+</main>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, ambil=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+ const q=new URLSearchParams(location.search);
+ $('cid').value=q.get('client')||ambil('ujian_cid');
+ $('api').value=q.get('api')||ambil('ujian_api');
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const papar=(ok,html)=>{$('hasil').innerHTML=`<div class="hasil ${ok?'ok':'salah'}">${html}</div>`};
+ const bacaJwt=t=>{const b=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b))))};
+
+ async function balasan(r){
+  let d;try{d=bacaJwt(r.credential)}catch(e){papar(false,'Token Google tidak dapat dibaca.');return}
+  const delima=/@moe-dl\.edu\.my$/i.test(d.email||'');
+  let html=`<b>${delima?'Berjaya: akaun DELIMa boleh log masuk dengan Google.':'Log masuk Google berjaya (akaun bukan DELIMa).'}</b><dl style="margin-top:10px"><dt>E-mel</dt><dd>${esc(d.email||'-')}</dd><dt>Domain</dt><dd>${esc(d.hd||'tiada (akaun peribadi)')}</dd><dt>Disahkan</dt><dd>${d.email_verified?'Ya':'Tidak'}</dd></dl>`;
+  papar(delima,html);
+  const api=$('api').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(api))return;
+  html+='<p style="margin:10px 0 0">Menyemak dengan pelayan...</p>';papar(delima,html);
+  try{
+   const res=await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'google',credential:r.credential})});
+   const j=await res.json();
+   html=html.replace(/<p[^>]*>Menyemak.*<\/p>/,'')+`<p style="margin:10px 0 0"><b>Pelayan:</b> ${esc(j.ok?(j.status==='baru'?'log masuk sah, e-mel belum berdaftar (betul untuk ujian).':j.status==='menunggu'?'log masuk sah, menunggu kelulusan.':'log masuk sah.'):(j.mesej||'ralat'))}</p>`;
+   papar(j.ok,html);
+   if(j.ok&&j.status==='baru')tunjukDaftar(api,r.credential,j.nama||d.name||'',html);
+   else if(j.ok&&j.token)tamat(api,j,html);
+  }catch(e){papar(false,html.replace(/<p[^>]*>Menyemak.*<\/p>/,'')+'<p style="margin:10px 0 0"><b>Pelayan:</b> tidak dapat dihubungi. Semak URL Apps Script dan tetapan Deploy (Anyone).</p>')}
+ }
+
+ const perantiId=()=>{let id=ambil('ujian_peranti');if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)).replace(/-/g,'').slice(0,16);simpan('ujian_peranti',id)}return id};
+ const peranan={admin:'Super admin',pengetua:'Pengetua',pk_pentadbiran:'PK Pentadbiran',pk_hem:'PK HEM',pk_koku:'PK Kokurikulum',pk_ppki:'PK PPKI',pk:'PK',penyemak_rph:'Penyemak e-RPH',guru:'Guru'};
+ function tunjukDaftar(api,cred,nama,html){
+  papar(true,html+`<div style="margin-top:12px"><label for="dnama">Nama penuh</label><input id="dnama" value="${esc(nama)}"><label for="djaw">Jawatan</label><input id="djaw" placeholder="cth. Guru Matematik"><button id="ddaftar" type="button">Daftar akaun ini</button><p style="margin:8px 0 0;font-size:13px">Ini mendaftar akaun dalam pangkalan data sebenar. E-mel dalam ADMIN_EMAILS terus aktif sebagai super admin; yang lain menunggu kelulusan.</p></div>`);
+  $('ddaftar').addEventListener('click',async()=>{
+   const nm=$('dnama').value.trim();if(!nm){$('dnama').focus();return}
+   $('ddaftar').disabled=true;$('ddaftar').textContent='Mendaftar...';
+   try{
+    const j=await(await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'google',credential:cred,nama:nm,jawatan:$('djaw').value.trim(),perantiId:perantiId(),peranti:'Halaman ujian'})})).json();
+    if(!j.ok)papar(false,html+`<p style="margin:10px 0 0"><b>Daftar gagal:</b> ${esc(j.mesej||'ralat')}</p>`);
+    else if(j.token)tamat(api,j,html);
+    else papar(true,html+`<p style="margin:10px 0 0"><b>Didaftarkan:</b> ${esc(j.mesej||j.status)}</p>`);
+   }catch(e){papar(false,html+'<p style="margin:10px 0 0"><b>Pelayan:</b> tidak dapat dihubungi.</p>')}
+  });
+ }
+ async function tamat(api,j,html){
+  const p=j.pengguna||{};
+  papar(true,html+`<p style="margin:10px 0 0"><b>Akaun aktif:</b> ${esc(p.nama||'')} · <b>${esc(peranan[p.peranan]||p.peranan||'')}</b></p><p style="margin:6px 0 0;font-size:13px">Sesi ujian ini telah ditutup semula supaya tidak mengambil slot peranti.</p>`);
+  try{await fetch(api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'keluar',token:j.token})})}catch(e){}
+ }
+
+ function mula(){
+  const cid=$('cid').value.trim();
+  if(!/\.apps\.googleusercontent\.com$/.test(cid)){papar(false,'Isi Google Client ID yang betul dahulu.');return}
+  simpan('ujian_cid',cid);simpan('ujian_api',$('api').value.trim());
+  if(!window.google||!google.accounts){papar(false,'Skrip Google belum dimuatkan. Tunggu sebentar dan tekan sekali lagi.');return}
+  const o={client_id:cid,callback:balasan,ux_mode:'popup',auto_select:false};
+  if(!$('semua').checked)o.hd='moe-dl.edu.my';
+  google.accounts.id.disableAutoSelect();
+  google.accounts.id.initialize(o);
+  $('butang').innerHTML='';
+  google.accounts.id.renderButton($('butang'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'ms'});
+  $('hasil').innerHTML='';
+ }
+ $('simpan').addEventListener('click',mula);
+ $('semua').addEventListener('change',()=>{if($('cid').value)mula()});
+ addEventListener('load',()=>{if($('cid').value)setTimeout(mula,300)});
+})();
+</script>
+</body>
+</html>
