@@ -286,25 +286,37 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .gyW button i{width:22px;height:22px;border-radius:50%;background:var(--w)}
 .gyW button[aria-checked="true"]{border-color:var(--teks);box-shadow:0 0 0 2px var(--teks) inset}
 /* ===== Hari ini anda ===== */
-.hiS{margin:4px 0 18px;padding:18px;border-radius:24px;background:var(--gl,var(--kad));border:1px solid var(--glb,var(--garis));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px -26px rgba(30,20,50,.55)}
-.hiH{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hiH h3{margin:0;font-size:17px}.hiH small{color:var(--lemah);font-weight:600}
-.hiH .sp{flex:1}.hiH a{font-size:13px;font-weight:700;text-decoration:none;color:var(--ilt,var(--biru));padding:4px 10px;border-radius:999px;background:var(--kad)}
-.hiG{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:14px;align-items:stretch}
-.hiK{border-radius:18px;padding:16px;background:var(--iltint,var(--kad2));display:flex;flex-direction:column;gap:6px;min-width:0}
-.hiK .lb{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ilt,var(--biru))}
-.hiK .sj{font-size:clamp(20px,2.4vw,26px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-.hiK .kl{font-weight:700}.hiK .ms{color:var(--lemah);font-size:13px}
-.hiK .bar{height:6px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:6px}.hiK .bar i{display:block;height:100%;background:var(--ilt,var(--biru));border-radius:3px}
-.hiT{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity;scrollbar-width:thin;align-content:flex-start;flex-wrap:wrap}
-.hiT .it{flex:0 0 auto;min-width:118px;max-width:200px;scroll-snap-align:start;border-radius:14px;padding:9px 12px;background:var(--kad);border:1px solid var(--garis);display:flex;flex-direction:column;gap:1px}
-.hiT .it b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hiT .it span{font-size:12px;color:var(--lemah);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hiT .it small{font-size:11px;font-weight:800;color:var(--lemah)}
-.hiT .it.lalu{opacity:.5}.hiT .it.kini{border-color:var(--ilt,var(--biru));box-shadow:0 0 0 2px var(--ilt,var(--biru)) inset}
-.hiT .it.rf{background:color-mix(in srgb,#f2b632 18%,var(--kad));border-color:color-mix(in srgb,#f2b632 55%,var(--garis))}
-.hiT .it.rf small{color:#8a5a00}
-.hiR{margin-top:10px;font-size:13px;color:var(--lemah)}.hiR b{color:var(--teks)}
+.hiS{margin:16px 0 18px;padding:18px;border-radius:24px;background:var(--gl,var(--kad));border:1px solid var(--glb,var(--garis));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 34px -26px rgba(30,20,50,.55)}
+.hiH{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:14px}
+.hiTt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.hiTt h3{margin:0;font-size:18px}.hiTt span{color:var(--lemah);font-weight:600;font-size:14px}
+.hiB{display:flex;gap:8px}
+.hiBt{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid var(--garis);background:var(--kad);color:var(--teks);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;transition:border-color .15s,transform .15s}
+.hiBt:hover{border-color:var(--ilt,var(--biru));transform:translateY(-1px)}.hiBt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hiG{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}
+.hiK{border-radius:18px;padding:18px 18px 16px;background:var(--kad);border:1px solid var(--garis);border-left:6px solid var(--ilt,var(--biru));display:flex;flex-direction:column;gap:6px;min-width:0}
+.hiK .lb{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ilt,var(--biru))}
+.hiK .sj{font-size:clamp(22px,2.4vw,28px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.hiK .kl{font-weight:700;font-size:15px}.hiK .ms{color:var(--lemah);font-size:13.5px}
+.hiK .mn{align-self:flex-start;margin-top:4px;padding:4px 12px;border-radius:999px;background:color-mix(in srgb,var(--ilt,#21409a) 12%,var(--kad));color:var(--ilt,var(--biru));font-weight:800;font-size:13px}
+.hiK .bar{height:6px;border-radius:3px;background:var(--kad2,#eee);overflow:hidden;margin-top:6px}.hiK .bar i{display:block;height:100%;background:var(--ilt,var(--biru));border-radius:3px}
+.hiK .nx{margin-top:10px;padding-top:10px;border-top:1px dashed var(--garis);font-size:13.5px;color:var(--lemah)}.hiK .nx b{color:var(--teks)}
+.hiL{border-radius:18px;background:var(--kad);border:1px solid var(--garis);padding:6px 6px 4px;min-width:0}
+.hiLh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 10px 6px;font-weight:800;font-size:14px}.hiLh small{color:var(--lemah);font-weight:600;font-size:12px}
+.hiSn{list-style:none;margin:0;padding:0}
+.hiSn li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border-radius:12px}
+.hiSn li+li{box-shadow:0 -1px 0 var(--garis)}
+.hiSn .j{font-weight:800;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums}.hiSn .j small{display:block;font-size:11px;font-weight:600;color:var(--lemah)}
+.hiSn .i{min-width:0}.hiSn .i b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hiSn .i span{display:block;font-size:12.5px;color:var(--lemah);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hiSn .t{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.hiSn li.lalu{opacity:.5}.hiSn li.lalu .t{color:var(--lemah);padding:0}
+.hiSn li.kini{background:color-mix(in srgb,var(--ilt,#21409a) 9%,var(--kad));box-shadow:none}.hiSn li.kini+li{box-shadow:none}.hiSn li.kini .t{background:var(--ilt,var(--biru));color:#fff}
+.hiSn li.rf{background:color-mix(in srgb,#f2b632 15%,var(--kad));box-shadow:none}.hiSn li.rf+li{box-shadow:none}.hiSn li.rf .t{background:#f2b632;color:#3d2a00}
+.hiSn li.ksg{grid-template-columns:minmax(0,1fr);color:var(--lemah);font-size:13.5px}
+.hiNt{padding:8px 10px 6px;font-size:13px;color:var(--lemah)}.hiNt b{color:var(--teks)}
 .hiP{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hiP select{flex:1;min-width:200px}
-@media (max-width:760px){.hiG{grid-template-columns:minmax(0,1fr)}.hiT{flex-wrap:nowrap;scrollbar-width:none}.hiT::-webkit-scrollbar{display:none}.hiS{padding:14px;border-radius:20px}}
+@media (max-width:1099px){.hiG{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:699px){.hiG{grid-template-columns:minmax(0,1fr)}.hiS{padding:14px;border-radius:20px}.hiB{width:100%}.hiBt{flex:1}.hiSn li{grid-template-columns:54px minmax(0,1fr) auto;gap:10px;padding:9px 8px}}
+@media (max-width:1199px){.ilH .jam{flex:1 1 100%;grid-template-columns:minmax(0,1fr) auto}.ilH .jam p{max-width:none}}
 </style>
 </head>
 <body>
@@ -804,39 +816,55 @@ let hariData=null;
 function lukisHari(h){
  const el=$('hiS');if(!el)return;hariData=h||null;
  if(!h||!h.ok||h.ada===false){el.hidden=true;return}
+ const IKJ='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>';
+ const IKR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+ const bt=`<div class="hiB"><a class="hiBt" href="data/#jadual">${IKJ}Jadual penuh</a><a class="hiBt" href="relief/">${IKR}Relief</a></div>`;
+ const tglP=t=>new Date(t+'T00:00:00').toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'short'});
+ const tarikh=hariIniKL();
  if(!h.nama){
   if(!(h.senarai||[]).length){el.hidden=true;return}
   el.hidden=false;
-  el.innerHTML=`<div class="hiH"><h3>Hari ini anda</h3></div><p style="margin:0 0 10px;color:var(--lemah)">Pilih nama anda dalam jadual waktu supaya kelas dan relief anda dipaparkan di sini.</p>
+  el.innerHTML=`<div class="hiH"><div class="hiTt"><h3>Hari ini anda</h3><span>${esc(tglP(tarikh))}</span></div></div><p style="margin:0 0 10px;color:var(--lemah)">Pilih nama anda dalam jadual waktu supaya kelas dan relief anda dipaparkan di sini. Anda hanya perlu memilih sekali.</p>
    <div class="hiP"><select id="hiPilih" aria-label="Nama anda dalam jadual waktu"><option value="">Pilih nama</option>${h.senarai.map(n=>`<option>${esc(n)}</option>`).join('')}</select><button class="btn b" type="button" id="hiSimpan">Simpan</button></div>`;
-  $('hiSimpan').onclick=()=>{const v=$('hiPilih').value;if(!v)return void toast('Pilih nama anda','no');LS.set('rg_namaJadual',v);C.del&&C.del('hari');utamaMasa=0;muatUtama()};
+  $('hiSimpan').onclick=()=>{const v=$('hiPilih').value;if(!v)return void toast('Pilih nama anda','no');LS.set('rg_namaJadual',v);utamaMasa=0;muatUtama()};
   return;
  }
- const d=hariKL(),kini=minitKL(),tarikh=hariIniKL(),M=h.minggu||[[],[],[],[],[]];
- const kelas=(d<5?M[d]||[]:[]).map(x=>Object.assign({jenis:'kelas'},x));
- const rH=(h.relief||[]).find(r=>r.tarikh===tarikh),rDepan=(h.relief||[]).find(r=>r.tarikh>tarikh&&r.items.length);
- const relief=(rH?rH.items:[]).map(i=>({jenis:'relief',m:rfMinit(i),t:null,w:i.waktu,s:i.subjek,k:i.kelas,j:i.jenis}));
- const semua=kelas.concat(relief).sort((a,b)=>(a.m==null?9999:a.m)-(b.m==null?9999:b.m));
+ const d=hariKL(),kini=minitKL(),M=h.minggu||[[],[],[],[],[]];
+ const R=h.relief||[];
+ const reliefPada=t=>{const r=R.find(x=>x.tarikh===t);return (r?r.items:[]).map(i=>({jenis:'relief',m:rfMinit(i),t:null,w:i.waktu,s:i.subjek,k:i.kelas}))};
+ const susun=a=>a.sort((x,y)=>(x.m==null?9999:x.m)-(y.m==null?9999:y.m));
+ const kelasHari=x=>(x<5?M[x]||[]:[]).map(o=>Object.assign({jenis:'kelas'},o));
+ // hari sekolah berikutnya (untuk hujung minggu atau selepas kelas tamat)
+ let nd=-1,ndTarikh='';for(let i=1;i<=7;i++){const x=(d+i)%7;if(x<5&&(M[x]||[]).length){nd=x;const t=new Date(Date.now()+8*3600e3);t.setUTCDate(t.getUTCDate()+i);ndTarikh=t.toISOString().slice(0,10);break}}
+ const kelas=kelasHari(d),relief=reliefPada(tarikh),semua=susun(kelas.concat(relief));
  const sekarang=kelas.find(x=>x.m!=null&&x.t!=null&&x.m<=kini&&kini<x.t),depan=kelas.find(x=>x.m!=null&&x.m>kini);
+ const selesai=kelas.length&&!sekarang&&!depan;
+ const pertama=nd>=0?M[nd][0]:null,namaND=nd>=0?(ndTarikh?tglP(ndTarikh).split(',')[0]:HARI_NAMA[nd]):'';
  let k='';
  if(sekarang){const pct=Math.round((kini-sekarang.m)/Math.max(1,sekarang.t-sekarang.m)*100),baki=sekarang.t-kini;
-  k=`<div class="lb">Sekarang · Waktu ${esc(sekarang.w)}</div><div class="sj">${esc(sekarang.s||'Kelas')}</div><div class="kl">${esc(sekarang.k)}</div><div class="ms">${jamM(sekarang.m)} hingga ${jamM(sekarang.t)}, tamat dalam ${baki} minit</div><div class="bar"><i style="width:${pct}%"></i></div>${depan?`<div class="ms" style="margin-top:6px">Seterusnya: <b>${esc(depan.s||'Kelas')}</b>, ${esc(depan.k)} pada ${jamM(depan.m)}</div>`:''}`}
+  k=`<div class="lb">Sekarang · Waktu ${esc(sekarang.w)}</div><div class="sj">${esc(sekarang.s||'Kelas')}</div><div class="kl">${esc(sekarang.k)}</div><div class="ms">${jamM(sekarang.m)} hingga ${jamM(sekarang.t)}</div><span class="mn">${baki} minit lagi</span><div class="bar"><i style="width:${pct}%"></i></div>${depan?`<div class="nx">Seterusnya: <b>${esc(depan.s||'Kelas')}</b>, ${esc(depan.k)}, ${jamM(depan.m)}</div>`:''}`}
  else if(depan){const lagi=depan.m-kini;
-  k=`<div class="lb">Seterusnya${lagi<=90?' dalam '+lagi+' minit':''}</div><div class="sj">${esc(depan.s||'Kelas')}</div><div class="kl">${esc(depan.k)}</div><div class="ms">Waktu ${esc(depan.w)}, ${jamM(depan.m)} hingga ${jamM(depan.t)}</div>`}
- else if(kelas.length){k=`<div class="lb">Hari ini</div><div class="sj">Kelas hari ini sudah selesai</div><div class="ms">Anda mengajar ${kelas.length} slot hari ini.</div>`}
- else{let nd=-1;for(let i=1;i<=7;i++){const x=(d+i)%7;if(x<5&&(M[x]||[]).length){nd=x;break}}
-  const f=nd>=0?M[nd][0]:null;
-  k=`<div class="lb">${d>=5?'Hujung minggu':'Hari ini'}</div><div class="sj">Tiada kelas hari ini</div>${f?`<div class="ms">Kelas pertama ${HARI_NAMA[nd]}: <b>${esc(f.s||'Kelas')}</b>, ${esc(f.k)} pada ${jamM(f.m)}</div>`:''}`}
- const chip=x=>{const lalu=x.jenis==='kelas'&&x.t!=null&&x.t<=kini,on=x===sekarang;
-  return `<div class="it${x.jenis==='relief'?' rf':''}${lalu?' lalu':''}${on?' kini':''}"><small>${x.jenis==='relief'?'RELIEF · ':''}${x.m!=null?jamM(x.m):'Waktu '+esc(x.w)}</small><b>${esc(x.s||(x.jenis==='relief'?'Relief':'Kelas'))}</b><span>${esc(x.k||'')}</span></div>`};
- let r='';
- if(relief.length)r=`<div class="hiR"><b>Relief hari ini: ${relief.length} slot.</b> Lihat butiran di <a href="relief/">Jadual Relief</a>.</div>`;
- else if(rH)r=`<div class="hiR">Tiada relief untuk anda hari ini.</div>`;
- if(rDepan){const t=new Date(rDepan.tarikh+'T00:00:00').toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'short'});
-  r+=`<div class="hiR"><b>Relief ${esc(t)}:</b> ${rDepan.items.map(i=>`Waktu ${esc(i.waktu)} ${esc(i.kelas)}${i.subjek?' ('+esc(i.subjek)+')':''}`).join(', ')}.</div>`}
+  k=`<div class="lb">Kelas seterusnya</div><div class="sj">${esc(depan.s||'Kelas')}</div><div class="kl">${esc(depan.k)}</div><div class="ms">Waktu ${esc(depan.w)}, ${jamM(depan.m)} hingga ${jamM(depan.t)}</div>${lagi<=120?`<span class="mn">Mula dalam ${lagi} minit</span>`:''}`}
+ else if(selesai){k=`<div class="lb">Hari ini</div><div class="sj">Kelas hari ini sudah selesai</div><div class="ms">Anda mengajar ${kelas.length} slot hari ini.</div>${pertama?`<div class="nx">Kelas pertama ${esc(namaND)}: <b>${esc(pertama.s||'Kelas')}</b>, ${esc(pertama.k)}, ${jamM(pertama.m)}</div>`:''}`}
+ else{k=`<div class="lb">${d>=5?'Hujung minggu':'Hari ini'}</div><div class="sj">Tiada kelas hari ini</div>${pertama?`<div class="ms">Kelas pertama ${esc(namaND)}: <b>${esc(pertama.s||'Kelas')}</b>, ${esc(pertama.k)}, ${jamM(pertama.m)}</div>`:''}`}
+ // senarai: hari ini; jika tiada kelas atau sudah selesai, hari sekolah berikutnya
+ const tunjukDepan=(!kelas.length&&!relief.length)||selesai;
+ const senarai=tunjukDepan&&nd>=0?susun(kelasHari(nd).concat(reliefPada(ndTarikh))):semua;
+ const tajukL=tunjukDepan&&nd>=0?'Jadual '+esc(namaND):'Jadual hari ini';
+ const baris=x=>{const hariIni=!tunjukDepan,lalu=hariIni&&x.jenis==='kelas'&&x.t!=null&&x.t<=kini,on=hariIni&&x===sekarang,rf=x.jenis==='relief';
+  const j=x.m!=null?jamM(x.m).split(' '):['W'+esc(x.w),''];
+  const tag=on?'Sekarang':rf?'Relief':lalu?'Selesai':'';
+  return `<li class="${on?'kini':''}${rf?' rf':''}${lalu?' lalu':''}"><span class="j">${j[0]}<small>${j[1]||''}</small></span><span class="i"><b>${esc(x.s||(rf?'Relief':'Kelas'))}</b><span>${esc(x.k||'')}${x.w?' · Waktu '+esc(x.w):''}</span></span>${tag?`<span class="t">${tag}</span>`:'<span></span>'}</li>`};
+ const bilRelief=senarai.filter(x=>x.jenis==='relief').length;
+ let nota='';
+ const rDepan=R.find(r=>r.tarikh>tarikh&&r.items.length&&!(tunjukDepan&&r.tarikh===ndTarikh));
+ if(rDepan)nota=`<div class="hiNt"><b>Relief ${esc(tglP(rDepan.tarikh))}:</b> ${rDepan.items.map(i=>`Waktu ${esc(i.waktu)}, ${esc(i.kelas)}${i.subjek?', '+esc(i.subjek):''}`).join('; ')}</div>`;
+ else if(!tunjukDepan&&R.some(r=>r.tarikh===tarikh)&&!relief.length)nota='<div class="hiNt">Tiada relief untuk anda hari ini.</div>';
  el.hidden=false;
- el.innerHTML=`<div class="hiH"><h3>Hari ini anda</h3><small>${esc(d<5?HARI_NAMA[d]:'Hujung minggu')}</small><span class="sp"></span><a href="data/#jadual">Jadual penuh</a><a href="relief/">Relief</a></div>
-  <div class="hiG"><div class="hiK">${k}</div><div><div class="hiT" aria-label="Kelas dan relief hari ini">${semua.length?semua.map(chip).join(''):'<div class="it"><b>Tiada kelas</b><span>Hari ini</span></div>'}</div>${r}</div></div>`;
+ el.innerHTML=`<div class="hiH"><div class="hiTt"><h3>Hari ini anda</h3><span>${esc(tglP(tarikh))}</span></div>${bt}</div>
+  <div class="hiG"><div class="hiK">${k}</div>
+  <div class="hiL"><div class="hiLh">${tajukL}<small>${senarai.length?senarai.length+' slot'+(bilRelief?', '+bilRelief+' relief':''):''}</small></div>
+  <ol class="hiSn">${senarai.length?senarai.map(baris).join(''):'<li class="ksg">Tiada kelas dalam jadual waktu.</li>'}</ol>${nota}</div></div>`;
 }
 setInterval(()=>{if(hariData&&halKini==='utama'&&!document.hidden)lukisHari(hariData)},60e3);
 function pratambil(t){
