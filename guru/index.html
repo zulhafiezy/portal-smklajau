@@ -344,7 +344,7 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .versi{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 12px;margin:0 0 4px;font:inherit;font-size:12px;color:var(--lemah);cursor:pointer;border-radius:10px}
 .versi:hover{color:var(--teks);background:var(--kad2)}
 .tur{position:fixed;inset:0;z-index:70}
-.turSp{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,20,40,.55);transition:all .28s ease;pointer-events:none;outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.turSp{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,20,40,.62);transition:all .28s ease;pointer-events:none;outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
 .turSp.kosong{outline:0}
 .turK{position:fixed;width:min(360px,calc(100vw - 24px));background:var(--kad);color:var(--teks);border-radius:18px;padding:16px 18px;box-shadow:0 18px 50px rgba(0,0,0,.3);transition:top .28s ease,left .28s ease}
 .turK h3{margin:4px 0 6px;font-size:17px}.turK p{margin:0 0 12px;font-size:14px;line-height:1.5;color:var(--lemah)}
@@ -1024,7 +1024,7 @@ function jadualTur(){
 function mulaTur(selepas){
  if(!$('tur').hidden)return;
  turSelepas=selepas||null;turL=TUR.filter(turAda);turI=0;
- $('turJ').checked=true;$('tur').hidden=false;document.addEventListener('keydown',turKekunci);addEventListener('resize',turLetak);
+ $('turJ').checked=true;$('tur').hidden=false;document.addEventListener('keydown',turKekunci);addEventListener('resize',turSaiz);
  turPergi(0);
 }
 function turPergi(i){
@@ -1035,7 +1035,7 @@ function turPergi(i){
  const e=x.el&&document.querySelector(x.el);
  if(e&&!x.side){const r=e.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-40)e.scrollIntoView({block:r.height>innerHeight*.6?'start':'center',behavior:'smooth'})}
  else if(e)e.scrollIntoView({block:'nearest'});
- turLetak();setTimeout(turLetak,380);$('turSt').focus({preventScroll:true});
+ turLetak();setTimeout(turLetak,380);setTimeout(turLetak,800);$('turSt').focus({preventScroll:true});
 }
 function turLetak(){
  if($('tur').hidden)return;
@@ -1050,8 +1050,9 @@ function turLetak(){
  else{T=H-kh-12;L=(W-kw)/2}
  k.style.left=Math.min(Math.max(12,L),W-kw-12)+'px';k.style.top=Math.max(12,T)+'px';
 }
+function turSaiz(){const x=turL[turI];if(x&&turKecil())menu(!!x.side);turLetak()}
 function tamatTur(){
- $('tur').hidden=true;document.removeEventListener('keydown',turKekunci);removeEventListener('resize',turLetak);
+ $('tur').hidden=true;document.removeEventListener('keydown',turKekunci);removeEventListener('resize',turSaiz);
  if(turKecil())menu(false);
  if($('turJ').checked){if(saya){LS.set('rg_tur_'+saya.email,'1');if(saya.tur==='')saya.tur='ya';C.set('saya',saya)}api('turSaya',{token:tok()}).catch(()=>{})}
  else{try{sessionStorage.setItem('rg_tur_kali','1')}catch(e){}}
