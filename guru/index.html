@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Ruang Guru · SMK Lajau</title>
 <meta name="theme-color" content="#21409a">
+<link rel="icon" type="image/png" href="https://i.imgur.com/6RGFP81.png">
+<link rel="apple-touch-icon" href="https://i.imgur.com/6RGFP81.png">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -317,16 +319,41 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 @media (max-width:1099px){.hiG{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media (max-width:699px){.hiG{grid-template-columns:minmax(0,1fr)}.hiS{padding:14px;border-radius:20px}.hiB{width:100%}.hiBt{flex:1}.hiSn li{grid-template-columns:54px minmax(0,1fr) auto;gap:10px;padding:9px 8px}}
 @media (max-width:1199px){.ilH .jam{flex:1 1 100%;grid-template-columns:minmax(0,1fr) auto}.ilH .jam p{max-width:none}}
+
+/* ===== logo sekolah ===== */
+.mono.lg{background:#fff;padding:3px;overflow:hidden;box-shadow:0 2px 8px -4px rgba(20,24,51,.35)}
+.mono.lg img{width:100%;height:100%;object-fit:contain;display:block}
+.pinS .lgP{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff;border:2px solid #21409a;box-shadow:0 5px 14px #0005;overflow:hidden;padding:2px}
+.pinS .lgP img{width:100%;height:100%;object-fit:contain}
+/* ===== pintasan ===== */
+.pnS{margin:0 0 18px}
+.pnH{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 2px 10px}.pnH h3{margin:0;font-size:16px}.pnH small{color:var(--lemah);font-size:12.5px}
+.pnG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pnK{position:relative;display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--kad);border:1px solid var(--garis);text-decoration:none;color:var(--teks);min-width:0;transition:transform .15s,border-color .15s,box-shadow .15s}
+.pnK:hover{transform:translateY(-2px);border-color:var(--pc);box-shadow:0 10px 22px -16px var(--pc)}
+.pnK b{font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pnI{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--pb);color:var(--pc)}
+.pnI svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pnK i{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#d3203b;color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--kad)}
+@media (max-width:760px){.pnG{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== versi ===== */
+.versi{display:block;width:100%;text-align:left;background:none;border:0;padding:6px 12px;margin:0 0 4px;font:inherit;font-size:12px;color:var(--lemah);cursor:pointer;border-radius:10px}
+.versi:hover{color:var(--teks);background:var(--kad2)}
+.vbL{position:fixed;inset:0;z-index:60;background:rgba(15,20,40,.45);display:grid;place-items:center;padding:18px}
+.vbL[hidden]{display:none}
+.vbK{width:min(460px,100%);max-height:85vh;overflow:auto;background:var(--kad);color:var(--teks);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.vbK h3{margin:0 0 8px;font-size:19px}.vbV{margin:12px 0 4px;color:var(--lemah);font-size:13px}.vbV b{color:var(--teks)}
+.vbK ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}.vbB{display:flex;justify-content:flex-end;margin-top:16px}
 </style>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
-<div class="muat" id="vMuat"><span class="mono">SL</span><span>Membuka Ruang Guru...</span></div>
+<div class="muat" id="vMuat"><span class="mono lg"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span><span>Membuka Ruang Guru...</span></div>
 
 <!-- log masuk / daftar / status -->
 <div class="gate" id="vPintu" hidden>
  <div class="gbox">
-  <span class="mono">SL</span>
+  <span class="mono lg"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span>
   <div id="pMasuk">
    <h1>Ruang Guru</h1>
    <p>Untuk guru SMK Lajau. Log masuk dengan akaun DELIMa anda (@moe-dl.edu.my).</p>
@@ -355,13 +382,15 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
  </div>
 </div>
 
+
+<div class="vbL" id="vbL" hidden><div class="vbK" role="dialog" aria-modal="true" aria-labelledby="vbT"><h3 id="vbT">Apa yang baharu</h3><div id="vbIsi"></div><div class="vbB"><button class="btn b" type="button" id="vbOk">Faham</button></div></div></div>
 <!-- aplikasi -->
 <div id="vApp" hidden>
- <div class="mob"><button class="ikon" id="bMenu" aria-label="Menu" aria-expanded="false"><svg class="i g" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Ruang Guru</b><span class="mono" style="width:32px;height:32px;border-radius:10px;font-size:12px">SL</span></div>
+ <div class="mob"><button class="ikon" id="bMenu" aria-label="Menu" aria-expanded="false"><svg class="i g" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Ruang Guru</b><span class="mono lg" style="width:34px;height:34px;border-radius:10px;font-size:12px"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span></div>
  <div class="tirai" id="tirai"></div>
  <div class="shell">
   <aside class="side" id="side">
-   <a class="brand" href="#utama"><span class="mono">SL</span><span><b>Ruang Guru</b><small>SMK Lajau</small></span></a>
+   <a class="brand" href="#utama"><span class="mono lg"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span><span><b>Ruang Guru</b><small>SMK Lajau</small></span></a>
    <button class="nav" data-hal="utama"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Semua sistem</button>
    <button class="nav" data-hal="hadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Kehadiran saya</button>
    <button class="nav" data-hal="hadirguru" id="navHadirGuru" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Kehadiran guru</button>
@@ -372,6 +401,7 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
    <a class="nav" href="data/#murid"><svg class="i" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5"/></svg>Senarai murid</a>
    <a class="nav" href="data/#jadual"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h18v18H3zM3 10h18M8 2v4M16 2v4M9 14h2M13 14h2M9 18h2"/></svg>Jadual kelas</a>
    <div class="sp"></div>
+   <button class="versi" id="bVersi" type="button" title="Apa yang baharu">Versi <span id="vNo"></span> · Apa yang baharu</button>
    <button class="nav" id="bTema" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Tukar tema</span></button>
    <div class="saya"><span class="av" id="uAv" aria-hidden="true"></span><span class="sayaT"><b id="uNama"></b><span id="uPeranan"></span></span></div>
    <button class="nav" id="bKeluar" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log keluar</button>
@@ -392,6 +422,7 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
      <div id="peta" role="application" aria-label="Peta lokasi"></div>
      <div class="petaS" id="petaS"><span class="dot"></span><span id="petaTeks">Memuatkan peta...</span><small id="petaKetepatan"></small></div>
     </div>
+    <section class="pnS" id="pnS" hidden aria-label="Pintasan"></section>
     <section class="ilS" id="alat" aria-label="Sistem Ruang Guru"></section>
     <section class="ptS" id="ptS" hidden aria-label="Perlu tindakan"><div class="ptH"><h3>Perlu tindakan</h3><span id="ptBil"></span></div>
      <div class="pt" id="pt"><a class="rphL" id="rphL" href="erph/" hidden></a><div id="kcL"></div><div id="ktL"></div><div id="ppL"></div><div id="krL"></div><div id="akL"></div></div>
@@ -469,19 +500,19 @@ const CLIENT_ID='772270016705-otee1vcghu4sh9taifqsgmor9vabpvln.apps.googleuserco
 const DOMAIN='moe-dl.edu.my';
 const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:86.64,toleransi:20,ketepatanMaks:300};   // lalai; pelayan menghantar nilai sebenar
 const TOOLS=[
- {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
  {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:'kelas/'},
  {g:'Pengajaran',n:'e-RPH',d:'Status hantaran RPH anda di Google Classroom. Penyemak melihat semakan dan rekod mingguan.',c:'#1d6fb8',u:'erph/'},
- {g:'Pengajaran',n:'Headcount',d:'Isi TOV, ETR dan keputusan murid, dan lihat analisis GP.',c:'#b35c00',u:'headcount/'},
- {g:'Pengajaran',n:'Peperiksaan',d:'Isi markah peperiksaan, lihat keputusan kelas, tulis ulasan guru kelas, cetak slip dan lihat analisis GPMP dan GPS.',c:'#c2255c',u:'peperiksaan/'},
- {g:'Pengajaran',n:'Laporan Karakter',d:'Laporan Pembentukan Karakter Kurikulum 2027: guru mengisi laporan harian sesi pagi dengan skor murid, guru kelas menyemak tahap dan menulis ulasan.',c:'#0b7a75',u:'karakter/'},
+ {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
+ {g:'Pengajaran',n:'Pembentukan Karakter',d:'Pembentukan Karakter Kurikulum 2027: guru mengisi laporan harian sesi pagi dengan skor murid, guru kelas menyemak tahap dan menulis ulasan.',c:'#0b7a75',u:'karakter/'},
+ {g:'Pengurusan',n:'Aktiviti dan OPR',d:'Senarai aktiviti sekolah dan status OPR. Guru bertanggungjawab menghantar pautan OPR selepas aktiviti; penyelaras menyemak dan melihat ringkasan mengikut unit.',c:'#7048e8',u:'aktiviti/'},
  {g:'Pengajaran',n:'Semakan Buku',d:'Tanda murid yang sudah menghantar buku. Pentadbir melihat ringkasan semua guru.',c:'#0b7f8a',u:'buku/'},
+ {g:'Pengajaran',n:'Peperiksaan',d:'Isi markah peperiksaan, lihat keputusan kelas, tulis ulasan guru kelas, cetak slip dan lihat analisis GPMP dan GPS.',c:'#c2255c',u:'peperiksaan/'},
+ {g:'Pengajaran',n:'Headcount',d:'Isi TOV, ETR dan keputusan murid, dan lihat analisis GP.',c:'#b35c00',u:'headcount/'},
  {g:'Pengurusan',n:'Keceriaan Kelas',d:'Penilai minggu ini memberi markah keceriaan setiap kelas dan mengumumkan 3 kelas terbaik dan 3 kelas terendah.',c:'#20b14a',u:'keceriaan/'},
  {g:'Pengurusan',n:'Kantin',d:'Pemeriksaan kebersihan kantin, tindakan susulan, rekod pengendali makanan dan aduan guru tentang kantin.',c:'#d9480f',u:'kantin/'},
- {g:'Pengurusan',n:'Aktiviti dan OPR',d:'Senarai aktiviti sekolah dan status OPR. Guru bertanggungjawab menghantar pautan OPR selepas aktiviti; penyelaras menyemak dan melihat ringkasan mengikut unit.',c:'#7048e8',u:'aktiviti/'},
  {g:'Pengurusan',n:'Prestasi Guru',d:'Penunjuk bulanan setiap guru daripada rekod portal. Pengetua melihat ringkasan hari ini dan prestasi semua guru; setiap guru melihat prestasi sendiri.',c:'#1b3a8c',u:'prestasi/'},
  {g:'Pengurusan',n:'Pangkalan Data',d:'Senarai guru, senarai murid dan jadual kelas sekolah. Semua guru boleh melihat; pengurus setiap senarai mengemas kininya.',c:'#334e9e',u:'data/'},
- {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
+ {g:'Pengajaran',n:'e-RPH Genius',d:'Jana rancangan pengajaran harian dengan bantuan AI.',c:'#21409a',u:''},
  {g:'Kemudahan',n:'Tempahan Amali Sains',d:'Tempah makmal untuk kelas amali.',c:'#6a3fd6',u:''}
 ];
 /* ===================== */
@@ -590,8 +621,9 @@ function masukApp(){
  $('navTetapan').hidden=saya.peranan!=='admin';
  lukisSalam();
  $('hari').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- lukisAlat();
+ lukisAlat();lukisPintas();
  ingatIc();
+ semakVersi();
  muatUtama();
  halKini='';laluan();
 }
@@ -619,7 +651,7 @@ function muatNama(){
 addEventListener('resize',()=>{clearTimeout(muatNama.t);muatNama.t=setTimeout(muatNama,120)});
 function inisial(){return (saya.nama||saya.email||'C').split(/\s+/).filter(w=>!KECIL_NAMA.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()}
 function avatarIsi(){const g=String(saya.gambar||'');return esc(inisial())+(g?`<img class="avI" src="${esc(g)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:'')}
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('avI'))t.remove()},true);
+document.addEventListener('error',e=>{const t=e.target;if(!t||!t.classList)return;if(t.classList.contains('avI'))t.remove();else if(t.classList.contains('lgI')){const p=t.parentNode;t.remove();if(p&&!p.textContent)p.textContent='SL'}},true);
 function lukisAvatar(){const P=palet('Profil saya');['uAv','aAv'].forEach(id=>{const el=$(id);if(el){el.innerHTML=avatarIsi();el.style.setProperty('--pac',P[2])}});document.querySelectorAll('.ilF .mk').forEach(el=>el.innerHTML=avatarIsi())}
 /* warna profil: pilihan sendiri, atau ikut jantina (lelaki biru laut, perempuan mawar, tiada: biru sekolah) */
 const PAL_PROFIL={laut:['#d9e2f3','#f1f5fc','#1e3a7a','#e6ecf8','#e4ecfb','#aebfe3','#6f9f7c','#d3c1ab'],
@@ -637,12 +669,12 @@ function warnaProfil(){const w=saya&&saya.warna;if(w&&PAL_PROFIL[w])return w;ret
  */
 const IKON={'e-RPH Genius':'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z','Kehadiran Kelas':'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
  'e-RPH':'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5','Headcount':'M12 20V10M18 20V4M6 20v-4',
- 'Peperiksaan':'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5','Laporan Karakter':'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
+ 'Peperiksaan':'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5','Pembentukan Karakter':'M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z',
  'Semakan Buku':'M12 2L2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5','Keceriaan Kelas':'M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3L4.9 4.9M19.1 19.1l-1.4-1.4M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
  'Kantin':'M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4zM6 1v3M10 1v3M14 1v3','Aktiviti dan OPR':'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
  'Prestasi Guru':'M23 6l-9.5 9.5-5-5L1 18M17 6h6v6','Pangkalan Data':'M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
  'Jadual Relief Guru':'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3','Tempahan Amali Sains':'M9 3h6M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3'};
-const PER={'e-RPH':'rph','Keceriaan Kelas':'kc','Kantin':'kt','Aktiviti dan OPR':'ak','Peperiksaan':'pp','Laporan Karakter':'kr'};
+const PER={'e-RPH':'rph','Keceriaan Kelas':'kc','Kantin':'kt','Aktiviti dan OPR':'ak','Peperiksaan':'pp','Pembentukan Karakter':'kr'};
 const PER_EL={rph:'rphL',kc:'kcL',kt:'ktL',ak:'akL',pp:'ppL',kr:'krL'};
 
 /* palet pastel bagi setiap sistem (seperti mockup): latar, panel, aksen, dinding, langit, bukit, daun, meja */
@@ -652,7 +684,7 @@ const PAL={'Profil saya':['#f4d9e4','#fcf0f5','#8a1546','#f9e6ee','#ffe9d6','#e7
  'e-RPH':['#f1e2c6','#fbf5ea','#7a3e0c','#f7ecd9','#fde9c4','#e4c690','#6f9e5e','#d8a878'],
  'Headcount':['#d5e4f5','#f0f6fd','#1d4f91','#e6eef9','#dceefd','#a8c4e6','#5f9a6c','#d6c2a8'],
  'Peperiksaan':['#e0daf4','#f5f2fd','#4a2f94','#ece8fa','#ece6fd','#bfb1e6','#6a9a6d','#d8c3ae'],
- 'Laporan Karakter':['#f4d8dd','#fdf1f3','#8f1d3a','#f9e7ea','#ffe6e0','#e6b0bb','#74a46f','#e2c5b0'],
+ 'Pembentukan Karakter':['#f4d8dd','#fdf1f3','#8f1d3a','#f9e7ea','#ffe6e0','#e6b0bb','#74a46f','#e2c5b0'],
  'Semakan Buku':['#f2e8bf','#fcf8e8','#6b4d00','#f8f1d6','#fff3c9','#e2cf88','#6f9b58','#d9b98a'],
  'Keceriaan Kelas':['#f8ddcc','#fef3ec','#8a3a12','#fbe9de','#ffe7d1','#f0bf9c','#6f9e64','#dfb894'],
  'Kantin':['#f6e0d0','#fdf4ee','#86380f','#faebe0','#fff0e0','#eec3a2','#6c9c5f','#dcb894'],
@@ -663,12 +695,12 @@ const PAL={'Profil saya':['#f4d9e4','#fcf0f5','#8a1546','#f9e6ee','#ffe9d6','#e7
  'Tempahan Amali Sains':['#e3dcf6','#f6f3fd','#4e33a0','#eee9fb','#efe9fe','#c4b6ea','#6a9a6d','#d8c3ae']};
 const palet=n=>n==='Profil saya'?PAL_PROFIL[warnaProfil()]:(PAL[n]||['#e6eaf5','#f5f7fc','#21409a','#eef1f9','#e8eefb','#bcc6e6','#6f9f7c','#d7c3ad']);
 const ALIR={'Profil saya':['Profil','Kelas','Kehadiran'],'e-RPH Genius':['Topik','Jana RPH','Simpan'],'Kehadiran Kelas':['Tanda','Simpan','Laporan'],'e-RPH':['Jadual','RPH','Disemak'],
- 'Headcount':['TOV','ETR','Keputusan'],'Peperiksaan':['Markah','Ulasan','Analisis'],'Laporan Karakter':['Harian','Penggal','PDF'],'Semakan Buku':['Semakan','Grid bab','Rekod'],
+ 'Headcount':['TOV','ETR','Keputusan'],'Peperiksaan':['Markah','Ulasan','Analisis'],'Pembentukan Karakter':['Harian','Penggal','PDF'],'Semakan Buku':['Semakan','Grid bab','Rekod'],
  'Keceriaan Kelas':['Pasukan','Nilai','Umum'],'Kantin':['Periksa','Susulan','Laporan'],'Aktiviti dan OPR':['Aktiviti','OPR','Disemak'],'Prestasi Guru':['Rekod','Penunjuk','Ringkasan'],
  'Pangkalan Data':['Guru','Murid','Jadual'],'Jadual Relief Guru':['Tidak hadir','Jana','Edar'],'Tempahan Amali Sains':['Pilih makmal','Tempah','Sahkan']};
 const gayaPal=n=>{const P=palet(n);return `--ac:${P[2]};--w1:${P[3]};--w2:${P[4]};--w3:${P[5]};--w4:${P[6]};--w5:${P[7]}`};
 let ilI=0,ilX0=null,ilLeret=false,ilSedia=false;
-const ilKad=()=>[{n:'Profil saya',g:'Akaun',c:PAL_PROFIL[warnaProfil()][2],u:'#akaun',d:'Gambar profil, nama panggilan, warna, No. IC dan peranti yang didaftarkan.',profil:true}].concat(TOOLS);
+const ilKad=()=>{const P=[{n:'Profil saya',g:'Akaun',c:PAL_PROFIL[warnaProfil()][2],u:'#akaun',d:'Gambar profil, nama panggilan, warna, No. IC dan peranti yang didaftarkan.',profil:true}];const ada=TOOLS.filter(t=>t.u),nanti=TOOLS.filter(t=>!t.u);return ada.concat(P,nanti)};
 const ilBil=t=>{const k=PER[t.n];if(!k)return 0;const el=$(PER_EL[k]);return el?[...el.querySelectorAll('a.rphL')].filter(a=>!a.hidden).length+(el.matches('a.rphL')&&!el.hidden?1:0):0};
 /* adegan berbeza bagi setiap sistem: w1 dinding, w2 terang, w3 sederhana, w4 daun, w5 lantai/meja, a = warna aksen */
 const LANTAI='<rect class="w5" y="214" width="280" height="86"/><rect y="210" width="280" height="6" fill="#000" opacity=".07"/>';
@@ -681,7 +713,7 @@ const ADEGAN={
  'e-RPH':()=>`<rect x="168" y="26" width="84" height="96" rx="7" fill="#fff"/><rect class="a" x="168" y="26" width="84" height="22" rx="7"/><rect class="a" x="168" y="40" width="84" height="8"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${178+c*18}" y="${58+r*15}" width="12" height="9" rx="2" ${r===2&&c===1?'class="a"':'fill="#e8e3da"'}/>`).join('')).join('')}${POKOK(40)}${LANTAI}<path d="M54 200q44-20 86 0v-74q-42-20-86 0z" fill="#fff"/><path d="M140 200q44-20 86 0v-74q-42-20-86 0z" fill="#fbf4e4"/><path d="M140 126v74" stroke="#d9cdb6" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<path d="M66 ${146+i*10}q30-9 62 0" stroke="#cfc6b4" stroke-width="2.5" fill="none"/><path d="M152 ${146+i*10}q30-9 62 0" stroke="${i===0?'var(--ac)':'#cfc6b4'}" stroke-width="2.5" fill="none"/>`).join('')}<rect x="196" y="178" width="70" height="9" rx="2" transform="rotate(-28 231 182)" fill="#f2b632"/><path d="M262 160l8-5-2 9z" fill="#3b3b3b"/>`,
  'Headcount':()=>`<rect x="28" y="26" width="224" height="148" rx="9" fill="#fff" stroke="#d6d9e2" stroke-width="4"/><path d="M50 150h180" stroke="#cfd4de" stroke-width="3"/>${[[58,30],[92,50],[126,62],[160,86],[194,108]].map(([x,h],i)=>`<rect class="${i===4?'a':'w3'}" x="${x}" y="${150-h}" width="24" height="${h}" rx="4"/>`).join('')}<path class="as" d="M60 104 L104 88 L140 92 L178 62 L214 40" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path class="as" d="M204 38h12v12" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M234 40v-24" stroke="#6b6f80" stroke-width="3"/><path d="M234 16l16 6-16 6z" fill="#e0453c"/>${LANTAI}<path d="M70 174l-16 40M210 174l16 40" stroke="#9aa0b2" stroke-width="5" stroke-linecap="round"/>${POKOK(248)}`,
  'Peperiksaan':()=>`<circle cx="140" cy="54" r="26" fill="#fff" stroke="var(--ac)" stroke-width="5"/><path d="M140 54V38M140 54l11 7" stroke="#2b2f45" stroke-width="4" stroke-linecap="round"/>${LANTAI}<path d="M0 150h280" stroke="#000" opacity=".06" stroke-width="2"/>${[0,1,2,3,4].map(i=>`<rect class="w3" x="${30+i*46}" y="112" width="32" height="10" rx="2"/><rect x="${36+i*46}" y="108" width="14" height="6" fill="#fff"/>`).join('')}${[0,1,2,3].map(i=>`<rect class="w3" x="${20+i*64}" y="150" width="46" height="13" rx="3"/><rect x="${28+i*64}" y="144" width="20" height="9" fill="#fff"/><path d="M${30+i*64} 148h14" stroke="var(--ac)" stroke-width="1.5"/>`).join('')}${[0,1,2].map(i=>`<rect class="w3" x="${8+i*94}" y="200" width="76" height="18" rx="4"/><rect x="${22+i*94}" y="190" width="34" height="14" fill="#fff"/><path d="M${26+i*94} 196h24M${26+i*94} 200h16" stroke="#b8bccb" stroke-width="2"/><rect class="a" x="${28+i*94}" y="222" width="40" height="34" rx="7" opacity=".85"/>`).join('')}`,
- 'Laporan Karakter':()=>`<rect x="34" y="24" width="212" height="150" rx="8" fill="#a8743f"/><rect x="42" y="32" width="196" height="134" rx="4" fill="#d9a066"/><rect x="56" y="46" width="52" height="44" fill="#fff" transform="rotate(-5 82 68)"/><rect x="128" y="44" width="46" height="40" fill="#fff6c9" transform="rotate(4 151 64)"/><circle cx="82" cy="46" r="4" fill="#e0453c"/><circle cx="151" cy="45" r="4" fill="#2f7ae5"/>${BINTANG(204,72,22)}${BINTANG(98,130,14,'w3')}${BINTANG(168,128,11)}<rect x="62" y="58" width="36" height="4" rx="2" fill="#c9c2b0"/><rect x="62" y="66" width="28" height="4" rx="2" fill="#c9c2b0"/>${LANTAI}<path d="M120 214l-10 40 20-10 20 10-10-40z" class="a"/><circle cx="130" cy="200" r="22" fill="#f2c14e"/><circle cx="130" cy="200" r="14" fill="#ffd96a"/>${BINTANG(130,200,9,'a')}`,
+ 'Pembentukan Karakter':()=>`<rect x="34" y="24" width="212" height="150" rx="8" fill="#a8743f"/><rect x="42" y="32" width="196" height="134" rx="4" fill="#d9a066"/><rect x="56" y="46" width="52" height="44" fill="#fff" transform="rotate(-5 82 68)"/><rect x="128" y="44" width="46" height="40" fill="#fff6c9" transform="rotate(4 151 64)"/><circle cx="82" cy="46" r="4" fill="#e0453c"/><circle cx="151" cy="45" r="4" fill="#2f7ae5"/>${BINTANG(204,72,22)}${BINTANG(98,130,14,'w3')}${BINTANG(168,128,11)}<rect x="62" y="58" width="36" height="4" rx="2" fill="#c9c2b0"/><rect x="62" y="66" width="28" height="4" rx="2" fill="#c9c2b0"/>${LANTAI}<path d="M120 214l-10 40 20-10 20 10-10-40z" class="a"/><circle cx="130" cy="200" r="22" fill="#f2c14e"/><circle cx="130" cy="200" r="14" fill="#ffd96a"/>${BINTANG(130,200,9,'a')}`,
  'Semakan Buku':()=>`<rect x="30" y="40" width="220" height="8" rx="3" fill="#8a6a4a"/><rect x="30" y="104" width="220" height="8" rx="3" fill="#8a6a4a"/>${[['#e0453c',16],['#2f7ae5',12],['#f2b632',18],['var(--ac)',14],['#3aa76d',12],['#8e5bd0',16],['#e8803a',13],['#2f7ae5',15]].map(([c,w],i,A)=>{const x=40+A.slice(0,i).reduce((s,a)=>s+a[1]+4,0);return `<rect x="${x}" y="${104-(52+(i%3)*4)}" width="${w}" height="${52+(i%3)*4}" rx="2" fill="${c}"/>`}).join('')}${POKOK(236)}${LANTAI}${[['#5b8bd0',0],['#f2b632',-6],['var(--ac)',4],['#3aa76d',-3]].map(([c,o],i)=>`<rect x="${70+o}" y="${198-i*16}" width="120" height="14" rx="3" fill="${c}"/><rect x="${74+o}" y="${200-i*16}" width="112" height="3" fill="#fff" opacity=".6"/>`).join('')}<path d="M118 142l10 10 20-22" stroke="#e0453c" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="200" y="188" width="64" height="8" rx="3" transform="rotate(-20 232 192)" fill="#e0453c"/>`,
  'Keceriaan Kelas':()=>`<path d="M0 30 Q140 70 280 30" stroke="#8a6a4a" stroke-width="2" fill="none"/>${[0,1,2,3,4,5,6,7,8].map(i=>{const x=12+i*31,y=30+Math.sin((i+.5)/9*Math.PI)*40*.62;return `<path d="M${x} ${y}l13 26 13-26z" fill="${['#e0453c','#f2b632','var(--ac)','#3aa76d','#2f7ae5'][i%5]}"/>`}).join('')}<rect x="96" y="86" width="88" height="70" rx="6" fill="#fff"/><rect class="w2" x="102" y="92" width="76" height="58"/><circle cx="140" cy="121" r="16" fill="#f8c74a"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M140 121 m${Math.cos(a*Math.PI/180)*21} ${Math.sin(a*Math.PI/180)*21} l${Math.cos(a*Math.PI/180)*6} ${Math.sin(a*Math.PI/180)*6}" stroke="#f8c74a" stroke-width="3" stroke-linecap="round"/>`).join('')}<rect x="24" y="96" width="50" height="58" rx="4" fill="#fff"/><path class="w4" d="M30 146l12-20 10 10 8-8 10 18z"/><rect x="206" y="96" width="50" height="58" rx="4" fill="#fff"/>${BINTANG(231,125,14)}${LANTAI}${POKOK(42)}${POKOK(150)}${POKOK(240)}`,
  'Kantin':()=>`<rect x="40" y="74" width="200" height="44" rx="4" fill="#2b2f45"/>${[0,1,2].map(i=>`<rect x="54" y="${83+i*11}" width="${[90,70,80][i]}" height="5" rx="2.5" fill="#f6f1e6" opacity=".85"/><rect x="170" y="${83+i*11}" width="40" height="5" rx="2.5" fill="#f2b632"/>`).join('')}<rect x="10" y="22" width="260" height="14" class="a"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<path d="M${10+i*26} 36h26v18a13 13 0 0 1-26 0z" fill="${i%2?'#fff':'var(--ac)'}"/>`).join('')}<rect class="w3" x="0" y="160" width="280" height="56"/>${LANTAI}<rect x="0" y="152" width="280" height="12" rx="3" fill="#fff"/>${[50,140,230].map((x,i)=>`<path d="M${x-28} 128h56a28 24 0 0 1-56 0z" fill="${['#f6f1e6','#ffe1b3','#e9f3e4'][i]}"/><ellipse cx="${x}" cy="128" rx="28" ry="5" fill="${['#e2a35a','#d9663c','#7fb069'][i]}"/><path d="M${x-8} 120q-6-7 0-14M${x+7} 121q-6-7 0-14" stroke="#c9c2b6" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}<rect x="96" y="232" width="88" height="10" rx="3" fill="#cfd4de"/>`,
@@ -699,7 +731,7 @@ function ilScene(t){
 function lukisAlat(){
  const el=$('alat');if(!el)return;
  const K=ilKad(),ini=(saya.nama||saya.email||'C').split(/\s+/).filter(w=>!/^(bin|binti|bt|a\/l|a\/p)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
- ilI=Math.min(K.length-1,Math.max(0,Number(LS.get('rg_il'))||0));
+ {const nm=LS.get('rg_iln'),j=K.findIndex(t=>t.n===nm);ilI=j>=0?j:0}
  const kad=K.map((t,k)=>{const ik=IKON[t.n]||'';return `<button class="ilC" type="button" data-il="${k}" style="--c:${t.c};${gayaPal(t.n)}" aria-label="${esc(t.n)}">
   <span class="ilSc">${ilScene(t)}${t.profil?`<span class="ilF"><span class="mk">${avatarIsi()}</span><span class="bn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>SMK LAJAU</span></span>`:''}
   <span class="ilL" data-l="${k}"><b><i></i><span>${t.profil?esc(namaPapar()):(t.u?'Buka sistem':'Akan datang')}</span></b><small>${t.profil?esc(PERANAN[saya.peranan]||saya.peranan||''):esc(t.g)}</small></span>
@@ -726,7 +758,7 @@ function lukisAlat(){
  ilPergi(ilI,true);ilPeringatan();
 }
 function ilPergi(k,awal){
- const K=ilKad(),n=K.length;k=((k%n)+n)%n;ilI=k;LS.set('rg_il',String(k));
+ const K=ilKad(),n=K.length;k=((k%n)+n)%n;ilI=k;LS.set('rg_iln',ilKad()[k].n);
  const kurang=matchMedia('(prefers-reduced-motion: reduce)').matches;
  document.querySelectorAll('#ilSt .ilC').forEach(c=>{let d=+c.dataset.il-k;if(d>n/2)d-=n;else if(d<-n/2)d+=n;const a=Math.abs(d);
   const dd=Math.max(-2,Math.min(2,d));c.style.transform=`translateX(${dd*62}%) scale(${(1-0.14*Math.min(a,2)).toFixed(2)})`;c.style.zIndex=20-a;c.style.opacity=a>2?0:(1-0.28*a).toFixed(2);c.style.filter=a?`blur(${(Math.min(a,2)*1.4).toFixed(1)}px)`:'';
@@ -754,6 +786,7 @@ function ilPeringatan(){
   if(b){b.hidden=!n;b.textContent=n}if(p)p.hidden=!n;
   if(l&&!t.profil){l.classList.toggle('ada',!!n);l.querySelector('b span').textContent=n?n+' perlu tindakan':(t.u?'Buka sistem':'Akan datang')}});
  ilButiran();
+ if(typeof lukisPintas==='function'&&$('pnS'))lukisPintas();
 }
 function ingatIc(){$('ingatIc').hidden=!saya||saya.icAda!==false}
 const SEKSYEN={utama:'hUtama',hadir:'hHadir',hadirguru:'hHadirGuru',tetapan:'hTetapan',akaun:'hAkaun'};
@@ -868,6 +901,44 @@ function lukisHari(h){
   <ol class="hiSn">${senarai.length?senarai.map(baris).join(''):'<li class="ksg">Tiada kelas dalam jadual waktu.</li>'}</ol>${nota}</div></div>`;
 }
 setInterval(()=>{if(hariData&&halKini==='utama'&&!document.hidden)lukisHari(hariData)},60e3);
+
+/* ===== pintasan: 4 sistem yang paling kerap dibuka oleh guru ini (disimpan dalam pelayar sahaja) ===== */
+const PIN_LALAI=['Kehadiran Kelas','e-RPH','Jadual Relief Guru','Pembentukan Karakter'];
+function gunaBaca(){try{return JSON.parse(LS.get('rg_guna')||'{}')||{}}catch(e){return {}}}
+function gunaCatat(n){const g=gunaBaca(),x=g[n]||{c:0,t:0};x.c++;x.t=Date.now();g[n]=x;LS.set('rg_guna',JSON.stringify(g))}
+function alatDariHref(h){h=String(h||'').replace(/^\.\//,'');return TOOLS.find(t=>t.u&&(h===t.u||h.startsWith(t.u)))}
+function lukisPintas(){
+ const el=$('pnS');if(!el)return;
+ const g=gunaBaca(),skor=n=>{const x=g[n];if(!x)return 0;const hari=(Date.now()-x.t)/864e5;return x.c/(1+hari/14)};
+ const guna=TOOLS.filter(t=>t.u&&g[t.n]).sort((a,b)=>skor(b.n)-skor(a.n)).map(t=>t.n);
+ const pilih=guna.concat(PIN_LALAI.filter(n=>guna.indexOf(n)<0)).slice(0,4).map(n=>TOOLS.find(t=>t.n===n)).filter(t=>t&&t.u);
+ const ikut=guna.length>=2;
+ el.hidden=false;
+ el.innerHTML=`<div class="pnH"><h3>${ikut?'Kerap anda guna':'Pintasan'}</h3><small>${ikut?'Ikut sistem yang paling kerap anda buka':'Akan berubah mengikut sistem yang anda buka'}</small></div>
+  <div class="pnG">${pilih.map(t=>{const P=palet(t.n),b=ilBil(t);return `<a class="pnK" href="${esc(t.u)}" style="--pc:${P[2]};--pb:${P[1]}"><span class="pnI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IKON[t.n]||''}"/></svg></span><b>${esc(t.n)}</b>${b?`<i>${b}</i>`:''}</a>`}).join('')}</div>`;
+}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
+
+/* ===== versi portal dan catatan perubahan ===== */
+const VERSI='2026.12.19',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.19',t:'19 Disember 2026',l:[
+ 'Laman utama baharu bergambar, dengan kad dan warna tersendiri bagi setiap sistem.',
+ 'Hari ini anda: kelas sekarang, kelas seterusnya dan relief anda.',
+ 'Pintasan: sistem yang paling kerap anda buka berada di atas.',
+ 'Gambar profil, nama panggilan dan warna profil boleh ditukar di Akaun saya.',
+ 'Laporan Karakter kini dinamakan Pembentukan Karakter.']}];
+function bukaBaharu(){
+ $('vbIsi').innerHTML=PERUBAHAN.map(x=>`<p class="vbV"><b>Versi ${esc(x.v)}</b> · ${esc(x.t)}</p><ul>${x.l.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('');
+ $('vbL').hidden=false;LS.set('rg_versi',VERSI);$('vbOk').focus();
+}
+function tutupBaharu(){$('vbL').hidden=true}
+$('vNo').textContent=VERSI;
+$('bVersi').onclick=()=>{$('side').classList.contains('buka')&&$('bMenu').click();bukaBaharu()};
+$('vbOk').onclick=tutupBaharu;
+$('vbL').addEventListener('click',e=>{if(e.target===$('vbL'))tutupBaharu()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vbL').hidden)tutupBaharu()});
+/* tunjuk sekali selepas kemas kini kepada guru yang pernah membuka portal; guru baharu tidak diganggu */
+function semakVersi(){const lalu=LS.get('rg_versi');if(lalu===VERSI)return;if(!lalu&&!PERNAH_MASUK){LS.set('rg_versi',VERSI);return}setTimeout(bukaBaharu,900)}
 function pratambil(t){
  if(typeof Pantas==='undefined')return;
  const kk='rg_c_pf_'+t,lalu=Number(LS.get(kk)||0);if(Date.now()-lalu<30*60e3)return;LS.set(kk,String(Date.now()));
@@ -949,12 +1020,12 @@ async function muatPp(){
  if(Date.now()-ppMasa<5*60e3)return;ppMasa=Date.now();
  try{const j=await api('peperiksaan',{aksi:'peringatan',token:tok()});C.set('pp',j.peringatan||[]);lukisPp(j.peringatan)}catch(e){}
 }
-/* peringatan Laporan Karakter (guru kelas belum lengkap, kemajuan penyelaras); senyap jika gagal */
+/* peringatan Pembentukan Karakter (guru kelas belum lengkap, kemajuan penyelaras); senyap jika gagal */
 function lukisKr(L){
  const el=$('krL');if(!el)return;
  if(!Array.isArray(L)||!L.length){el.innerHTML='';return}
  const s=p=>'&s='+encodeURIComponent(p.sesi||''),h=p=>p.jenis==='harian'?'#t=harian':p.jenis==='harianUrus'?'#t=pantau&v=laksana':p.jenis==='urus'?'#t=kelas'+s(p):'#t=kelas'+s(p)+(p.kelas?'&k='+encodeURIComponent(p.kelas):'');
- el.innerHTML=L.slice(0,3).map(p=>`<a class="rphL L" href="karakter/${h(p)}"><span class="rd"></span><span><b>${p.jenis==='harian'||p.jenis==='harianUrus'?'Pembentukan Karakter':'Laporan Karakter'}</b> ${esc(p.teks)}</span><span class="rb">${p.jenis==='urus'||p.jenis==='harianUrus'?'Lihat':'Isi'}</span></a>`).join('');
+ el.innerHTML=L.slice(0,3).map(p=>`<a class="rphL L" href="karakter/${h(p)}"><span class="rd"></span><span><b>${p.jenis==='harian'||p.jenis==='harianUrus'?'Pembentukan Karakter':'Pembentukan Karakter'}</b> ${esc(p.teks)}</span><span class="rb">${p.jenis==='urus'||p.jenis==='harianUrus'?'Lihat':'Isi'}</span></a>`).join('');
 }
 let krMasa=0;
 async function muatKr(){
@@ -1052,7 +1123,7 @@ function lukisSekolah(){
  if(!lap.sek){
   lap.had=L.circle(ll,{radius:SEKOLAH.radius+SEKOLAH.toleransi,color:'#21409a',weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(peta);
   lap.sek=L.circle(ll,{radius:SEKOLAH.radius,color:'#21409a',weight:2,fillColor:'#3a5fd6',fillOpacity:.16}).addTo(peta);
-  lap.sekPin=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinS',html:'<span>SL</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(peta);
+  lap.sekPin=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinS',html:'<span class="lgP"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt=""></span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(peta);
  }else{lap.sek.setLatLng(ll).setRadius(SEKOLAH.radius);lap.had.setLatLng(ll).setRadius(SEKOLAH.radius+SEKOLAH.toleransi);lap.sekPin.setLatLng(ll)}
  lap.sekPin.unbindTooltip().bindTooltip('SMK Lajau · kawasan clock in '+SEKOLAH.radius+' m (+'+SEKOLAH.toleransi+' m kelonggaran GPS)',{direction:'top',offset:[0,-16]});
 }
@@ -1122,7 +1193,7 @@ const TMEDAN={lewat:'tLewat',radius:'tRadius',toleransi:'tTol',ketepatanMaks:'tK
 function bacaBorang(){const o={};Object.entries(TMEDAN).forEach(([k,id])=>o[k]=k==='lewat'?$(id).value:$(id).value===''?'':Number($(id).value));return o}
 function isiBorang(t){tAsal=t;Object.entries(TMEDAN).forEach(([k,id])=>$(id).value=t[k]??'');ubahNota();lukisPetaT(true)}
 function ubahNota(){const u=tAsal&&JSON.stringify(bacaBorang())!==JSON.stringify(Object.fromEntries(Object.keys(TMEDAN).map(k=>[k,tAsal[k]])));$('tNota').textContent=u?'Ada perubahan belum disimpan':'';$('tBatal').disabled=!u}
-const LAJU_NAMA={utama:'Laman utama Ruang Guru',mula:'Buka Ruang Guru',headcount:'Headcount',peperiksaan:'Peperiksaan',karakter:'Laporan Karakter',buku:'Semakan Buku',
+const LAJU_NAMA={utama:'Laman utama Ruang Guru',mula:'Buka Ruang Guru',headcount:'Headcount',peperiksaan:'Peperiksaan',karakter:'Pembentukan Karakter',buku:'Semakan Buku',
  keceriaan:'Keceriaan Kelas',kantin:'Kantin',aktiviti:'Aktiviti',erph:'e-RPH',data:'Pangkalan data',prestasi:'Prestasi Guru',kelas:'Kehadiran Kelas',relief:'Jadual Relief',google:'Log masuk Google'};
 function lajuLabel(k){const [t,a]=String(k).split('.');return (LAJU_NAMA[t]||t)+(a?(a==='mula'||a==='bootstrap'?': buka halaman':': '+a):'')}
 const saat=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
@@ -1154,7 +1225,7 @@ async function lukisPetaT(fokus){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(petaT);
   lapT.had=L.circle(ll,{radius:r+tol,color:'#9f0e45',weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(petaT);
   lapT.sek=L.circle(ll,{radius:r,color:'#21409a',weight:2,fillColor:'#3a5fd6',fillOpacity:.18,interactive:false}).addTo(petaT);
-  lapT.pin=L.marker(ll,{draggable:true,autoPan:true,icon:L.divIcon({className:'pinS',html:'<span>SL</span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(petaT).bindTooltip('Seret untuk alih pusat sekolah',{direction:'top',offset:[0,-16]});
+  lapT.pin=L.marker(ll,{draggable:true,autoPan:true,icon:L.divIcon({className:'pinS',html:'<span class="lgP"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt=""></span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(petaT).bindTooltip('Seret untuk alih pusat sekolah',{direction:'top',offset:[0,-16]});
   const set=p=>{$('tLat').value=p.lat.toFixed(7);$('tLng').value=p.lng.toFixed(7);lukisPetaT();ubahNota()};
   lapT.pin.on('drag',e=>{const p=e.target.getLatLng();lapT.sek.setLatLng(p);lapT.had.setLatLng(p)});
   lapT.pin.on('dragend',e=>set(e.target.getLatLng()));

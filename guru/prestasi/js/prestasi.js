@@ -85,7 +85,7 @@ const IND = [
   { k: 'lewat', n: 'Lewat', src: 'hadir', f: x => ({ k: x.lewat, t: x.lewat ? 'daripada ' + x.masuk + ' hari' : 'tiada', d: '' }), u: '../#hadirguru' },
   { k: 'kk', n: 'Kehadiran kelas', f: x => ({ p: pct(x.rekod, x.waktu), t: `${x.rekod}/${x.waktu} waktu`, d: x.waktu > x.rekod ? (x.waktu - x.rekod) + ' waktu belum direkod' : '' }), u: '../kelas/' },
   { k: 'erph', n: 'e-RPH', f: x => { const j = x.H + x.L + x.B; return { p: pct(x.H + x.L, j), t: `${x.H + x.L}/${j} minggu`, d: [x.L ? x.L + ' lewat' : '', x.B ? x.B + ' belum' : ''].filter(String).join(', ') }; }, u: '../erph/' },
-  { k: 'kr', n: 'Laporan karakter', f: x => ({ p: pct(x.ya + x.tidak, x.tugas), t: `${x.ya + x.tidak}/${x.tugas} sesi`, d: [x.belum ? x.belum + ' belum diisi' : '', x.lewat ? x.lewat + ' lewat' : '', x.tidak ? x.tidak + ' sesi tidak dijalankan' : ''].filter(String).join(', ') }), u: '../karakter/' },
+  { k: 'kr', n: 'Pembentukan karakter', f: x => ({ p: pct(x.ya + x.tidak, x.tugas), t: `${x.ya + x.tidak}/${x.tugas} sesi`, d: [x.belum ? x.belum + ' belum diisi' : '', x.lewat ? x.lewat + ' lewat' : '', x.tidak ? x.tidak + ' sesi tidak dijalankan' : ''].filter(String).join(', ') }), u: '../karakter/' },
   { k: 'opr', n: 'OPR aktiviti', f: x => ({ p: pct(x.siap, x.jumlah), t: `${x.siap}/${x.jumlah} OPR`, d: [x.lewat ? x.lewat + ' lewat' : '', x.belum ? x.belum + ' dalam tempoh' : ''].filter(String).join(', ') }), u: '../aktiviti/' },
   { k: 'pp', n: 'Markah peperiksaan', f: x => ({ p: pct(x.lengkap, x.kertas), t: `${x.lengkap}/${x.kertas} kelas lengkap`, d: '' }), u: '../peperiksaan/' },
   { k: 'kc', n: 'Keceriaan kelas', f: x => ({ p: x.n ? Math.round(x.s / x.n) : null, t: 'purata ' + x.n + ' minggu', d: (x.kelas || []).join(', ') }), u: '../keceriaan/' },
@@ -103,7 +103,7 @@ function legend() {
   return `<div class="legend"><span><i class="ok"></i>${t.hijau}% ke atas</span><span><i class="amb"></i>${t.kuning}% hingga ${t.hijau - 1}%</span><span><i class="no"></i>bawah ${t.kuning}%</span><span>- tiada data bagi penunjuk itu</span></div>`;
 }
 function amaranTiada(tiada) {
-  const N = { relief: 'Relief', hadir: 'Kehadiran guru', kelas: 'Kehadiran kelas', erph: 'e-RPH', karakter: 'Laporan karakter', opr: 'Aktiviti dan OPR', buku: 'Semakan buku', peperiksaan: 'Peperiksaan', keceriaan: 'Keceriaan kelas', kantin: 'Kantin' };
+  const N = { relief: 'Relief', hadir: 'Kehadiran guru', kelas: 'Kehadiran kelas', erph: 'e-RPH', karakter: 'Pembentukan karakter', opr: 'Aktiviti dan OPR', buku: 'Semakan buku', peperiksaan: 'Peperiksaan', keceriaan: 'Keceriaan kelas', kantin: 'Kantin' };
   return tiada && tiada.length ? `<div class="msg amb">Data ${esc(tiada.map(k => N[k] || k).join(', '))} tidak dapat dibaca sekarang. Penunjuk itu kosong bagi tempoh ini.</div>` : '';
 }
 
@@ -193,8 +193,8 @@ function lukisHari() {
   }
   if (H.karakter) {
     const x = H.karakter;
-    k.push(x.hariIni ? kadIk('Laporan karakter', `${x.isi}/${x.kelas}`, nada(pct(x.isi, x.kelas)), '<span class="d">kelas sudah diisi hari ini</span>', '../karakter/')
-      : kadIk('Laporan karakter', '-', '', '<span class="d">Tiada sesi pagi hari ini</span>', '../karakter/'));
+    k.push(x.hariIni ? kadIk('Pembentukan karakter', `${x.isi}/${x.kelas}`, nada(pct(x.isi, x.kelas)), '<span class="d">kelas sudah diisi hari ini</span>', '../karakter/')
+      : kadIk('Pembentukan karakter', '-', '', '<span class="d">Tiada sesi pagi hari ini</span>', '../karakter/'));
   }
   if (H.opr) { const x = H.opr; k.push(kadIk('OPR aktiviti', String(x.lewat), x.lewat ? 'no' : 'ok', `<span class="d">OPR lewat, ${x.belum} dalam tempoh, ${x.semak} menunggu semakan</span>`, '../aktiviti/')); }
   if (H.kantin) { const x = H.kantin; k.push(kadIk('Susulan kantin', String(x.buka), x.lewat ? 'no' : '', `<span class="d">belum selesai${x.lewat ? ', ' + x.lewat + ' lepas tarikh akhir' : ''}</span>`, '../kantin/')); }

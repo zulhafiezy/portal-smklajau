@@ -130,3 +130,6 @@ details.cara>summary::-webkit-details-marker{display:none}details.cara>summary::
 .pilih-bar{position:sticky;top:112px;z-index:6;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--ambbg);color:var(--teks);border-radius:14px;padding:10px 14px;margin:0 0 12px}
 .pilih-bar label{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}.pilih-bar select{padding:6px 9px}
 tr.pilih td{background:color-mix(in srgb,var(--ambbg) 70%,transparent)}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#2f4466;background:linear-gradient(150deg,color-mix(in srgb,#2f4466 78%,#fff) 0%,#2f4466 55%,color-mix(in srgb,#2f4466 78%,#000) 100%)}

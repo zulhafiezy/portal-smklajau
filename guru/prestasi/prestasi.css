@@ -171,3 +171,6 @@ tr.jum td{font-weight:800;border-top:2px solid var(--garis)}
 .pv.besar{font-size:30px;min-width:86px;text-align:center;padding:8px 10px}
 table.wj input{width:72px;text-align:center;padding:6px}
 .ok-t{color:var(--ok)}.no-t{color:var(--no)}#wjJum small{display:block;color:var(--no);font-size:11px}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#24408c;background:linear-gradient(150deg,color-mix(in srgb,#24408c 78%,#fff) 0%,#24408c 55%,color-mix(in srgb,#24408c 78%,#000) 100%)}

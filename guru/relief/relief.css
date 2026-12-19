@@ -450,3 +450,6 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--accent
   #printDoc .sign{display:flex;justify-content:space-between;margin-top:34px;font-size:12px;break-inside:avoid}
   #printDoc .credit{margin-top:18px;font-size:10px;color:#555;text-align:center}
 }
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#8a1240;background:linear-gradient(150deg,color-mix(in srgb,#8a1240 78%,#fff) 0%,#8a1240 55%,color-mix(in srgb,#8a1240 78%,#000) 100%)}

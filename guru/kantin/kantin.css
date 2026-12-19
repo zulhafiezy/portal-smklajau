@@ -160,3 +160,6 @@ tr.klik{cursor:pointer}tr.pasif td{color:var(--lemah)}
 .tet-i input{width:100%}
 @media (max-width:640px){.it{grid-template-columns:1fr}.sus{grid-template-columns:1fr}.sus .kanan{text-align:left;align-items:flex-start}.sus .kanan .bt{justify-content:flex-start}.tet-i{grid-template-columns:24px 1fr 36px}.tet-i input[data-tb]{grid-column:2/3}.tet-i input[data-tn]{grid-column:2/3}}
 #pdfStage .st-T{color:#b3123f;font-weight:700}#pdfStage .st-P{color:#0e7a45}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#86380f;background:linear-gradient(150deg,color-mix(in srgb,#86380f 78%,#fff) 0%,#86380f 55%,color-mix(in srgb,#86380f 78%,#000) 100%)}

@@ -14,7 +14,7 @@ const JSPDF_CDN = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.j
 const ULASAN_MAKS = 600;
 const HARI_N = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 const H_CATATAN_MAKS = 300, NOTA_MAKS = 150, GAMBAR_PX = 1024;
-const MSG_PELAYAN = 'Pelayan portal belum dikemas kini untuk Laporan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.';
+const MSG_PELAYAN = 'Pelayan portal belum dikemas kini untuk Pembentukan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.';
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -36,7 +36,7 @@ async function panggilAsal(aksi, data) {
   try { j = await r.json(); } catch (e) { throw new Error('Pelayan tidak memberi jawapan yang sah. Cuba lagi.'); }
   if (!j.ok) {
     if (j.kod === 'perlu_masuk' || j.kod === 'tidak_aktif') { keRuangGuru(); throw Object.assign(new Error(j.mesej || 'Sila log masuk.'), { kod: j.kod }); }
-    if (j.kod === 'tiada_karakter' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || aksi === 'senaraiHarian' || aksi === 'semakHarian'))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Laporan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
+    if (j.kod === 'tiada_karakter' || (j.kod === 'tiada_tindakan' && (aksi === 'mula' || aksi === 'senaraiHarian' || aksi === 'semakHarian'))) throw Object.assign(new Error('Pelayan portal belum dikemas kini untuk Pembentukan Karakter. Tampal Karakter.gs baharu dalam Apps Script, kemudian deploy versi baharu.'), { kod: j.kod });
     throw Object.assign(new Error(j.mesej || 'Ralat pelayan.'), { kod: j.kod });
   }
   return j;
@@ -599,7 +599,7 @@ function lukisTetapan() {
   if (!S.edit) S.edit = salinKonfig();
   const E = S.edit, H = E.h;
   let h = htmlIntro(`Tetapan ${S.mula.tahun}`, 'Satu tetapan untuk laporan harian dan laporan murid.',
-    '<p>Penyelaras ialah guru dengan suis Urus laporan karakter dalam Senarai guru (Pangkalan data) (lalai: PK, PK Pentadbiran dan Pengetua). Teras dan nilai lalai diambil daripada ringkasan modul Pendidikan Karakter Kurikulum 2027; ubah mengikut panduan sekolah.</p><p>Guru bagi setiap kelas diambil daripada jadual waktu aSc pada masa mula sesi. Relief yang diterbitkan menggantikan guru asal.</p>');
+    '<p>Penyelaras ialah guru dengan suis Urus pembentukan karakter dalam Senarai guru (Pangkalan data) (lalai: PK, PK Pentadbiran dan Pengetua). Teras dan nilai lalai diambil daripada ringkasan modul Pendidikan Karakter Kurikulum 2027; ubah mengikut panduan sekolah.</p><p>Guru bagi setiap kelas diambil daripada jadual waktu aSc pada masa mula sesi. Relief yang diterbitkan menggantikan guru asal.</p>');
   if (!K().disimpan) h += '<div class="msg amb">Tetapan ini belum disimpan. Peringatan di Ruang Guru hanya dihantar selepas tetapan disimpan dengan tarikh.</div>';
   if (!H.mula) h += '<div class="msg amb">Laporan harian belum bermula. Tiada tugasan atau peringatan sehingga tarikh mula ditetapkan dan disimpan.</div>';
   h += `<div class="tet ted"><h3 class="bhg">Laporan harian</h3><div class="kad"><div class="baris">

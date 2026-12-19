@@ -105,3 +105,6 @@ td.baik{color:var(--ok);font-weight:800}td.lemah{color:var(--no);font-weight:800
 @media (max-width:640px){.judul span{display:none}td.c input{width:52px}.kg{grid-template-columns:1fr}}
 @media print{.top,.foot,.alat,.tabs{display:none}}
 .an .kad{overflow-x:auto}.an table.blk{min-width:420px}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#1d4f91;background:linear-gradient(150deg,color-mix(in srgb,#1d4f91 78%,#fff) 0%,#1d4f91 55%,color-mix(in srgb,#1d4f91 78%,#000) 100%)}

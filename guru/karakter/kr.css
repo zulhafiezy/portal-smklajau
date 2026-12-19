@@ -153,7 +153,7 @@ tr.belum td:last-child{color:var(--no);font-weight:700}
 .slip .s-kaki{font-size:10px;color:#777;border-top:1px solid #e2e6f2;padding-top:8px;margin-top:18px}
 .slip .s-tt.t4{grid-template-columns:repeat(4,1fr);gap:18px}.slip .s-tt.t4 b{font-size:11px}
 .imp td .hem{font-size:12px;color:var(--lemah);margin-bottom:4px}.imp td select{max-width:240px}
-/* ===== Laporan Karakter ===== */
+/* ===== Pembentukan Karakter ===== */
 .sesi-p{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--kad);border:1px solid var(--garis);border-radius:14px;padding:10px 12px;margin:0 0 14px}
 .sesi-p select{min-width:240px;font-weight:700}
 .bar{height:7px;border-radius:9px;background:var(--kad2);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--hijau);border-radius:9px}
@@ -314,3 +314,6 @@ p.semak{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;f
 /* Butang tindakan: Muat semula dan Muat turun (v6) */
 .alat .aksi{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto;justify-content:flex-end}
 .alat .aksi details.lagi:last-child .menu{left:auto;right:0}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#8f1d3a;background:linear-gradient(150deg,color-mix(in srgb,#8f1d3a 78%,#fff) 0%,#8f1d3a 55%,color-mix(in srgb,#8f1d3a 78%,#000) 100%)}

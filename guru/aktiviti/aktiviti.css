@@ -234,3 +234,6 @@ tr.klik{cursor:pointer}tr.pasif td{color:var(--lemah)}
 #pdfStage.opr .oprDoc{box-shadow:none;border-radius:0}
 #pdfStage.opr .od-info small,#pdfStage.opr .od-sh,#pdfStage.opr .od-kh{text-transform:uppercase}
 #pdfStage .oprDoc .od-t{font-size:calc(25px * var(--s));margin:0;color:var(--p1)}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#0d5c63;background:linear-gradient(150deg,color-mix(in srgb,#0d5c63 78%,#fff) 0%,#0d5c63 55%,color-mix(in srgb,#0d5c63 78%,#000) 100%)}

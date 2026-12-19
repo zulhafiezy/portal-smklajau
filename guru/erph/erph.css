@@ -142,3 +142,6 @@ td.mg{white-space:nowrap;font-weight:700}td.tk{white-space:nowrap;color:var(--le
 code{background:var(--kad2);border:1px solid var(--garis);border-radius:6px;padding:1px 6px;font-size:13px}
 #pdfStage .H{color:#0e7a45;font-weight:700}#pdfStage .L{color:#8a5a00;font-weight:700}#pdfStage .B{color:#b3123f;font-weight:700}
 @media (max-width:640px){.mk{grid-template-columns:1fr}}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#7a3e0c;background:linear-gradient(150deg,color-mix(in srgb,#7a3e0c 78%,#fff) 0%,#7a3e0c 55%,color-mix(in srgb,#7a3e0c 78%,#000) 100%)}

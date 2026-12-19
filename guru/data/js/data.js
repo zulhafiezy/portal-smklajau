@@ -152,7 +152,7 @@ const SUIS = [['relief', 'Urus relief', 'Benarkan guru ini mengurus jadual relie
   ['urusKeceriaan', 'Urus keceriaan kelas', 'Benarkan guru ini menetapkan jadual penilai, membetulkan markah, mengumumkan keputusan dan menukar item penilaian keceriaan kelas.'],
   ['urusKantin', 'Urus kantin', 'Benarkan guru ini memeriksa kantin, mengurus tindakan susulan, rekod pengendali makanan, aduan guru dan laporan kantin.'],
   ['urusAktiviti', 'Urus aktiviti', 'Benarkan guru ini menambah aktiviti bagi guru lain, mengimport senarai aktiviti, menyemak OPR dan melihat ringkasan OPR.'],
-  ['urusKarakter', 'Urus laporan karakter', 'Jadikan guru ini penyelaras laporan karakter (contohnya Guru Bimbingan dan Kaunseling): tetapan teras, nilai dan sesi, semua kelas dan ringkasan.']];
+  ['urusKarakter', 'Urus pembentukan karakter', 'Jadikan guru ini penyelaras pembentukan karakter (contohnya Guru Bimbingan dan Kaunseling): tetapan teras, nilai dan sesi, semua kelas dan ringkasan.']];
 const SUMBER = { pilih: 'dipilih sebelum ini', emel: 'daripada data PIC (e-mel sama)', ic: 'daripada data PIC (No. IC sama)', nama: 'cadangan daripada nama paling hampir' };
 function simpanGuru(j) { S.guru = { guru: j.guru, urus: j.urus, akaun: j.akaun, peranan: j.peranan, admin: j.admin, jadual: j.jadual }; }
 async function segarGuru() { simpanGuru(await panggil('guru')); }
@@ -359,7 +359,7 @@ function kadPadan() {
   if (!L.length) return '';
   const pilihan = sel => `<option value="">Tiada dalam jadual</option>` + d.jadual.map(n => `<option${n === sel ? ' selected' : ''}>${esc(n)}</option>`).join('');
   return `<details class="kad cara" id="kPadan"${S.pg ? '' : ' open'}><summary>${L.length} guru belum disahkan nama dalam jadual waktu</summary><div class="cara-in">` +
-    `<p class="tolong">Nama dalam jadual menghubungkan guru dengan kelas dan subjek dalam Headcount, Peperiksaan, Laporan Karakter dan Prestasi. Cadangan dibuat daripada nama yang paling hampir; betulkan jika salah.</p>` +
+    `<p class="tolong">Nama dalam jadual menghubungkan guru dengan kelas dan subjek dalam Headcount, Peperiksaan, Pembentukan Karakter dan Prestasi. Cadangan dibuat daripada nama yang paling hampir; betulkan jika salah.</p>` +
     `<div class="padan-l">${L.map(g => `<label><span>${esc(g.nama)}</span><select data-padan="${esc(g.email)}">${pilihan(g.cadangan || '')}</select></label>`).join('')}</div>` +
     `<button class="btn b" type="button" id="bPadan">Sahkan nama dalam jadual</button></div></details>`;
 }
@@ -435,7 +435,7 @@ function lukisMurid() {
     $('#bKosongPilih').onclick = () => { S.pilihM.clear(); lukisMurid(); };
     $('#bPindah').onclick = e => {
       const k = $('#pindahKe').value; if (!k) return toast('Pilih kelas untuk dipindahkan.', 'no');
-      if (!confirm(`Pindah ${ids.length} murid ke ${k}?\n\nRekod lama mereka dalam Headcount, Peperiksaan dan Laporan Karakter kekal di bawah kelas lama buat masa ini.`)) return;
+      if (!confirm(`Pindah ${ids.length} murid ke ${k}?\n\nRekod lama mereka dalam Headcount, Peperiksaan dan Pembentukan Karakter kekal di bawah kelas lama buat masa ini.`)) return;
       ubahMurid([{ jenis: 'pindah', ids, kelas: k }], e.currentTarget, `${ids.length} murid dipindahkan ke ${k}.`);
     };
     $('#bBuangPilih').onclick = e => {
@@ -449,8 +449,8 @@ function lukisMurid() {
 function kadTukar() {
   const m = S.mula; if (!m || !m.hak || !m.hak.tukar) return '';
   const t = (m.tukar && m.tukar.tarikh) || '';
-  if (t) return `<p class="nota-rasmi">Rekod lama Headcount, Peperiksaan, Laporan Karakter dan Semakan Buku sudah ditukar kepada ID murid pada ${esc(t)}. <button class="btn s" type="button" id="bTukarSemak">Semak semula</button></p>`;
-  return `<div class="msg amb">Rekod lama Headcount, Peperiksaan, Laporan Karakter dan Semakan Buku belum ditukar kepada ID murid. Selepas ditukar, rekod kekal bersama murid apabila nama dibetulkan atau murid dipindahkan kelas. <button class="btn s b" type="button" id="bTukarSemak">Semak rekod lama</button></div>`;
+  if (t) return `<p class="nota-rasmi">Rekod lama Headcount, Peperiksaan, Pembentukan Karakter dan Semakan Buku sudah ditukar kepada ID murid pada ${esc(t)}. <button class="btn s" type="button" id="bTukarSemak">Semak semula</button></p>`;
+  return `<div class="msg amb">Rekod lama Headcount, Peperiksaan, Pembentukan Karakter dan Semakan Buku belum ditukar kepada ID murid. Selepas ditukar, rekod kekal bersama murid apabila nama dibetulkan atau murid dipindahkan kelas. <button class="btn s b" type="button" id="bTukarSemak">Semak rekod lama</button></div>`;
 }
 async function semakTukar(butang) {
   sibuk(butang, true);
@@ -519,7 +519,7 @@ function panelMurid(id) {
     `<label>Kelas<select name="kelas"><option value="">Pilih kelas</option>${d.kelas.map(k => `<option value="${esc(k)}"${k === kelasLalai ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label>` +
     `<label>Jantina<select name="jantina">${m ? '' : '<option value="">Kesan daripada nama</option>'}<option value="L"${m && m.jantina === 'L' ? ' selected' : ''}>L</option><option value="P"${m && m.jantina === 'P' ? ' selected' : ''}>P</option></select></label>` +
     `<label>No. IC<input name="ic" value="${esc(m ? m.ic : '')}" inputmode="numeric" maxlength="14" placeholder="cth. 120101-12-1234" autocomplete="off"></label>` +
-    `</div><p class="tolong" id="notaTukar" hidden>Rekod lama murid ini dalam Headcount, Peperiksaan dan Laporan Karakter kekal di bawah kelas atau nama lama buat masa ini.</p>` +
+    `</div><p class="tolong" id="notaTukar" hidden>Rekod lama murid ini dalam Headcount, Peperiksaan dan Pembentukan Karakter kekal di bawah kelas atau nama lama buat masa ini.</p>` +
     `<div class="alat"><button class="btn b" type="submit">${m ? 'Simpan' : 'Tambah'}</button>${m ? '<span class="sp"></span><button class="btn s no" type="button" id="bBuangM">Buang murid</button>' : ''}</div></form>` +
     (m ? '' : '<p class="tolong">Untuk kelas baharu, tambah kelas dalam Kehadiran Kelas dahulu atau guna muat naik CSV.</p>');
   bukaPanel(h, p => {
@@ -568,7 +568,7 @@ function pratontonMurid() {
   if (r.ubah.length) h += `<details><summary>Dikemas kini (${r.ubah.length})</summary><ul>${r.ubah.map(x => `<li>${nama(x)} &middot; ${esc(x.kelas)}: <span class="beza">${x.beza.map(b => `${esc(b.label)} ${b.lama ? '<del>' + esc(b.lama) + '</del> ' : ''}<ins>${esc(b.baru)}</ins>`).join('; ')}</span></li>`).join('')}</ul></details>`;
   if (r.baru.length) h += `<details><summary>Murid baharu (${r.baru.length})</summary><ul>${r.baru.map(x => `<li><b>${esc(x.nama)}</b> &middot; ${esc(x.kelas)} &middot; ${esc(x.jantina)}</li>`).join('')}</ul></details>`;
   if (r.pindah.length || r.ubah.some(x => x.beza.some(b => b.medan === 'nama')))
-    h += `<p class="tolong">Untuk murid yang berpindah kelas atau namanya dibetulkan, rekod lama dalam Headcount, Peperiksaan dan Laporan Karakter masih di bawah kelas atau nama lama buat masa ini.</p>`;
+    h += `<p class="tolong">Untuk murid yang berpindah kelas atau namanya dibetulkan, rekod lama dalam Headcount, Peperiksaan dan Pembentukan Karakter masih di bawah kelas atau nama lama buat masa ini.</p>`;
   h += `<div class="alat" style="margin-top:12px"><button class="btn b" type="button" id="bSimpanM"${bil ? '' : ' disabled'}>${bil ? 'Simpan ' + bil + ' perubahan' : 'Tiada perubahan untuk disimpan'}</button><button class="btn" type="button" id="bBatalM">Batal</button></div></div>`;
   return h;
 }

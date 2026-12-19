@@ -76,3 +76,6 @@ option { font-weight: 500; color: #1e293b; background-color: #ffffff; padding: 6
 @media screen {
     select, textarea, input:not([type=checkbox]):not([type=radio]):not(.pin-input):not(#gk-pin-input) { font-size: 16px !important; }
 }
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+header.kepala-modul{background:#145c38;background:linear-gradient(150deg,color-mix(in srgb,#145c38 78%,#fff) 0%,#145c38 55%,color-mix(in srgb,#145c38 78%,#000) 100%)}

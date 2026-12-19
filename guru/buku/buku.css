@@ -150,3 +150,6 @@ td.baik{color:var(--ok);font-weight:800}td.lemah{color:var(--no);font-weight:800
 .bab-ed .no{color:var(--lemah);font-weight:700;font-size:12px;text-align:right}
 .bab-ed button{height:38px}
 #pdfStage .gt th,#pdfStage .gt td{position:static;padding:3px 4px;min-width:0;max-width:none;background:none}#pdfStage .gt thead th{background:#eef1f8}#pdfStage .gt td:first-child small{display:inline;color:#777;font-size:9px;margin-left:4px}
+
+/* warna kepala ikut kad sistem di Ruang Guru */
+.top{background:#6b4d00;background:linear-gradient(150deg,color-mix(in srgb,#6b4d00 78%,#fff) 0%,#6b4d00 55%,color-mix(in srgb,#6b4d00 78%,#000) 100%)}
