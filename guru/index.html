@@ -454,7 +454,7 @@ async function muatUtama(){
   [['kc',lukisKc],['kt',lukisKt],['ak',lukisAk],['pp',lukisPp],['kr',lukisKr]].forEach(([k,f])=>{if(ok(b[k])){C.set(k,b[k].peringatan||[]);f(b[k].peringatan)}});
   if(urusG&&ok(b.guru)){guru=Array.from({length:b.guru.menunggu||0},()=>({status:'menunggu'}));C.set('guru',guru);lencana()}
   // modul yang ada peringatan: ambil data pembukaannya di latar supaya halaman itu terus terbuka
-  [['pp','peperiksaan'],['kr','karakter']].forEach(([k,t])=>{if(ok(b[k])&&(b[k].peringatan||[]).length)pratambil(t)});
+  [['pp','peperiksaan'],['kr','karakter'],['kc','keceriaan'],['kt','kantin'],['ak','aktiviti']].forEach(([k,t])=>{if(ok(b[k])&&(b[k].peringatan||[]).length)pratambil(t)});
  }catch(e){if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;muatUtama()}else utamaMasa=0}
 }
 function pratambil(t){

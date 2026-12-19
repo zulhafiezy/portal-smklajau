@@ -26,7 +26,7 @@ window.__kt = S;
 
 /* ---------- pelayan ---------- */
 function keRuangGuru() { try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {} location.replace('../'); }
-async function panggil(aksi, data) {
+async function panggilAsal(aksi, data) {
   const r = await fetch(API_URL, {
     method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(Object.assign({ tindakan: 'kantin', aksi, token }, data || {}))
@@ -40,6 +40,8 @@ async function panggil(aksi, data) {
   }
   return j;
 }
+/** Paparan biasa dijawab dari pek yang dimuat sekali semasa halaman dibuka (rujuk ../pek.js). */
+const panggil = typeof Pek !== 'undefined' ? Pek.lapis(panggilAsal, { baca: ['mula', 'peringatan', 'periksa', 'laporan', 'pek'], dariPek: ['periksa', 'laporan'] }) : panggilAsal;
 
 /* ---------- bantuan ---------- */
 function toast(msg, jenis) {

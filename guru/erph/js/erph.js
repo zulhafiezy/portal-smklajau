@@ -25,7 +25,7 @@ window.__erph = S;
 
 /* ---------- pelayan ---------- */
 function keRuangGuru() { try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {} location.replace('../'); }
-async function panggil(aksi, data) {
+async function panggilAsal(aksi, data) {
   let r;
   try {
     r = await fetch(API_URL, {
@@ -42,6 +42,8 @@ async function panggil(aksi, data) {
   }
   return j;
 }
+/** Paparan biasa dijawab dari pek yang dimuat sekali semasa halaman dibuka (rujuk ../pek.js). */
+const panggil = typeof Pek !== 'undefined' ? Pek.lapis(panggilAsal, { baca: ['mula', 'kini', 'semakan', 'rekod', 'pek'], dariPek: ['semakan', 'rekod'] }) : panggilAsal;
 
 /* ---------- bantuan ---------- */
 function toast(msg, jenis) {
