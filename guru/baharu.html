@@ -173,7 +173,7 @@ body.il-on{background:color-mix(in srgb,var(--ilc,#21409a) 12%,var(--bg));transi
 .ilB{position:absolute;top:16px;right:16px;min-width:26px;height:26px;padding:0 8px;border-radius:99px;background:#c8102e;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
 .ilB[hidden]{display:none}
 .ilF{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding-bottom:66px}
-.ilF .mk{width:132px;height:132px;border-radius:50%;background:var(--biru);color:#fff;border:5px solid #fff;display:grid;place-items:center;font-size:42px;font-weight:800;box-shadow:0 10px 24px -12px rgba(40,20,50,.5)}
+.ilF .mk{width:132px;height:132px;border-radius:50%;background:var(--ac,var(--biru));color:#fff;border:5px solid #fff;display:grid;place-items:center;font-size:42px;font-weight:800;box-shadow:0 10px 24px -12px rgba(40,20,50,.5)}
 .ilF .bn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:10px;background:#fff;font-size:12px;font-weight:800;letter-spacing:.06em;color:#21409a;box-shadow:0 4px 10px -6px rgba(40,20,50,.4)}
 .ilF .bn svg{width:13px;height:13px;fill:#c8102e}
 .ilCt{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -201,6 +201,43 @@ body.il-on{background:color-mix(in srgb,var(--ilc,#21409a) 12%,var(--bg));transi
 @media (max-width:560px){.ilSt{height:390px;--cw:248px}.ilC{height:362px}.ilX{padding:20px;border-radius:24px}
  .pt{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.pt .rphL{scroll-snap-align:start}}
 @media (prefers-reduced-motion:reduce){.ilC,body.il-on{transition:none}}
+
+/* ===== padanan mockup: pastel, kaca, salam besar, clock-in ringkas ===== */
+body.il-on{--gl:light-dark(rgba(255,255,255,.62),rgba(17,23,51,.64));--glb:light-dark(rgba(255,255,255,.88),rgba(255,255,255,.08));background:light-dark(var(--ilbg,#f3f5fb),color-mix(in srgb,var(--ilbg,#21409a) 10%,var(--bg)))}
+body.il-on .side,body.il-on .mob{background:var(--gl);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--glb)}
+.ilH{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+.ilHi{min-width:0;flex:1 1 320px}
+#hUtama #salam{font-size:clamp(26px,3.6vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+#hUtama #hari{margin:4px 0 0}
+.ilH .jam{flex:0 1 auto;grid-template-columns:auto auto;gap:6px 14px;padding:12px 14px 12px 18px;border-radius:22px;margin:0;background:var(--gl);color:var(--teks);border:1px solid var(--glb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 30px -20px rgba(30,20,50,.5)}
+.ilH .jam::after{display:none}
+.ilH .jam h3{font-size:11px;color:var(--lemah)}
+.ilH .jam .bsr{font-size:17px;margin:2px 0 0}
+.ilH .jam p{color:var(--lemah);font-size:12px;max-width:260px}
+.ilH .jamB{flex-direction:row;align-items:center;gap:8px}
+.ilH .jam .btn{font-size:14px;padding:10px 16px;border-radius:999px}
+.ilH .jam .btn.jp{background:transparent;border-color:var(--garis);color:var(--teks);padding:10px 12px}
+.ilH .jam .btn.jp span{display:none}
+.ilSc .w1{fill:var(--w1)}.ilSc .w2{fill:var(--w2)}.ilSc .w3{fill:var(--w3)}.ilSc .w4{fill:var(--w4)}.ilSc .w4s{stroke:var(--w4)}.ilSc .w5{fill:var(--w5)}.ilSc .ik{stroke:var(--ct)}
+.ilSc{--ct:var(--ac)}
+body.il-on .ilC{background:var(--gl);border:1px solid var(--glb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ilL b i{background:var(--ac)}
+body.il-on .ilCt button,body.il-on .ilCt span,body.il-on .ilP{background:var(--gl);border-color:var(--glb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.il-on .ilP button.on{background:light-dark(#fff,rgba(255,255,255,.14));box-shadow:0 4px 14px -6px rgba(40,20,50,.35)}
+body.il-on .ilX{background:light-dark(var(--iltint),color-mix(in srgb,var(--ilbg) 12%,var(--kad)));border-color:var(--glb)}
+.ilX .ey{color:light-dark(var(--ilt),var(--ilbg));background:light-dark(rgba(255,255,255,.75),rgba(255,255,255,.08))}
+.ilX h2{font-size:clamp(30px,4vw,44px)}
+.ilX .ch span{background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.08));border-color:transparent}
+.ilA{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;border-radius:999px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.06));align-self:flex-start}
+.ilA span{font-size:13px;font-weight:700;color:var(--lemah);padding:6px 12px;border-radius:999px}
+.ilA span.on{background:var(--ilt);color:#fff}
+.ilA svg{width:14px;height:14px;fill:none;stroke:var(--lemah);stroke-width:2}
+.ilO{display:flex;flex-direction:column;gap:8px;padding-top:4px}.ilO b{font-size:13px;color:var(--lemah)}
+.ilO div{display:flex;flex-wrap:wrap;gap:8px}
+.ilO a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.07));color:var(--teks);text-decoration:none;font-size:13px;font-weight:700}
+body.il-on .pt .rphL{background:var(--gl);border-color:var(--glb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ptS{margin-top:26px}
+@media (max-width:560px){.ilH .jam{grid-template-columns:1fr;width:100%}.ilH .jamB{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -261,20 +298,23 @@ body.il-on{background:color-mix(in srgb,var(--ilc,#21409a) 12%,var(--bg));transi
   </aside>
   <main>
    <section id="hUtama">
+    <div class="ilH"><div class="ilHi">
     <h2 id="salam"></h2><p class="sub" id="hari"></p>
-    <div class="msg amb" id="ingatIc" hidden style="margin:0 0 16px">No. IC anda belum diisi. <a href="#akaun">Isi di Akaun saya</a> supaya data guru untuk kerja rasmi lengkap.</div>
+    </div>
     <div class="jam" id="jam"><div><h3>Kehadiran hari ini <span id="jKini"></span></h3><div class="bsr" id="jStatus"><span class="sk t2" style="display:inline-block;width:190px;height:30px;vertical-align:middle"></span></div><p id="jInfo">&nbsp;</p></div>
      <div class="jamB"><button class="btn" id="jBtn" type="button" hidden></button><button class="btn s jp" id="jPeta" type="button"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Lihat peta</span></button></div>
      <div class="msg" id="jMsg" hidden></div></div>
+    </div>
+    <div class="msg amb" id="ingatIc" hidden style="margin:0 0 16px">No. IC anda belum diisi. <a href="#akaun">Isi di Akaun saya</a> supaya data guru untuk kerja rasmi lengkap.</div>
     <div class="kad petaK" id="petaK" hidden>
      <div class="petaH"><b>Kawasan sekolah dan lokasi anda</b><button class="btn s" type="button" data-fly="sek">Sekolah</button><button class="btn s" type="button" data-fly="saya">Saya</button><button class="btn s" type="button" data-fly="semua">Kedua-dua</button></div>
      <div id="peta" role="application" aria-label="Peta lokasi"></div>
      <div class="petaS" id="petaS"><span class="dot"></span><span id="petaTeks">Memuatkan peta...</span><small id="petaKetepatan"></small></div>
     </div>
+    <section class="ilS" id="alat" aria-label="Sistem Ruang Guru"></section>
     <section class="ptS" id="ptS" hidden aria-label="Perlu tindakan"><div class="ptH"><h3>Perlu tindakan</h3><span id="ptBil"></span></div>
      <div class="pt" id="pt"><a class="rphL" id="rphL" href="erph/" hidden></a><div id="kcL"></div><div id="ktL"></div><div id="ppL"></div><div id="krL"></div><div id="akL"></div></div>
     </section>
-    <section class="ilS" id="alat" aria-label="Sistem Ruang Guru"></section>
    </section>
    <section id="hHadir" hidden>
     <h2>Kehadiran saya</h2><p class="sub">Rekod clock in dan clock out anda bagi 31 hari lepas.</p>
@@ -479,6 +519,29 @@ const IKON={'e-RPH Genius':'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
  'Jadual Relief Guru':'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3','Tempahan Amali Sains':'M9 3h6M10 3v6L4 19a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 20 19l-6-10V3'};
 const PER={'e-RPH':'rph','Keceriaan Kelas':'kc','Kantin':'kt','Aktiviti dan OPR':'ak','Peperiksaan':'pp','Laporan Karakter':'kr'};
 const PER_EL={rph:'rphL',kc:'kcL',kt:'ktL',ak:'akL',pp:'ppL',kr:'krL'};
+
+/* palet pastel bagi setiap sistem (seperti mockup): latar, panel, aksen, dinding, langit, bukit, daun, meja */
+const PAL={'Profil saya':['#f4d9e4','#fcf0f5','#8a1546','#f9e6ee','#ffe9d6','#e7b7c9','#8fbf8a','#e8cdb8'],
+ 'e-RPH Genius':['#dfe3f8','#f4f5fd','#2b3f9a','#eaedfa','#e8edfd','#b7c1ec','#6f9f7c','#d7c3ad'],
+ 'Kehadiran Kelas':['#d3eadc','#f0f8f3','#145c38','#e5f3ea','#dff3f7','#9fd0b3','#4f8e5a','#d9bfa0'],
+ 'e-RPH':['#f1e2c6','#fbf5ea','#7a3e0c','#f7ecd9','#fde9c4','#e4c690','#6f9e5e','#d8a878'],
+ 'Headcount':['#d5e4f5','#f0f6fd','#1d4f91','#e6eef9','#dceefd','#a8c4e6','#5f9a6c','#d6c2a8'],
+ 'Peperiksaan':['#e0daf4','#f5f2fd','#4a2f94','#ece8fa','#ece6fd','#bfb1e6','#6a9a6d','#d8c3ae'],
+ 'Laporan Karakter':['#f4d8dd','#fdf1f3','#8f1d3a','#f9e7ea','#ffe6e0','#e6b0bb','#74a46f','#e2c5b0'],
+ 'Semakan Buku':['#f2e8bf','#fcf8e8','#6b4d00','#f8f1d6','#fff3c9','#e2cf88','#6f9b58','#d9b98a'],
+ 'Keceriaan Kelas':['#f8ddcc','#fef3ec','#8a3a12','#fbe9de','#ffe7d1','#f0bf9c','#6f9e64','#dfb894'],
+ 'Kantin':['#f6e0d0','#fdf4ee','#86380f','#faebe0','#fff0e0','#eec3a2','#6c9c5f','#dcb894'],
+ 'Aktiviti dan OPR':['#cde8e8','#eff8f8','#0d5c63','#e1f1f1','#dbf2f6','#9ccfd0','#4f8e6f','#d4bfa4'],
+ 'Prestasi Guru':['#d9e1f4','#f2f5fc','#24408c','#e8edf8','#e2ebfc','#b0bfe3','#5f8f6c','#d3c1ab'],
+ 'Pangkalan Data':['#dde3ec','#f3f6fa','#2f4466','#eaeef4','#e6edf6','#b9c5d8','#5f8f6c','#d3c1ab'],
+ 'Jadual Relief Guru':['#f0d8e0','#fbf0f4','#8a1240','#f7e6ec','#fde8ee','#e3b3c4','#6f9f7c','#d9c0ae'],
+ 'Tempahan Amali Sains':['#e3dcf6','#f6f3fd','#4e33a0','#eee9fb','#efe9fe','#c4b6ea','#6a9a6d','#d8c3ae']};
+const palet=n=>PAL[n]||['#e6eaf5','#f5f7fc','#21409a','#eef1f9','#e8eefb','#bcc6e6','#6f9f7c','#d7c3ad'];
+const ALIR={'Profil saya':['Profil','Kelas','Kehadiran'],'e-RPH Genius':['Topik','Jana RPH','Simpan'],'Kehadiran Kelas':['Tanda','Simpan','Laporan'],'e-RPH':['Jadual','RPH','Disemak'],
+ 'Headcount':['TOV','ETR','Keputusan'],'Peperiksaan':['Markah','Ulasan','Analisis'],'Laporan Karakter':['Harian','Penggal','PDF'],'Semakan Buku':['Semakan','Grid bab','Rekod'],
+ 'Keceriaan Kelas':['Pasukan','Nilai','Umum'],'Kantin':['Periksa','Susulan','Laporan'],'Aktiviti dan OPR':['Aktiviti','OPR','Disemak'],'Prestasi Guru':['Rekod','Penunjuk','Ringkasan'],
+ 'Pangkalan Data':['Guru','Murid','Jadual'],'Jadual Relief Guru':['Tidak hadir','Jana','Edar'],'Tempahan Amali Sains':['Pilih makmal','Tempah','Sahkan']};
+const gayaPal=n=>{const P=palet(n);return `--ac:${P[2]};--w1:${P[3]};--w2:${P[4]};--w3:${P[5]};--w4:${P[6]};--w5:${P[7]}`};
 let ilI=0,ilX0=null,ilLeret=false,ilSedia=false;
 const ilKad=()=>[{n:'Profil saya',g:'Akaun',c:'#21409a',u:'#akaun',d:'Nama, No. IC, peranti yang didaftarkan dan rekod kehadiran anda.',profil:true}].concat(TOOLS);
 const ilBil=t=>{const k=PER[t.n];if(!k)return 0;const el=$(PER_EL[k]);return el?[...el.querySelectorAll('a.rphL')].filter(a=>!a.hidden).length+(el.matches('a.rphL')&&!el.hidden?1:0):0};
@@ -490,11 +553,11 @@ function lukisAlat(){
  const el=$('alat');if(!el)return;
  const K=ilKad(),ini=(saya.nama||saya.email||'C').split(/\s+/).filter(w=>!/^(bin|binti|bt|a\/l|a\/p)$/i.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  ilI=Math.min(K.length-1,Math.max(0,Number(LS.get('rg_il'))||0));
- const kad=K.map((t,k)=>{const ik=IKON[t.n]||'';return `<button class="ilC" type="button" data-il="${k}" style="--c:${t.c}" aria-label="${esc(t.n)}">
+ const kad=K.map((t,k)=>{const ik=IKON[t.n]||'';return `<button class="ilC" type="button" data-il="${k}" style="--c:${t.c};${gayaPal(t.n)}" aria-label="${esc(t.n)}">
   <span class="ilSc">${ilScene(t)}${t.profil?`<span class="ilF"><span class="mk">${esc(ini)}</span><span class="bn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>SMK LAJAU</span></span>`:''}
   <span class="ilL" data-l="${k}"><b><i></i><span>${t.profil?esc(saya.nama||'Cikgu'):(t.u?'Buka sistem':'Akan datang')}</span></b><small>${t.profil?esc(PERANAN[saya.peranan]||saya.peranan||''):esc(t.g)}</small></span>
   <span class="ilB" data-b="${k}" hidden></span></span>
-  ${t.profil?'':`<svg class="ilStk a" viewBox="0 0 54 54" aria-hidden="true"><rect x="6" y="6" width="42" height="42" rx="4" fill="#ffe27a"/><path d="M14 22h26M14 30h20M14 38h14" stroke="#a37d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="27" cy="8" r="5" fill="#e0453c"/></svg><svg class="ilStk b" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="#fff" stroke="${t.c}" stroke-width="3"/><g transform="translate(15 15)"><path d="${ik}" fill="none" stroke="${t.c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`}
+  ${t.profil?'':`<svg class="ilStk a" viewBox="0 0 54 54" aria-hidden="true"><rect x="6" y="6" width="42" height="42" rx="4" fill="#ffe27a"/><path d="M14 22h26M14 30h20M14 38h14" stroke="#a37d00" stroke-width="2.5" stroke-linecap="round"/><circle cx="27" cy="8" r="5" fill="#e0453c"/></svg><svg class="ilStk b" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="#fff" stroke="${palet(t.n)[2]}" stroke-width="3"/><g transform="translate(15 15)"><path d="${ik}" fill="none" stroke="${palet(t.n)[2]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`}
   <span class="ilN">${esc(t.n)}</span></button>`}).join('');
  const tab=K.map((t,k)=>`<button type="button" role="tab" data-ilt="${k}"><small>${String(k+1).padStart(2,'0')}</small>${esc(t.n)}<i hidden></i></button>`).join('');
  el.innerHTML=`<div class="ilD"><div class="ilK">
@@ -522,7 +585,7 @@ function ilPergi(k,awal){
   c.style.transform=`translateX(${d*62}%) scale(${(1-0.14*Math.min(a,3)).toFixed(2)})`;c.style.zIndex=20-a;c.style.opacity=a>2?0:(1-0.28*a).toFixed(2);c.style.filter=a?`blur(${(a*1.4).toFixed(1)}px)`:'';
   c.style.pointerEvents=a>2?'none':'';c.tabIndex=a?-1:0;c.setAttribute('aria-current',a?'false':'true')});
  document.querySelectorAll('#ilP button').forEach(b=>{const on=+b.dataset.ilt===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
- const t=K[k];document.documentElement.style.setProperty('--ilc',t.c);document.documentElement.style.setProperty('--ilt',`color-mix(in srgb,${t.c} 72%,#000)`);
+ const t=K[k],P=palet(t.n),R=document.documentElement.style;R.setProperty('--ilc',P[2]);R.setProperty('--ilt',P[2]);R.setProperty('--ilbg',P[0]);R.setProperty('--iltint',P[1]);
  $('ilNo').textContent=String(k+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
  ilButiran();
  if(!awal){const p=document.querySelector('#ilP button.on');if(p&&p.scrollIntoView)p.scrollIntoView({inline:'center',block:'nearest',behavior:kurang?'auto':'smooth'})}
@@ -530,10 +593,11 @@ function ilPergi(k,awal){
 function ilButiran(){
  const el=$('ilX');if(!el)return;const t=ilKad()[ilI],bil=ilBil(t),k=PER[t.n];
  const l=/^https:\/\//.test(t.u),buka=t.u?`<a class="bk" href="${esc(t.u)}"${l?' target="_blank" rel="noopener"':''}>${t.profil?'Buka Akaun saya':'Buka '+esc(t.n)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>`:'<span class="bk tutup">Akan datang</span>';
+ const lain=ilKad().filter(x=>!x.profil&&x.n!==t.n&&x.u&&(t.profil||x.g===t.g)).slice(0,5).map(x=>`<a href="${esc(x.u)}"${/^https:\/\//.test(x.u)?' target="_blank" rel="noopener"':''}>${esc(x.n)}</a>`).join('');
  const ch=[];if(k)ch.push(bil?`<span class="no">${bil} perlu tindakan</span>`:'<span class="ok">Tiada tindakan</span>');
  if(t.profil){ch.push(`<span>${esc(PERANAN[saya.peranan]||saya.peranan||'')}</span>`);if(saya.icAda===false)ch.push('<span class="no">No. IC belum diisi</span>')}else ch.push(`<span>${esc(t.g)}</span>`);
  const pr=k&&bil?[...$(PER_EL[k]).matches('a')?[$(PER_EL[k])]:$(PER_EL[k]).querySelectorAll('a.rphL')].filter(a=>!a.hidden).slice(0,3).map(a=>a.outerHTML.replace(/ id="[^"]*"/,'')).join(''):'';
- el.innerHTML=`<span class="ey">${String(ilI+1).padStart(2,'0')} · ${esc(t.g)}</span><h2>${esc(t.n)}</h2><p>${esc(t.d)}</p><div class="rw">${buka}</div><div class="ch">${ch.join('')}</div>${pr?`<div class="pr">${pr}</div>`:''}`;
+ el.innerHTML=`<span class="ey">${String(ilI+1).padStart(2,'0')} · ${esc(t.g)}</span><h2>${esc(t.n)}</h2><p>${esc(t.d)}</p><div class="rw">${buka}</div><div class="ch">${ch.join('')}</div>${pr?`<div class="pr">${pr}</div>`:''}<div class="ilA" aria-label="Aliran kerja">${(ALIR[t.n]||[]).map((x,j)=>(j?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>':'')+`<span class="${j===(bil?1:0)?'on':''}">${esc(x)}</span>`).join('')}</div>${lain?`<div class="ilO"><b>Sistem lain</b><div>${lain}</div></div>`:''}`;
 }
 function ilPeringatan(){
  const vis=[...document.querySelectorAll('#pt a.rphL')].filter(a=>!a.hidden).length;
