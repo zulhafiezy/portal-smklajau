@@ -305,12 +305,12 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .hiSn{list-style:none;margin:0;padding:0}
 .hiSn li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border-radius:12px}
 .hiSn li+li{box-shadow:0 -1px 0 var(--garis)}
-.hiSn .j{font-weight:800;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums}.hiSn .j small{display:block;font-size:11px;font-weight:600;color:var(--lemah)}
-.hiSn .i{min-width:0}.hiSn .i b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hiSn .i span{display:block;font-size:12.5px;color:var(--lemah);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hiSn .t{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.hiSn li.lalu{opacity:.5}.hiSn li.lalu .t{color:var(--lemah);padding:0}
-.hiSn li.kini{background:color-mix(in srgb,var(--ilt,#21409a) 9%,var(--kad));box-shadow:none}.hiSn li.kini+li{box-shadow:none}.hiSn li.kini .t{background:var(--ilt,var(--biru));color:#fff}
-.hiSn li.rf{background:color-mix(in srgb,#f2b632 15%,var(--kad));box-shadow:none}.hiSn li.rf+li{box-shadow:none}.hiSn li.rf .t{background:#f2b632;color:#3d2a00}
+.hiSn .hj{font-weight:800;font-size:15px;line-height:1.1;font-variant-numeric:tabular-nums}.hiSn .hj small{display:block;font-size:11px;font-weight:600;color:var(--lemah)}
+.hiSn .hm{min-width:0}.hiSn .hm b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hiSn .hm span{display:block;font-size:12.5px;color:var(--lemah);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hiSn .ht{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.hiSn li.lalu{opacity:.5}.hiSn li.lalu .ht{color:var(--lemah);padding:0}
+.hiSn li.kini{background:color-mix(in srgb,var(--ilt,#21409a) 9%,var(--kad));box-shadow:none}.hiSn li.kini+li{box-shadow:none}.hiSn li.kini .ht{background:var(--ilt,var(--biru));color:#fff}
+.hiSn li.rf{background:color-mix(in srgb,#f2b632 15%,var(--kad));box-shadow:none}.hiSn li.rf+li{box-shadow:none}.hiSn li.rf .ht{background:#f2b632;color:#3d2a00}
 .hiSn li.ksg{grid-template-columns:minmax(0,1fr);color:var(--lemah);font-size:13.5px}
 .hiNt{padding:8px 10px 6px;font-size:13px;color:var(--lemah)}.hiNt b{color:var(--teks)}
 .hiP{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.hiP select{flex:1;min-width:200px}
@@ -854,7 +854,7 @@ function lukisHari(h){
  const baris=x=>{const hariIni=!tunjukDepan,lalu=hariIni&&x.jenis==='kelas'&&x.t!=null&&x.t<=kini,on=hariIni&&x===sekarang,rf=x.jenis==='relief';
   const j=x.m!=null?jamM(x.m).split(' '):['W'+esc(x.w),''];
   const tag=on?'Sekarang':rf?'Relief':lalu?'Selesai':'';
-  return `<li class="${on?'kini':''}${rf?' rf':''}${lalu?' lalu':''}"><span class="j">${j[0]}<small>${j[1]||''}</small></span><span class="i"><b>${esc(x.s||(rf?'Relief':'Kelas'))}</b><span>${esc(x.k||'')}${x.w?' · Waktu '+esc(x.w):''}</span></span>${tag?`<span class="t">${tag}</span>`:'<span></span>'}</li>`};
+  return `<li class="${on?'kini':''}${rf?' rf':''}${lalu?' lalu':''}"><span class="hj">${j[0]}<small>${j[1]||''}</small></span><span class="hm"><b>${esc(x.s||(rf?'Relief':'Kelas'))}</b><span>${esc(x.k||'')}${x.w?' · Waktu '+esc(x.w):''}</span></span>${tag?`<span class="ht">${tag}</span>`:'<span></span>'}</li>`};
  const bilRelief=senarai.filter(x=>x.jenis==='relief').length;
  let nota='';
  const rDepan=R.find(r=>r.tarikh>tarikh&&r.items.length&&!(tunjukDepan&&r.tarikh===ndTarikh));
