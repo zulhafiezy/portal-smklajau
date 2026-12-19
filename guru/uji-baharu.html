@@ -13,12 +13,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="https://accounts.google.com/gsi/client" async></script>
-<script src="pantas.js?v=1"></script>
-<script>/* SALINAN UJIAN: data contoh sahaja, tiada sambungan ke pelayan */
+<script src="pantas.js?v=1"></script><script>/* SALINAN UJIAN: data contoh sahaja, tiada sambungan ke pelayan */
 try{localStorage.setItem('rg_token','ujian')}catch(e){}
 (function(){const M={"mula|": {"ok": true, "pengguna": {"email": "guru@contoh.test", "nama": "CIKGU CONTOH", "jawatan": "", "peranan": "guru", "status": "aktif", "jantina": "P", "icAda": false, "ic4": "", "relief": false, "reliefUrus": false, "headcount": false, "headcountUrus": false, "semakRph": false, "pantauBuku": false, "urusKeceriaan": false, "urusKantin": false, "urusAktiviti": false, "urusKarakter": false, "ic": ""}, "hadir": {"hariIni": null, "sejarah": [], "tetapan": {"radius": 86.64, "lewat": "07:30", "lat": 5.3479046, "lng": 115.2366113, "toleransi": 20, "ketepatanMaks": 300}}}, "utama|": {"ok": true, "bahagian": {"rph": {"ok": true, "ada": true, "dalamKelas": true, "minggu": {"id": "w1", "tajuk": "M01 (04.01.27 - 08.01.27)", "jenis": "rph", "minggu": 1, "mula": "2027-01-04", "akhir": "2027-01-08", "tarikhAkhir": "2027-01-10T23:59", "pautan": "https://classroom.google.com/c/x/a/w1", "k": "T", "disemak": false, "masaHantar": "", "masaPulang": "", "pautanSaya": ""}, "tertunggak": 0, "dikemas": "2026-12-17T10:43"}, "kc": {"ok": true, "peringatan": []}, "kt": {"ok": true, "peringatan": []}, "ak": {"ok": true, "peringatan": [{"jenis": "hampir", "id": "52e3b4b1d7", "tab": "saya", "teks": "OPR Kem Matematik perlu dihantar dalam 1 hari."}]}, "pp": {"ok": true, "peringatan": []}, "kr": {"ok": true, "peringatan": []}}}};window.fetch=async function(u,o){let b={};try{b=JSON.parse(o&&o.body||'{}')}catch(e){}const x=M[(b.tindakan||'')+'|'+(b.aksi||'')]||{ok:true};return {ok:true,json:async()=>JSON.parse(JSON.stringify(x)),text:async()=>JSON.stringify(x)}};})();
 </script>
-
 <style>
 :root{color-scheme:light dark;--navy:#0a1438;--biru:#21409a;--biru2:#3a5fd6;--maroon:#9f0e45;--kuning:#fef102;--hijau:#20b14a;
 --bg:light-dark(#f3f5fb,#080d20);--kad:light-dark(#fff,#111733);--kad2:light-dark(#f7f8fc,#161d3d);--teks:light-dark(#121833,#e9edfb);--lemah:light-dark(#5b6385,#9aa3c7);--garis:light-dark(#e2e6f2,#232b50);--ok:light-dark(#0e7a45,#4fd58c);--okbg:light-dark(#e5f6ec,#0f2d1d);--no:light-dark(#b3123f,#ff7d9b);--nobg:light-dark(#fdebef,#33121c);--amb:light-dark(#8a5a00,#ffcf5c);--ambbg:light-dark(#fff4da,#33280f)}
@@ -259,7 +257,7 @@ body.il-on main{max-width:1280px;margin:0 auto}
 .ilX h2{font-size:clamp(28px,3vw,40px)}
 .ilX .bk.tutup{min-height:0;padding:6px 14px;border-radius:999px;background:var(--kad2);color:var(--lemah);font-size:13px;font-weight:700}
 .pt{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-@media (max-width:980px){.ilD{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:980px){.ilD{grid-template-columns:minmax(0,1fr)}.ilH .jam{flex:1 1 100%;grid-template-columns:minmax(0,1fr) auto}.ilH .jam p{max-width:none}}
 @media (max-width:560px){.pt{grid-template-columns:none}}
 </style>
 </head>
