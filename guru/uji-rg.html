@@ -356,6 +356,7 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .dtK{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;flex-wrap:wrap}.dtK h2{margin:0}
 .dtF{display:block;width:100%;height:70vh;border:0;background:transparent}
 @media (max-width:860px){.dtK .btn{display:none}}
+body.dt-on main{padding-bottom:0}
 </style>
 </head>
 <body>
@@ -829,7 +830,7 @@ function laluan(){
  halKini=hal;
  document.querySelectorAll('.nav[data-hal]').forEach(n=>n.setAttribute('aria-current',n.dataset.hal===hal));
  if(hal!=='data')document.querySelectorAll('.nav[data-dt]').forEach(n=>n.setAttribute('aria-current','false'));
- document.body.classList.toggle('il-on',hal==='utama');
+ document.body.classList.toggle('il-on',hal==='utama');document.body.classList.toggle('dt-on',hal==='data');
  menu(false);
  if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();if(hal==='tetapan')muatTetapan();if(dt)bukaData(dt[1]);
 }
