@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="https://accounts.google.com/gsi/client" async></script>
+<script src="pantas.js?v=1"></script>
 <style>
 :root{color-scheme:light dark;--navy:#0a1438;--biru:#21409a;--biru2:#3a5fd6;--maroon:#9f0e45;--kuning:#fef102;--hijau:#20b14a;
 --bg:light-dark(#f3f5fb,#080d20);--kad:light-dark(#fff,#111733);--kad2:light-dark(#f7f8fc,#161d3d);--teks:light-dark(#121833,#e9edfb);--lemah:light-dark(#5b6385,#9aa3c7);--garis:light-dark(#e2e6f2,#232b50);--ok:light-dark(#0e7a45,#4fd58c);--okbg:light-dark(#e5f6ec,#0f2d1d);--no:light-dark(#b3123f,#ff7d9b);--nobg:light-dark(#fdebef,#33121c);--amb:light-dark(#8a5a00,#ffcf5c);--ambbg:light-dark(#fff4da,#33280f)}
@@ -452,7 +453,14 @@ async function muatUtama(){
   if(ok(b.rph)){C.set('rph',b.rph);lukisRph(b.rph)}
   [['kc',lukisKc],['kt',lukisKt],['ak',lukisAk],['pp',lukisPp],['kr',lukisKr]].forEach(([k,f])=>{if(ok(b[k])){C.set(k,b[k].peringatan||[]);f(b[k].peringatan)}});
   if(urusG&&ok(b.guru)){guru=Array.from({length:b.guru.menunggu||0},()=>({status:'menunggu'}));C.set('guru',guru);lencana()}
+  // modul yang ada peringatan: ambil data pembukaannya di latar supaya halaman itu terus terbuka
+  [['pp','peperiksaan'],['kr','karakter']].forEach(([k,t])=>{if(ok(b[k])&&(b[k].peringatan||[]).length)pratambil(t)});
  }catch(e){if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;muatUtama()}else utamaMasa=0}
+}
+function pratambil(t){
+ if(typeof Pantas==='undefined')return;
+ const kk='rg_c_pf_'+t,lalu=Number(LS.get(kk)||0);if(Date.now()-lalu<30*60e3)return;LS.set(kk,String(Date.now()));
+ api(t,{aksi:'mula',token:tok()}).then(j=>Pantas.kemas(t,j)).catch(()=>{});
 }
 async function muatGuru(){try{const r=await api('senaraiGuru',{token:tok()});guru=(r.guru||[]).map(g=>({status:g.status}));C.set('guru',guru);lencana()}catch(e){}}
 
