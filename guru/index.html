@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <style>
 :root{color-scheme:light dark;--navy:#0a1438;--biru:#21409a;--biru2:#3a5fd6;--maroon:#9f0e45;--kuning:#fef102;--hijau:#20b14a;
@@ -144,6 +146,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .simpanBar{position:sticky;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px;background:var(--kad);border:1px solid var(--garis);border-radius:16px;box-shadow:0 12px 30px #0a143826;z-index:5}
 .simpanBar span{color:var(--lemah);font-size:13px;margin-left:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+#lajuT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#lajuT th,#lajuT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left}#lajuT td.n,#lajuT th.n{text-align:right;font-variant-numeric:tabular-nums}#lajuT .lambat{color:var(--no,#b42318);font-weight:700}
 </style>
 </head>
 <body>
@@ -256,6 +259,8 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
      </div>
      <div class="simpanBar"><button class="btn b" id="tSimpan">Simpan tetapan</button><button class="btn" type="button" id="tBatal">Batal perubahan</button><span id="tNota"></span></div>
     </form>
+    <div class="kad" id="kLaju"><h3 class="kh">Kelajuan pelayan</h3><p>Purata masa pelayan menjawab setiap jenis permintaan dalam 7 hari terakhir, paling perlahan di atas. Masa ini tidak termasuk masa internet guru.</p>
+     <div id="lajuT"></div><button class="btn s" type="button" id="bLaju">Muat semula</button></div>
    </section>
    <section id="hAkaun" hidden>
     <h2>Akaun saya</h2><p class="sub">Satu akaun boleh digunakan pada <span id="maxP">2</span> peranti.</p>
@@ -408,8 +413,7 @@ function masukApp(){
  const htmlAlat=(kump.map(g=>`<div class="grp"><h3>${esc(g)}</h3><div class="tg">${TOOLS.filter(t=>t.g===g).map(t=>{const l=/^https:\/\//.test(t.u),dl=!!t.u&&!l;return `<a class="t masuk" style="animation-delay:${(i++)*45+80}ms" ${l?`href="${esc(t.u)}" target="_blank" rel="noopener"`:dl?`href="${esc(t.u)}"`:'href="#utama"'}><span class="ib" style="background:${t.c}"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span><b>${esc(t.n)}</b><small>${esc(t.d)}</small><span class="tag">${l||dl?'Buka':'Akan datang'}</span></a>`}).join('')}</div></div>`).join(''));
  if($('alat')._html!==htmlAlat){$('alat')._html=htmlAlat;$('alat').innerHTML=htmlAlat}
  ingatIc();
- if([...LULUS,...TUKAR].includes(saya.peranan)){lencana();muatGuru()}else $('bilMenunggu').hidden=true;
- muatRph();muatKc();muatKt();muatAk();muatPp();muatKr();
+ muatUtama();
  halKini='';laluan();
 }
 function ingatIc(){$('ingatIc').hidden=!saya||saya.icAda!==false}
@@ -435,6 +439,21 @@ $('bKeluar').onclick=async()=>{const b=$('bKeluar');sibuk(b,'Log keluar...');try
 
 /* senarai guru: pengurusan guru kini di Pangkalan data > Senarai guru. Di sini hanya kiraan guru menunggu kelulusan. */
 function lencana(){const n=guru.filter(g=>g.status==='menunggu').length;$('bilMenunggu').textContent=n;$('bilMenunggu').hidden=!n}
+/* laman utama: semua peringatan dalam satu permintaan ('utama'); pelayan lama: satu permintaan bagi setiap modul */
+let utamaMasa=0,utamaLama=false;
+async function muatUtama(){
+ const urusG=[...LULUS,...TUKAR].includes(saya.peranan);
+ if(urusG)lencana();else $('bilMenunggu').hidden=true;
+ if(utamaLama){if(urusG)muatGuru();muatRph();muatKc();muatKt();muatAk();muatPp();muatKr();return}
+ lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));
+ if(Date.now()-utamaMasa<5*60e3)return;utamaMasa=Date.now();
+ try{
+  const b=(await api('utama',{token:tok()})).bahagian||{},ok=x=>x&&x.ok;
+  if(ok(b.rph)){C.set('rph',b.rph);lukisRph(b.rph)}
+  [['kc',lukisKc],['kt',lukisKt],['ak',lukisAk],['pp',lukisPp],['kr',lukisKr]].forEach(([k,f])=>{if(ok(b[k])){C.set(k,b[k].peringatan||[]);f(b[k].peringatan)}});
+  if(urusG&&ok(b.guru)){guru=Array.from({length:b.guru.menunggu||0},()=>({status:'menunggu'}));C.set('guru',guru);lencana()}
+ }catch(e){if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;muatUtama()}else utamaMasa=0}
+}
 async function muatGuru(){try{const r=await api('senaraiGuru',{token:tok()});guru=(r.guru||[]).map(g=>({status:g.status}));C.set('guru',guru);lencana()}catch(e){}}
 
 /* kehadiran: clock in / out */
@@ -684,8 +703,20 @@ const TMEDAN={lewat:'tLewat',radius:'tRadius',toleransi:'tTol',ketepatanMaks:'tK
 function bacaBorang(){const o={};Object.entries(TMEDAN).forEach(([k,id])=>o[k]=k==='lewat'?$(id).value:$(id).value===''?'':Number($(id).value));return o}
 function isiBorang(t){tAsal=t;Object.entries(TMEDAN).forEach(([k,id])=>$(id).value=t[k]??'');ubahNota();lukisPetaT(true)}
 function ubahNota(){const u=tAsal&&JSON.stringify(bacaBorang())!==JSON.stringify(Object.fromEntries(Object.keys(TMEDAN).map(k=>[k,tAsal[k]])));$('tNota').textContent=u?'Ada perubahan belum disimpan':'';$('tBatal').disabled=!u}
+const LAJU_NAMA={utama:'Laman utama Ruang Guru',mula:'Buka Ruang Guru',headcount:'Headcount',peperiksaan:'Peperiksaan',karakter:'Laporan Karakter',buku:'Semakan Buku',
+ keceriaan:'Keceriaan Kelas',kantin:'Kantin',aktiviti:'Aktiviti',erph:'e-RPH',data:'Pangkalan data',prestasi:'Prestasi Guru',kelas:'Kehadiran Kelas',relief:'Jadual Relief',google:'Log masuk Google'};
+function lajuLabel(k){const [t,a]=String(k).split('.');return (LAJU_NAMA[t]||t)+(a?(a==='mula'||a==='bootstrap'?': buka halaman':': '+a):'')}
+const saat=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
+async function muatLaju(){
+ const el=$('lajuT');el.innerHTML='<p class="kosong">Memuatkan...</p>';
+ try{
+  const L=(await api('laju',{token:tok()})).laju;
+  if(!L.baris.length){el.innerHTML='<p class="kosong">Belum ada rekod. Rekod bermula selepas Kod.gs baharu dideploy.</p>';return}
+  el.innerHTML=`<table><thead><tr><th>Permintaan</th><th class="n">Bilangan</th><th class="n">Purata</th><th class="n">Paling lama</th></tr></thead><tbody>${L.baris.slice(0,25).map(r=>`<tr><td>${esc(lajuLabel(r.k))}</td><td class="n">${r.n}</td><td class="n${r.purata>=4000?' lambat':''}">${saat(r.purata)}</td><td class="n">${saat(r.maks)}</td></tr>`).join('')}</tbody></table>`;
+ }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Rekod kelajuan perlukan Kod.gs baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
+}
 async function muatTetapan(){
- $('tRalat').innerHTML='';$('fTetapan').hidden=false;
+ $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();
  const simpan=C.get('tetapan');if(simpan)isiBorang(simpan);
  try{const t=(await api('tetapan',{token:tok()})).tetapan;C.set('tetapan',t);if(!$('tNota').textContent)isiBorang(t)}
  catch(e){
@@ -716,6 +747,7 @@ async function lukisPetaT(fokus){
 }
 ['tRadius','tTol','tLat','tLng'].forEach(id=>$(id).addEventListener('input',()=>{lukisPetaT();ubahNota()}));
 ['tLewat','tKet','tPeranti'].forEach(id=>$(id).addEventListener('input',ubahNota));
+$('bLaju').onclick=()=>muatLaju();
 $('tBatal').onclick=()=>{if(tAsal)isiBorang(tAsal)};
 $('tLokasiSaya').onclick=()=>{
  const b=$('tLokasiSaya');sibuk(b,'Mengesan lokasi...');

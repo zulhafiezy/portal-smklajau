@@ -90,7 +90,7 @@ async function mula() {
   document.addEventListener('change', tukar);
   document.addEventListener('input', taip);
   try {
-    terima(await panggil('mula'));
+    terima(await Pantas.mula('aktiviti', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); tandaTab(); lukis(); }));
     const h = location.hash;
     const t = (h.match(/t=(\w+)/) || [])[1], a = (h.match(/a=(\w+)/) || [])[1], s = (h.match(/s=(\w+)/) || [])[1];
     if (t && TABS.indexOf(t) >= 0 && (urus() || TABS.indexOf(t) < 2)) S.tab = t;

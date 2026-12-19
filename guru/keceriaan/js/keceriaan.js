@@ -74,7 +74,7 @@ async function mula() {
   document.addEventListener('input', taip);
   document.addEventListener('keydown', kekunci);
   try {
-    terima(await panggil('mula'));
+    terima(await Pantas.mula('keceriaan', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); lukis(); }));
     $('#tabs').hidden = false;
     const M = S.mula, h = (location.hash.match(/m=(\d{4}-\d{2}-\d{2})/) || [])[1];
     S.pilih = (h && M.minggu.some(w => w.minggu === h)) ? h : (M.tugas || (M.saya.lihatSemua ? M.kini.minggu : (M.terakhirUmum || M.kini.minggu)));

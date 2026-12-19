@@ -111,7 +111,7 @@ async function mula() {
   $$('#tabs [data-tab]').forEach(b => b.onclick = () => pergiTab(b.dataset.tab));
   window.addEventListener('beforeunload', e => { if (adaUbah()) { e.preventDefault(); e.returnValue = ''; } });
   try {
-    terima(await panggil('mula'));
+    terima(await Pantas.mula('peperiksaan', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); lukis(); }));
     const h = bacaHash();
     if (h.p && S.mula.pp.some(p => p.id === h.p)) S.pid = h.p;
     if (h.t && !$(`[data-tab="${h.t}"]`).hidden) S.tab = h.t;

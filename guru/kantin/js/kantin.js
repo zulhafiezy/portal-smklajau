@@ -78,7 +78,7 @@ async function mula() {
   document.addEventListener('change', tukar);
   document.addEventListener('input', taip);
   try {
-    terima(await panggil('mula'));
+    terima(await Pantas.mula('kantin', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); tandaTab(); lukis(); }));
     const h = (location.hash.match(/t=(\w+)/) || [])[1];
     if (!urus()) S.tab = 'aduan';
     else if (h && TAB_URUS.indexOf(h) >= 0) S.tab = h;

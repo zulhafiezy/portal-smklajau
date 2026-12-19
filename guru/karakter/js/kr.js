@@ -120,7 +120,7 @@ async function mula() {
   try {
     const h = bacaHash(), x = tabDariHash(h);
     if (h.s) S.sesi = h.s;
-    terima(await panggil('mula'));
+    terima(await Pantas.mula('karakter', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); lukis(); }));
     S.tab = 'harian';
     if (x.t && bolehTab(x.t)) S.tab = x.t;
     if (S.tab === 'pantau') S.pv = x.v === 'senarai' ? 'senarai' : 'laksana';

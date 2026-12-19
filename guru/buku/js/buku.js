@@ -67,7 +67,7 @@ async function mula() {
   document.addEventListener('click', klik);
   document.addEventListener('change', tukar);
   try {
-    terima(await panggil('mula'));
+    terima(await Pantas.mula('buku', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); lukis(); }));
     $('#tabs').hidden = false;
     lukis();
   } catch (e) {

@@ -101,7 +101,7 @@ async function mula() {
   };
   $$('#tabs [data-tab]').forEach(b => b.onclick = () => pergiTab(b.dataset.tab));
   try {
-    terima(await panggil('mula'));
+    terima(await Pantas.mula('erph', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); lukis(); }));
     $('#tabs').hidden = false;
     lukis();
   } catch (e) {
