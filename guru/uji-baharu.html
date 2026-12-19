@@ -170,7 +170,7 @@ body.il-on{background:color-mix(in srgb,var(--ilc,#21409a) 12%,var(--bg));transi
 .ilSc svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .ilSc .w1{fill:color-mix(in srgb,var(--c) 13%,#fff)}.ilSc .w2{fill:color-mix(in srgb,var(--c) 16%,#fff7ec)}.ilSc .w3{fill:color-mix(in srgb,var(--c) 38%,#fff)}
 .ilSc .w4{fill:color-mix(in srgb,#5f9a62 85%,var(--c))}.ilSc .w4s{stroke:color-mix(in srgb,#5f9a62 85%,var(--c))}.ilSc .w5{fill:#dcc0a0}.ilSc .ik{stroke:var(--ct)}
-.ilL{position:absolute;left:12px;right:12px;bottom:12px;border-radius:15px;padding:9px 13px;text-align:left;background:rgba(255,255,255,.78);backdrop-filter:blur(10px);color:#1e1a24;border:1px solid rgba(255,255,255,.9)}
+.ilL{position:absolute;left:12px;right:12px;bottom:12px;border-radius:15px;padding:9px 13px;text-align:left;background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#1e1a24;border:1px solid rgba(255,255,255,.9)}
 .ilL b{display:flex;align-items:center;gap:8px;font-size:14px}.ilL b i{width:8px;height:8px;border-radius:50%;background:var(--ct);flex:none}.ilL small{font-size:12px;color:#5a5262}
 .ilL.ada b i{background:#c8102e}
 .ilN{font-weight:800;font-size:15px;letter-spacing:.05em;text-transform:uppercase;padding:11px 4px 3px;line-height:1.25}
@@ -216,7 +216,8 @@ body.il-on .side,body.il-on .mob{background:var(--gl);backdrop-filter:blur(16px)
 #hUtama #hari{margin:4px 0 0}
 .ilH .jam{flex:0 1 auto;grid-template-columns:auto auto;gap:6px 14px;padding:12px 14px 12px 18px;border-radius:22px;margin:0;background:var(--gl);color:var(--teks);border:1px solid var(--glb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 30px -20px rgba(30,20,50,.5)}
 .ilH .jam::after{display:none}
-.ilH .jam h3{font-size:11px;color:var(--lemah)}
+.ilH .jam h3{font-size:11px;color:var(--lemah)}.ilH .jam #jKini{color:var(--lemah);float:none;opacity:1;font-weight:600;margin-left:6px}
+body.il-on .side:not(.buka){box-shadow:none}
 .ilH .jam .bsr{font-size:17px;margin:2px 0 0}
 .ilH .jam p{color:var(--lemah);font-size:12px;max-width:260px}
 .ilH .jamB{flex-direction:row;align-items:center;gap:8px}
@@ -586,7 +587,7 @@ function lukisAlat(){
 function ilPergi(k,awal){
  const K=ilKad(),n=K.length;k=((k%n)+n)%n;ilI=k;LS.set('rg_il',String(k));
  const kurang=matchMedia('(prefers-reduced-motion: reduce)').matches;
- document.querySelectorAll('#ilSt .ilC').forEach(c=>{const d=+c.dataset.il-k,a=Math.abs(d);
+ document.querySelectorAll('#ilSt .ilC').forEach(c=>{let d=+c.dataset.il-k;if(d>n/2)d-=n;else if(d<-n/2)d+=n;const a=Math.abs(d);
   c.style.transform=`translateX(${d*62}%) scale(${(1-0.14*Math.min(a,3)).toFixed(2)})`;c.style.zIndex=20-a;c.style.opacity=a>2?0:(1-0.28*a).toFixed(2);c.style.filter=a?`blur(${(a*1.4).toFixed(1)}px)`:'';
   c.style.pointerEvents=a>2?'none':'';c.tabIndex=a?-1:0;c.setAttribute('aria-current',a?'false':'true')});
  document.querySelectorAll('#ilP button').forEach(b=>{const on=+b.dataset.ilt===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
