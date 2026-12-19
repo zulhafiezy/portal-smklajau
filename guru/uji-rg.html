@@ -20,7 +20,7 @@
 const sasaran=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+(dow>=1&&dow<=5?0:keIsnin),/petang/.test(location.search)?15:9,/petang/.test(location.search)?0:20)-8*3600e3;const beza=sasaran-sebenar();if(/isnin|petang/.test(location.search))Date.now=()=>sebenar()+beza;
 window.__HARI_UJI=new Date(sasaran+8*3600e3).toISOString().slice(0,10);})();
 
-try{localStorage.setItem('rg_token','ujian');localStorage.removeItem('rg_tur_guru@contoh.test');sessionStorage.removeItem('rg_tur_kali');localStorage.removeItem('rg_prSaya')}catch(e){}
+try{localStorage.setItem('rg_token','ujian');Object.keys(localStorage).filter(k=>/^rg_(tur_|prSaya|c_)/.test(k)).forEach(k=>localStorage.removeItem(k));sessionStorage.removeItem('rg_tur_kali');if(!/versi/.test(location.search))localStorage.setItem('rg_versi','2026.12.19.3')}catch(e){}
 (function(){const M={"mula|": {"ok": true, "pengguna": {"email": "guru@contoh.test", "nama": "CIKGU CONTOH BIN CONTOH", "jawatan": "", "peranan": "guru", "status": "aktif", "jantina": "L", "gambar": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2NmZTBmNSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNDAiIHI9IjE4IiBmaWxsPSIjZTliOThmIi8+PHBhdGggZD0iTTMyIDM2cTItMjAgMTgtMjB0MTggMjBxLTQtMTAtMTgtMTB0LTE4IDEweiIgZmlsbD0iIzJiMmY0NSIvPjxwYXRoIGQ9Ik0xOCAxMDBxNC0zMCAzMi0zMHQzMiAzMHoiIGZpbGw9IiMyMTQwOWEiLz48L3N2Zz4=", "panggilan": "", "warna": "", "icAda": false, "ic4": "", "relief": false, "reliefUrus": false, "headcount": false, "headcountUrus": false, "semakRph": false, "pantauBuku": false, "urusKeceriaan": false, "urusKantin": false, "urusAktiviti": false, "urusKarakter": false, "ic": ""}, "hadir": {"hariIni": null, "sejarah": [], "tetapan": {"radius": 86.64, "lewat": "07:30", "lat": 5.3479046, "lng": 115.2366113, "toleransi": 20, "ketepatanMaks": 300}}}, "utama|": {"ok": true, "bahagian": {"rph": {"ok": true, "ada": true, "dalamKelas": true, "minggu": {"id": "w1", "tajuk": "M01 (04.01.27 - 08.01.27)", "jenis": "rph", "minggu": 1, "mula": "2027-01-04", "akhir": "2027-01-08", "tarikhAkhir": "2027-01-10T23:59", "pautan": "https://classroom.google.com/c/x/a/w1", "k": "T", "disemak": false, "masaHantar": "", "masaPulang": "", "pautanSaya": ""}, "tertunggak": 0, "dikemas": "2026-12-17T10:43"}, "kc": {"ok": true, "peringatan": []}, "kt": {"ok": true, "peringatan": []}, "ak": {"ok": true, "peringatan": [{"jenis": "hampir", "id": "52e3b4b1d7", "tab": "saya", "teks": "OPR Kem Matematik perlu dihantar dalam 1 hari."}]}, "pp": {"ok": true, "peringatan": []}, "kr": {"ok": true, "peringatan": []}, "hari": Object.assign({"ok": true, "ada": true, "nama": "CIKGU CONTOH", "minggu": [[{"m": 420, "t": 480, "w": "1-2", "s": "MT", "k": "4 AMANAH"}, {"m": 540, "t": 600, "w": "5-6", "s": "MT", "k": "5 BESTARI"}, {"m": 660, "t": 690, "w": "8", "s": "PSV", "k": "1 CEMERLANG"}], [{"m": 450, "t": 510, "w": "2-3", "s": "MT", "k": "4 AMANAH"}], [{"m": 420, "t": 450, "w": "1", "s": "MT", "k": "5 BESTARI"}, {"m": 600, "t": 660, "w": "7-8", "s": "MT", "k": "4 AMANAH"}], [{"m": 480, "t": 540, "w": "3-4", "s": "MT", "k": "5 BESTARI"}], [{"m": 420, "t": 480, "w": "1-2", "s": "MT", "k": "4 AMANAH"}]]},{hariIni:window.__HARI_UJI,relief:[{tarikh:window.__HARI_UJI,items:[{waktu:"4",masa:"8:30-9:00",kelas:"3 DINAMIK",subjek:"Sejarah",jenis:"Relief",catatan:""}]}]})}}};M['mula|'].pengguna.tur='';
 M['utama|'].bahagian.ak={ok:true,peringatan:[{jenis:'hampir',id:'x1',tab:'saya',teks:'OPR Kem Contoh perlu dihantar dalam 2 hari.'},{jenis:'surat',id:'x2',tab:'saya',tangguh:true,teks:'Muat naik surat bagi aktiviti Hari Sukan Contoh.'},{jenis:'hrmis',id:'x3',tab:'saya',tangguh:true,sudah:true,teks:'Isi HRMIS bagi aktiviti Larian Contoh.'}]};
 M['aktiviti|peringatan']=M['utama|'].bahagian.ak;
@@ -673,7 +673,7 @@ function masukApp(){
  $('hari').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  lukisAlat();lukisPintas();
  ingatIc();
- if(perluTur())setTimeout(()=>{if(halKini==='utama'&&$('vbL').hidden)mulaTur(semakVersi);else semakVersi()},1400);else semakVersi();
+ if(perluTur())jadualTur();else semakVersi();
  muatUtama();muatPrSaya();
  halKini='';laluan();
 }
@@ -1028,7 +1028,17 @@ function turSesi(){try{return sessionStorage.getItem('rg_tur_kali')}catch(e){ret
 function perluTur(){return !!saya&&saya.tur===''&&!LS.get('rg_tur_'+saya.email)&&!turSesi()}
 function turAda(x){if(!x.el)return true;const e=document.querySelector(x.el);return !!e&&!e.closest('[hidden]')}
 const turKecil=()=>matchMedia('(max-width:860px)').matches;
+/* tunggu laman utama siap; jika nota versi sedang dibuka, mula selepas ia ditutup */
+let turMasa=0;
+function jadualTur(){
+ if(turMasa)return;turMasa=setTimeout(function cuba(){
+  if(!perluTur()||!$('tur').hidden){turMasa=0;return}
+  if(!$('vbL').hidden){turMasa=setTimeout(cuba,600);return}
+  turMasa=0;if(halKini==='utama')mulaTur(semakVersi);else semakVersi();
+ },1400);
+}
 function mulaTur(selepas){
+ if(!$('tur').hidden)return;
  turSelepas=selepas||null;turL=TUR.filter(turAda);turI=0;
  $('turJ').checked=true;$('tur').hidden=false;document.addEventListener('keydown',turKekunci);addEventListener('resize',turLetak);
  turPergi(0);

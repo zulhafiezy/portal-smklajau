@@ -657,7 +657,7 @@ function masukApp(){
  $('hari').textContent=new Date().toLocaleDateString('ms-MY',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  lukisAlat();lukisPintas();
  ingatIc();
- if(perluTur())setTimeout(()=>{if(halKini==='utama'&&$('vbL').hidden)mulaTur(semakVersi);else semakVersi()},1400);else semakVersi();
+ if(perluTur())jadualTur();else semakVersi();
  muatUtama();muatPrSaya();
  halKini='';laluan();
 }
@@ -1012,7 +1012,17 @@ function turSesi(){try{return sessionStorage.getItem('rg_tur_kali')}catch(e){ret
 function perluTur(){return !!saya&&saya.tur===''&&!LS.get('rg_tur_'+saya.email)&&!turSesi()}
 function turAda(x){if(!x.el)return true;const e=document.querySelector(x.el);return !!e&&!e.closest('[hidden]')}
 const turKecil=()=>matchMedia('(max-width:860px)').matches;
+/* tunggu laman utama siap; jika nota versi sedang dibuka, mula selepas ia ditutup */
+let turMasa=0;
+function jadualTur(){
+ if(turMasa)return;turMasa=setTimeout(function cuba(){
+  if(!perluTur()||!$('tur').hidden){turMasa=0;return}
+  if(!$('vbL').hidden){turMasa=setTimeout(cuba,600);return}
+  turMasa=0;if(halKini==='utama')mulaTur(semakVersi);else semakVersi();
+ },1400);
+}
 function mulaTur(selepas){
+ if(!$('tur').hidden)return;
  turSelepas=selepas||null;turL=TUR.filter(turAda);turI=0;
  $('turJ').checked=true;$('tur').hidden=false;document.addEventListener('keydown',turKekunci);addEventListener('resize',turLetak);
  turPergi(0);
