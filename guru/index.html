@@ -500,9 +500,9 @@ const CLIENT_ID='772270016705-otee1vcghu4sh9taifqsgmor9vabpvln.apps.googleuserco
 const DOMAIN='moe-dl.edu.my';
 const SEKOLAH={lat:5.3479046,lng:115.2366113,radius:86.64,toleransi:20,ketepatanMaks:300};   // lalai; pelayan menghantar nilai sebenar
 const TOOLS=[
+ {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
  {g:'Pengajaran',n:'Kehadiran Kelas',d:'Rekod kehadiran murid setiap kelas.',c:'#0e8a6a',u:'kelas/'},
  {g:'Pengajaran',n:'e-RPH',d:'Status hantaran RPH anda di Google Classroom. Penyemak melihat semakan dan rekod mingguan.',c:'#1d6fb8',u:'erph/'},
- {g:'Pengurusan',n:'Jadual Relief Guru',d:'Lihat jadual relief harian. Pengurus relief memilih guru tidak hadir dan menjana guru ganti.',c:'#9f0e45',u:'relief/'},
  {g:'Pengajaran',n:'Pembentukan Karakter',d:'Pembentukan Karakter Kurikulum 2027: guru mengisi laporan harian sesi pagi dengan skor murid, guru kelas menyemak tahap dan menulis ulasan.',c:'#0b7a75',u:'karakter/'},
  {g:'Pengurusan',n:'Aktiviti dan OPR',d:'Senarai aktiviti sekolah dan status OPR. Guru bertanggungjawab menghantar pautan OPR selepas aktiviti; penyelaras menyemak dan melihat ringkasan mengikut unit.',c:'#7048e8',u:'aktiviti/'},
  {g:'Pengajaran',n:'Semakan Buku',d:'Tanda murid yang sudah menghantar buku. Pentadbir melihat ringkasan semua guru.',c:'#0b7f8a',u:'buku/'},
@@ -700,7 +700,7 @@ const ALIR={'Profil saya':['Profil','Kelas','Kehadiran'],'e-RPH Genius':['Topik'
  'Pangkalan Data':['Guru','Murid','Jadual'],'Jadual Relief Guru':['Tidak hadir','Jana','Edar'],'Tempahan Amali Sains':['Pilih makmal','Tempah','Sahkan']};
 const gayaPal=n=>{const P=palet(n);return `--ac:${P[2]};--w1:${P[3]};--w2:${P[4]};--w3:${P[5]};--w4:${P[6]};--w5:${P[7]}`};
 let ilI=0,ilX0=null,ilLeret=false,ilSedia=false;
-const ilKad=()=>{const P=[{n:'Profil saya',g:'Akaun',c:PAL_PROFIL[warnaProfil()][2],u:'#akaun',d:'Gambar profil, nama panggilan, warna, No. IC dan peranti yang didaftarkan.',profil:true}];const ada=TOOLS.filter(t=>t.u),nanti=TOOLS.filter(t=>!t.u);return ada.concat(P,nanti)};
+const ilKad=()=>{const P=[{n:'Profil saya',g:'Akaun',c:PAL_PROFIL[warnaProfil()][2],u:'#akaun',d:'Gambar profil, nama panggilan, warna, No. IC dan peranti yang didaftarkan.',profil:true}];const ada=TOOLS.filter(t=>t.u),nanti=TOOLS.filter(t=>!t.u);return P.concat(ada,nanti)};
 const ilBil=t=>{const k=PER[t.n];if(!k)return 0;const el=$(PER_EL[k]);return el?[...el.querySelectorAll('a.rphL')].filter(a=>!a.hidden).length+(el.matches('a.rphL')&&!el.hidden?1:0):0};
 /* adegan berbeza bagi setiap sistem: w1 dinding, w2 terang, w3 sederhana, w4 daun, w5 lantai/meja, a = warna aksen */
 const LANTAI='<rect class="w5" y="214" width="280" height="86"/><rect y="210" width="280" height="6" fill="#000" opacity=".07"/>';
@@ -903,7 +903,7 @@ function lukisHari(h){
 setInterval(()=>{if(hariData&&halKini==='utama'&&!document.hidden)lukisHari(hariData)},60e3);
 
 /* ===== pintasan: 4 sistem yang paling kerap dibuka oleh guru ini (disimpan dalam pelayar sahaja) ===== */
-const PIN_LALAI=['Kehadiran Kelas','e-RPH','Jadual Relief Guru','Pembentukan Karakter'];
+const PIN_LALAI=['Jadual Relief Guru','Kehadiran Kelas','e-RPH','Pembentukan Karakter'];
 function gunaBaca(){try{return JSON.parse(LS.get('rg_guna')||'{}')||{}}catch(e){return {}}}
 function gunaCatat(n){const g=gunaBaca(),x=g[n]||{c:0,t:0};x.c++;x.t=Date.now();g[n]=x;LS.set('rg_guna',JSON.stringify(g))}
 function alatDariHref(h){h=String(h||'').replace(/^\.\//,'');return TOOLS.find(t=>t.u&&(h===t.u||h.startsWith(t.u)))}
