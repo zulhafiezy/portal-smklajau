@@ -390,6 +390,18 @@ body.menu-buka{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .turJ{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--lemah);margin:0 0 12px;cursor:pointer}.turJ input{width:auto;margin:0}
 .turB{display:flex;align-items:center;gap:6px}.turB .sp{flex:1}
 @media (prefers-reduced-motion:reduce){.turSp,.turK{transition:none}}
+.dlm{display:inline-flex;align-items:center;gap:7px;margin:8px 0 0;font-size:13px;font-weight:700;color:var(--lemah);background:var(--gl,var(--kad));border:1px solid var(--glb,var(--garis));padding:4px 11px;border-radius:999px}
+.dlm i{width:8px;height:8px;border-radius:50%;background:#20b14a;box-shadow:0 0 0 3px rgba(32,177,74,.18)}
+.suS{margin:22px 0 0}.suH{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}.suH h3{margin:0;font-size:16px}.suH small{font-size:12px;color:var(--lemah)}
+.suB{background:var(--kad);border:1px solid var(--garis);border-radius:20px;padding:6px 14px}
+body.il-on .suB{background:var(--gl);border-color:var(--glb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.suL{list-style:none;margin:0;padding:0}.suL li{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--garis)}.suL li:last-child{border-bottom:0}
+.suL .av{width:32px;height:32px;font-size:12px}.suT{flex:1;min-width:0;font-size:14px;line-height:1.4}.suT b{font-weight:800}.suL time{flex:none;font-size:12px;color:var(--lemah);white-space:nowrap}
+.suK{margin:10px 0;font-size:14px;color:var(--lemah)}.suN{display:block;margin:10px 2px 0;font-size:12px;color:var(--lemah)}.suN a{color:var(--biru2);font-weight:700;text-decoration:none}
+.ckL{display:flex;align-items:center;gap:9px;margin:10px 0 0;font-weight:700;font-size:14px;cursor:pointer}.ckL input{width:18px;height:18px;flex:none}.ckL small{font-weight:400;color:var(--lemah)}
+.tkAw{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#e3f5e9;color:#146c2e;vertical-align:1px}
+.tkAw.dlm2{background:var(--kad2);color:var(--lemah)}
+.umT{white-space:pre-wrap;font-size:14px;margin:4px 0 0;color:var(--teks)}
 .prS{margin:18px 0 0}.prS .prH{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px}
 .prS h3{margin:0;font-size:16px}.prS .prH small{font-size:12px;color:var(--lemah)}
 .prG{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
@@ -474,7 +486,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
   <main>
    <section id="hUtama">
     <div class="ilH"><div class="ilHi">
-    <h2 id="salam"></h2><p class="sub" id="hari"></p>
+    <h2 id="salam"></h2><p class="sub" id="hari"></p><p class="dlm" id="dlm" hidden title="Dalam talian: membuka Ruang Guru dalam 10 minit lalu"><i aria-hidden="true"></i><span></span></p>
     </div>
     <div class="jam" id="jam"><div><h3>Kehadiran hari ini <span id="jKini"></span></h3><div class="bsr" id="jStatus"><span class="sk t2" style="display:inline-block;width:190px;height:30px;vertical-align:middle"></span></div><p id="jInfo">&nbsp;</p></div>
      <div class="jamB"><button class="btn" id="jBtn" type="button" hidden></button><button class="btn s jp" id="jPeta" type="button"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Lihat peta</span></button></div>
@@ -493,6 +505,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <div class="pt" id="pt"><a class="rphL" id="rphL" href="erph/" hidden></a><div id="kcL"></div><div id="ktL"></div><div id="ppL"></div><div id="krL"></div><div id="akL"></div><div id="tkL"></div><div id="mbL"></div></div>
     </section>
     <section class="prS" id="prS" hidden aria-label="Prestasi saya"></section>
+    <section class="suS" id="suS" hidden aria-label="Aktiviti terkini"></section>
    </section>
    <section id="hTakwim" hidden>
     <h2>Takwim Sekolah</h2><p class="sub">Minggu persekolahan, cuti, peperiksaan dan acara sekolah. Kehadiran Kelas, Hari ini anda, Jadual Relief, Keceriaan Kelas dan Pembentukan Karakter mengikut takwim ini.</p>
@@ -563,6 +576,11 @@ body.dt-on main{padding-bottom:0;max-width:none}
     <div class="kad" id="kIc">
      <h3 class="kh">No. IC</h3><p>Untuk kerja rasmi sekolah. No. IC penuh hanya kelihatan kepada anda dan PK Pentadbiran; guru lain melihat 4 digit terakhir.</p>
      <div class="alat2" style="margin:8px 0 0"><input id="aIc" maxlength="14" inputmode="numeric" autocomplete="off" placeholder="cth. 850101-12-5678" aria-label="No. IC" style="flex:1;min-width:200px"><button class="btn b" type="button" id="aIcSimpan">Simpan</button></div>
+    </div>
+    <div class="kad" id="kSuapan">
+     <h3 class="kh">Aktiviti terkini</h3><p>Laman utama Ruang Guru menunjukkan tindakan yang selesai, seperti OPR dan laporan yang dihantar, bersama nama guru. Markah, nama murid dan prestasi tidak dipapar.</p>
+     <label class="ckL"><input type="checkbox" id="aSuapan"> Papar nama saya dalam Aktiviti terkini</label>
+     <label class="ckL" id="aSuapanSkL" hidden><input type="checkbox" id="aSuapanSk"> Hidupkan Aktiviti terkini untuk semua guru <small>(PK Pentadbiran)</small></label>
     </div>
     <div class="kad" id="kTur">
      <h3 class="kh">Lawatan Ruang Guru</h3><p>Lihat semula pengenalan ringkas bahagian-bahagian Ruang Guru.</p>
@@ -926,11 +944,13 @@ async function muatUtama(){
  const urusG=[...LULUS,...TUKAR].includes(saya.peranan);
  if(urusG)lencana();else $('bilMenunggu').hidden=true;
  if(utamaLama){if(urusG)muatGuru();muatRph();muatKc();muatKt();muatAk();muatPp();muatKr();return}
- lukisHari(C.get('hari'));lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));lukisTk(C.get('tk'));lukisMb(C.get('mb'));
+ lukisDalam(C.get('dalam'));lukisSuapan(C.get('suapan'));lukisHari(C.get('hari'));lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));lukisTk(C.get('tk'));lukisMb(C.get('mb'));
  if(Date.now()-utamaMasa<5*60e3)return;utamaMasa=Date.now();
  try{
   const b=(await api('utama',{token:tok(),namaJadual:LS.get('rg_namaJadual')||''})).bahagian||{},ok=x=>x&&x.ok;
   if(ok(b.hari)){C.set('hari',b.hari);lukisHari(b.hari)}
+  if(ok(b.dalam)){const d=Object.assign({},b.dalam,{t:Date.now()});dtkMasa=Date.now();C.set('dalam',d);lukisDalam(d)}
+  if(ok(b.suapan)){C.set('suapan',b.suapan);lukisSuapan(b.suapan);lukisSuapanTetapan()}
   if(ok(b.rph)){C.set('rph',b.rph);lukisRph(b.rph)}
   [['kc',lukisKc],['kt',lukisKt],['ak',lukisAk],['pp',lukisPp],['kr',lukisKr],['tk',lukisTk],['mb',lukisMb]].forEach(([k,f])=>{if(ok(b[k])){C.set(k,b[k].peringatan||[]);f(b[k].peringatan)}});
   if(urusG&&ok(b.guru)){guru=Array.from({length:b.guru.menunggu||0},()=>({status:'menunggu'}));C.set('guru',guru);lencana()}
@@ -938,6 +958,54 @@ async function muatUtama(){
   [['pp','peperiksaan'],['kr','karakter'],['kc','keceriaan'],['kt','kantin'],['ak','aktiviti']].forEach(([k,t])=>{if(ok(b[k])&&(b[k].peringatan||[]).length)pratambil(t)});
  }catch(e){if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;muatUtama()}else utamaMasa=0}
 }
+
+/* ===== Dalam talian (bilangan sahaja) dan Aktiviti terkini ===== */
+let dtkMasa=0,dtkMati=false;
+function lukisDalam(d){
+ const el=$('dlm');if(!el)return;
+ if(!d||typeof d.dalam!=='number'||(d.t&&Date.now()-d.t>15*60e3)){el.hidden=true;return}
+ el.querySelector('span').textContent=d.dalam+' guru dalam talian · '+d.hariIni+' aktif hari ini';el.hidden=false;
+}
+async function detak(){
+ if(dtkMati||!saya||!tok()||document.hidden)return;
+ if(Date.now()-dtkMasa<4.5*60e3)return;dtkMasa=Date.now();
+ try{const r=await api('detak',{token:tok()});if(r.dalam){const d=Object.assign({},r.dalam,{t:Date.now()});C.set('dalam',d);lukisDalam(d)}}
+ catch(e){if(e.kod==='tiada_tindakan')dtkMati=true}
+}
+setInterval(detak,60e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)detak()});
+const suWarna=x=>{const w=PAL_PROFIL[x.warna]?x.warna:x.jantina==='L'?'laut':x.jantina==='P'?'mawar':'sekolah';return PAL_PROFIL[w][2]};
+const suInisial=n=>String(n||'?').replace(/^(cikgu|cg|pn|puan|en|encik|tn|tuan|dr|hj|haji|hjh|hajah|ustaz|ustazah)\.?\s+/i,'').split(/\s+/).filter(w=>w&&!KECIL_NAMA.test(w)).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+function suMasa(m){
+ const hari=new Date(Date.now()+8*3600e3).toISOString().slice(0,10),t=String(m||'').slice(0,10),j=String(m||'').slice(11,16);
+ if(!j)return '';const [h,mm]=j.split(':').map(Number),jam=(h>12?h-12:h||12)+':'+String(mm).padStart(2,'0')+(h>=12?' ptg':' pg');
+ return t===hari?jam:'Semalam '+jam;
+}
+function lukisSuapan(s){
+ const el=$('suS');if(!el)return;
+ if(!s||(s.mati&&!s.boleh)){el.hidden=true;el.innerHTML='';return}
+ let h='<div class="suH"><h3>Aktiviti terkini</h3><small>Hari ini dan semalam</small></div><div class="suB">';
+ if(s.mati)h+='<p class="suK">Aktiviti terkini dimatikan untuk semua guru. Anda boleh menghidupkannya semula di <a href="#akaun">Akaun saya</a>.</p>';
+ else if(!(s.item||[]).length)h+='<p class="suK">Belum ada aktiviti hari ini. Apabila guru menghantar OPR, laporan Pembentukan Karakter atau menyemak buku, ia dipapar di sini.</p>';
+ else h+='<ul class="suL">'+s.item.map(x=>`<li><span class="av" style="--pac:${suWarna(x)}" aria-hidden="true">${esc(suInisial(x.nama))}</span><span class="suT"><b>${esc(x.saya?'Anda':x.nama)}</b> ${esc(x.teks)}</span><time>${esc(suMasa(x.masa))}</time></li>`).join('')+'</ul>';
+ h+='</div>';
+ if(!s.mati)h+=`<small class="suN">${saya&&saya.suapan===false?'Nama anda tidak dipapar di sini.':'Nama anda dipapar di sini apabila anda menyelesaikan tindakan ini.'} <a href="#akaun">Tukar di Akaun saya</a></small>`;
+ el.innerHTML=h;el.hidden=false;
+}
+function lukisSuapanTetapan(){
+ const a=$('aSuapan');if(!a||!saya)return;
+ a.checked=saya.suapan!==false;
+ const boleh=LULUS.includes(saya.peranan),s=C.get('suapan');
+ $('aSuapanSkL').hidden=!boleh;$('aSuapanSk').checked=!(s&&s.mati);
+}
+$('aSuapan').addEventListener('change',async e=>{const t=e.target;t.disabled=true;
+ try{const r=await api('suapanSaya',{token:tok(),papar:t.checked});saya=r.pengguna;C.set('saya',saya);utamaMasa=0;toast(t.checked?'Nama anda akan dipapar dalam Aktiviti terkini':'Nama anda tidak dipapar lagi dalam Aktiviti terkini','ok')}
+ catch(err){t.checked=!t.checked;toast(err.kod==='tiada_tindakan'?'Pelayan portal belum dikemas kini untuk tetapan ini.':err.message,'no')}
+ finally{t.disabled=false}});
+$('aSuapanSk').addEventListener('change',async e=>{const t=e.target;t.disabled=true;
+ try{const r=await api('suapanSekolah',{token:tok(),mati:!t.checked});C.set('suapan',r.suapan);lukisSuapan(r.suapan);toast(t.checked?'Aktiviti terkini dihidupkan untuk semua guru':'Aktiviti terkini dimatikan untuk semua guru','ok')}
+ catch(err){t.checked=!t.checked;toast(err.kod==='tiada_tindakan'?'Pelayan portal belum dikemas kini untuk tetapan ini.':err.message,'no')}
+ finally{t.disabled=false}});
 
 /* ===== Hari ini anda: kelas sekarang, seterusnya dan relief (daripada jadual waktu dan relief yang diterbitkan) ===== */
 const HARI_NAMA=['Isnin','Selasa','Rabu','Khamis','Jumaat'];
@@ -1026,8 +1094,11 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.19.4',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.19.4',t:'19 Disember 2026',l:[
+const VERSI='2026.12.19.5',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.19.5',t:'19 Disember 2026',l:[
+ 'Laman utama menunjukkan bilangan guru dalam talian dan aktif hari ini (bilangan sahaja, tanpa nama).',
+ 'Aktiviti terkini di laman utama: OPR, laporan Pembentukan Karakter, semakan buku, markah peperiksaan yang lengkap dan aktiviti baharu. Anda boleh menyorok nama anda di Akaun saya.',
+ 'Takwim Sekolah: tab Pengumuman baharu. Acara dan pengumuman boleh ditanda untuk dipapar di laman awam sekolah.']},{v:'2026.12.19.4',t:'19 Disember 2026',l:[
  'Takwim Sekolah baharu dalam menu: penggal, minggu persekolahan, cuti, peperiksaan dan acara. Takwim 2027 sudah diisi; PK menyemak dan mengesahkannya.',
  'Kehadiran Kelas, Hari ini anda, Jadual Relief, Keceriaan Kelas dan Pembentukan Karakter kini mengikut cuti dan minggu dalam Takwim Sekolah.',
  'Maklum balas dalam menu: hantar cadangan, masalah atau ralat sistem, dengan tangkapan skrin. PK, Pengetua dan super admin menjawab.',
@@ -1061,7 +1132,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vbL').hidden)tutupBaharu
 const TKJ={penggal:'Penggal persekolahan',cuti_sekolah:'Cuti sekolah',cuti_umum:'Cuti umum',peperiksaan:'Peperiksaan',acara:'Acara sekolah',tiada_sesi:'Tiada sesi'};
 const TKW={penggal:'tkP',cuti_sekolah:'tkC',cuti_umum:'tkC',peperiksaan:'tkU',acara:'tkA',tiada_sesi:'tkT'};
 const BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
-let TKD=null,tkPapar=LS.get('rg_tkPapar')||'bulan',tkBulan='',tkPilih='',tkBorang=null,tkSibuk=false;
+let TKD=null,tkPapar=LS.get('rg_tkPapar')||'bulan',tkBulan='',tkPilih='',tkBorang=null,tkSibuk=false,tkUm=null;
 const tkTgl=t=>{const [y,m,d]=t.split('-').map(Number);return d+' '+BLN[m-1].slice(0,3)+' '+y};
 const tkJulat=(a,b)=>!b||a===b?tkTgl(a):(a.slice(0,7)===b.slice(0,7)?Number(a.slice(8))+' hingga '+tkTgl(b):tkTgl(a)+' hingga '+tkTgl(b));
 const tkTambah=(t,n)=>{const d=new Date(t+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -1082,9 +1153,10 @@ function lukisTakwim(){
  if(!tkBulan||tkBulan.slice(0,4)!==D.tahun)tkBulan=D.hari.slice(0,4)===D.tahun?D.hari.slice(0,7):D.tahun+'-01';
  const hi=D.hariIni||{};
  let h=`<div class="tkBar"><select id="tkTahun" aria-label="Tahun">${D.tahunList.map(y=>`<option${y===D.tahun?' selected':''}>${y}</option>`).join('')}</select>
-  <div class="seg" role="group" aria-label="Paparan"><button type="button" data-tk="bulan" aria-pressed="${tkPapar==='bulan'}">Bulan</button><button type="button" data-tk="senarai" aria-pressed="${tkPapar==='senarai'}">Senarai</button></div>
-  <span class="tkKini">${hi.minggu?`Hari ini: <b>Minggu ${hi.minggu}</b>`:hi.cuti?`Hari ini: <b>${esc(hi.cuti)}</b>`:''}</span>${u?'<button class="btn b s" type="button" data-tk="tambah">Tambah tarikh</button>':''}</div>`;
+  <div class="seg" role="group" aria-label="Paparan"><button type="button" data-tk="bulan" aria-pressed="${tkPapar==='bulan'}">Bulan</button><button type="button" data-tk="senarai" aria-pressed="${tkPapar==='senarai'}">Senarai</button><button type="button" data-tk="umum" aria-pressed="${tkPapar==='umum'}">Pengumuman</button></div>
+  <span class="tkKini">${hi.minggu?`Hari ini: <b>Minggu ${hi.minggu}</b>`:hi.cuti?`Hari ini: <b>${esc(hi.cuti)}</b>`:''}</span>${u?(tkPapar==='umum'?'<button class="btn b s" type="button" data-tk="umTambah">Tambah pengumuman</button>':'<button class="btn b s" type="button" data-tk="tambah">Tambah tarikh</button>'):''}</div>`;
  if(u&&D.semak)h+=htmlTkSemak(D.semak);
+ if(tkPapar==='umum'){h+=htmlTkUmum();el.innerHTML=h;return}
  if(tkBorang)h+=htmlTkBorang();
  if(!D.item.length)h+=`<div class="kad"><p style="margin:0">Takwim ${esc(D.tahun)} belum diisi.${u?' Tekan Tambah tarikh untuk mula dengan penggal persekolahan.':''}</p></div>`;
  else h+=tkPapar==='senarai'?htmlTkSenarai():htmlTkBulan();
@@ -1107,11 +1179,12 @@ function htmlTkBorang(){
   <label>Tarikh mula<input type="date" data-tkf="mula" value="${esc(f.mula)}"></label>
   <label>Tarikh tamat<input type="date" data-tkf="tamat" value="${esc(f.tamat)}" min="${esc(f.mula)}"></label>
   <label class="lb2">Catatan (pilihan)<input data-tkf="catatan" maxlength="200" value="${esc(f.catatan)}"></label></div>
+  ${f.jenis==='acara'||f.jenis==='tiada_sesi'?`<label class="ckL"><input type="checkbox" data-tkf="awam"${f.awam?' checked':''}> Papar di laman awam sekolah <small>(penggal, cuti dan peperiksaan sentiasa dipapar)</small></label>`:''}
   <p class="tkTip">${f.jenis==='penggal'?'Penggal persekolahan: mula pada hari Isnin minggu pertama dan tamat pada hari Jumaat minggu terakhir. Nombor minggu dikira daripada penggal.':f.jenis==='peperiksaan'?'Hari peperiksaan masih hari persekolahan. Pembentukan Karakter tidak memberi tugasan pada hari ini.':f.jenis==='acara'?'Acara sekolah tidak menukar hari persekolahan. Pilih Tiada sesi jika tiada kelas pada hari itu.':'Hari ini dikira bukan hari persekolahan dalam Kehadiran Kelas, Hari ini anda, Jadual Relief dan Pembentukan Karakter.'}</p>
   <div class="alat2"><button class="btn b" type="button" data-tk="simpan">Simpan</button><button class="btn" type="button" data-tk="batal">Batal</button></div></div>`;
 }
 function htmlTkBaris(x,u){
- return `<li class="tkR"><i class="${TKW[x.jenis]}"></i><span class="tkRt"><b>${esc(x.tajuk.replace(/^'/,''))}</b><small>${esc(tkJulat(x.mula,x.tamat))} · ${esc(TKJ[x.jenis])}${x.catatan?' · '+esc(x.catatan.replace(/^'/,'')):''}</small></span>${u?`<span class="tkRb"><button class="btn s" type="button" data-tk="ubah" data-id="${esc(x.id)}">Ubah</button><button class="btn s no" type="button" data-tk="padam" data-id="${esc(x.id)}">Padam</button></span>`:''}</li>`;
+ return `<li class="tkR"><i class="${TKW[x.jenis]}"></i><span class="tkRt"><b>${esc(x.tajuk.replace(/^'/,''))}</b><small>${esc(tkJulat(x.mula,x.tamat))} · ${esc(TKJ[x.jenis])}${x.catatan?' · '+esc(x.catatan.replace(/^'/,'')):''}${(x.jenis==='acara'||x.jenis==='tiada_sesi')&&x.awam?'<span class="tkAw">Laman awam</span>':''}</small></span>${u?`<span class="tkRb"><button class="btn s" type="button" data-tk="ubah" data-id="${esc(x.id)}">Ubah</button><button class="btn s no" type="button" data-tk="padam" data-id="${esc(x.id)}">Padam</button></span>`:''}</li>`;
 }
 function htmlTkSenarai(){
  const D=TKD,u=D.saya.urus,ikut={};
@@ -1137,30 +1210,58 @@ function htmlTkBulan(){
 }
 async function tkHantar(btn,aksi,data,mesej){
  if(tkSibuk)return;tkSibuk=true;if(btn)btn.disabled=true;
- try{const r=await api('takwim',Object.assign({aksi,token:tok(),tahun:TKD.tahun},data));TKD=r;C.set('tk_mula',null);if(aksi!=='mula')tkBorang=null;lukisTakwim();if(mesej)toast(mesej,'ok');utamaMasa=0}
+ try{const r=await api('takwim',Object.assign({aksi,token:tok(),tahun:TKD.tahun},data));TKD=r;C.set('tk_mula',null);if(aksi!=='mula'){tkBorang=null;tkUm=null}lukisTakwim();if(mesej)toast(mesej,'ok');utamaMasa=0}
  catch(e){toast(e.message,'no');if(btn)btn.disabled=false}
  finally{tkSibuk=false}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-tk]');if(!b||!$('tkIsi')||!$('tkIsi').contains(b))return;
  const x=b.dataset.tk;
- if(x==='bulan'||x==='senarai'){tkPapar=x;LS.set('rg_tkPapar',x);lukisTakwim()}
+ if(x==='bulan'||x==='senarai'||x==='umum'){tkPapar=x;if(x!=='umum')LS.set('rg_tkPapar',x);lukisTakwim()}
+ else if(x==='umTambah'){tkUm={tajuk:'',teks:'',mula:TKD.hari,tamat:'',awam:true};lukisTakwim();const f=$('umF');if(f){f.scrollIntoView({block:'center'});const i=f.querySelector('[data-umf=tajuk]');if(i)i.focus()}}
+ else if(x==='umUbah'){const it=(TKD.umum||[]).find(i=>i.id===b.dataset.id);if(!it)return;tkUm={id:it.id,tajuk:it.tajuk,teks:it.teks,mula:it.mula,tamat:it.tamat,awam:it.awam};lukisTakwim();const f=$('umF');if(f)f.scrollIntoView({block:'center'})}
+ else if(x==='umBatal'){tkUm=null;lukisTakwim()}
+ else if(x==='umSimpan'){const f=tkUm;if(!f.tajuk.trim())return void toast('Isi tajuk pengumuman','no');if(f.tamat&&f.tamat<f.mula)return void toast('Tarikh tamat sebelum tarikh papar','no');
+  tkHantar(b,'umumSimpan',{umum:{id:f.id||'',tajuk:f.tajuk,teks:f.teks,mula:f.mula,tamat:f.tamat,awam:!!f.awam}},f.id?'Pengumuman dikemas kini':'Pengumuman ditambah')}
+ else if(x==='umPadam'){const it=(TKD.umum||[]).find(i=>i.id===b.dataset.id);if(!it||!confirm('Padam pengumuman "'+it.tajuk+'"?'))return;tkHantar(b,'umumPadam',{id:it.id},'Pengumuman dipadam')}
  else if(x==='bln'){const [y,m]=tkBulan.split('-').map(Number),d=new Date(Date.UTC(y,m-1+Number(b.dataset.d),1));tkBulan=d.toISOString().slice(0,7);tkPilih='';lukisTakwim()}
  else if(x==='hari'){tkPilih=tkPilih===b.dataset.t?'':b.dataset.t;lukisTakwim()}
  else if(x==='tambah'){tkBorang={jenis:'cuti_umum',tajuk:'',mula:tkPilih||'',tamat:tkPilih||'',catatan:''};lukisTakwim();const f=$('tkF');if(f){f.scrollIntoView({block:'center'});const i=f.querySelector('[data-tkf=tajuk]');if(i)i.focus()}}
- else if(x==='ubah'){const it=TKD.item.find(i=>i.id===b.dataset.id);if(!it)return;tkBorang={id:it.id,jenis:it.jenis,tajuk:it.tajuk.replace(/^'/,''),mula:it.mula,tamat:it.tamat,catatan:it.catatan.replace(/^'/,'')};lukisTakwim();const f=$('tkF');if(f)f.scrollIntoView({block:'center'})}
+ else if(x==='ubah'){const it=TKD.item.find(i=>i.id===b.dataset.id);if(!it)return;tkBorang={id:it.id,jenis:it.jenis,tajuk:it.tajuk.replace(/^'/,''),mula:it.mula,tamat:it.tamat,catatan:it.catatan.replace(/^'/,''),awam:!!it.awam&&(it.jenis==='acara'||it.jenis==='tiada_sesi')};lukisTakwim();const f=$('tkF');if(f)f.scrollIntoView({block:'center'})}
  else if(x==='batal'){tkBorang=null;lukisTakwim()}
  else if(x==='simpan'){const f=tkBorang;if(!f.tajuk.trim())return void toast('Isi tajuk','no');if(!f.mula)return void toast('Pilih tarikh mula','no');
-  tkHantar(b,'simpan',{item:{id:f.id||'',jenis:f.jenis,tajuk:f.tajuk,mula:f.mula,tamat:f.tamat||f.mula,catatan:f.catatan}},f.id?'Tarikh dikemas kini':'Tarikh ditambah')}
+  tkHantar(b,'simpan',{item:{id:f.id||'',jenis:f.jenis,tajuk:f.tajuk,mula:f.mula,tamat:f.tamat||f.mula,catatan:f.catatan,awam:!!f.awam}},f.id?'Tarikh dikemas kini':'Tarikh ditambah')}
  else if(x==='padam'){const it=TKD.item.find(i=>i.id===b.dataset.id);if(!it||!confirm('Padam "'+it.tajuk.replace(/^'/,'')+'" daripada takwim?'))return;tkHantar(b,'padam',{id:it.id},'Tarikh dipadam')}
  else if(x==='tiada')tkHantar(b,'semak',{bahagian:b.dataset.b,tiada:b.dataset.v==='1'},b.dataset.v==='1'?'Ditanda tiada':'Tanda tiada dibatalkan');
  else if(x==='sahkan'){if(!confirm('Sahkan takwim '+TKD.tahun+'? Pastikan tarikh penggal, cuti dan peperiksaan sudah betul.'))return;tkHantar(b,'sahkan',{},'Takwim '+TKD.tahun+' disahkan')}
 });
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.tkf||!tkBorang)return;tkBorang[t.dataset.tkf]=t.value;
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.umf&&tkUm){tkUm[t.dataset.umf]=t.type==='checkbox'?t.checked:t.value;return}
+ if(!t.dataset||!t.dataset.tkf||!tkBorang)return;tkBorang[t.dataset.tkf]=t.type==='checkbox'?t.checked:t.value;
  if(t.dataset.tkf==='mula'){const m=document.querySelector('[data-tkf=tamat]');if(m){m.min=t.value;if(!tkBorang.tamat||tkBorang.tamat<t.value){tkBorang.tamat=t.value;m.value=t.value}}}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.id==='tkTahun'){TKD=Object.assign({},TKD,{tahun:t.value});tkBulan='';tkPilih='';muatTakwim(t.value);return}
  if(t.dataset&&t.dataset.tkf==='jenis'&&tkBorang){tkBorang.jenis=t.value;const tip=document.querySelector('#tkF .tkTip');lukisTakwim()}});
+/* pengumuman: pengurus takwim menulis; yang ditanda awam dipapar di laman utama awam sekolah */
+function htmlTkUmum(){
+ const D=TKD,u=D.saya&&D.saya.urus;
+ if(!Array.isArray(D.umum))return '<div class="msg amb">Pelayan portal belum dikemas kini untuk Pengumuman. Tampal Takwim.gs dan Code baharu dalam Apps Script, kemudian deploy versi baharu.</div>';
+ let h='';
+ if(u&&tkUm){const f=tkUm;h+=`<div class="kad tkF" id="umF"><h3 class="kh">${f.id?'Ubah pengumuman':'Tambah pengumuman'}</h3>
+  <div class="tkFg"><label class="lb2">Tajuk<input data-umf="tajuk" maxlength="120" value="${esc(f.tajuk)}" placeholder="Contoh: Pendaftaran murid Tingkatan 1"></label>
+  <label class="lb2">Butiran (pilihan)<textarea data-umf="teks" rows="4" maxlength="1000">${esc(f.teks)}</textarea></label>
+  <label>Papar mulai<input type="date" data-umf="mula" value="${esc(f.mula)}"></label>
+  <label>Tamat (pilihan)<input type="date" data-umf="tamat" value="${esc(f.tamat)}"></label></div>
+  <label class="ckL"><input type="checkbox" data-umf="awam"${f.awam?' checked':''}> Papar di laman awam sekolah <small>(tanpa tanda, guru sahaja yang melihat)</small></label>
+  <p class="tkTip">Pengumuman disembunyikan selepas tarikh tamat. Jangan masukkan nama murid atau maklumat peribadi dalam pengumuman awam.</p>
+  <div class="alat2"><button class="btn b" type="button" data-tk="umSimpan">Simpan</button><button class="btn" type="button" data-tk="umBatal">Batal</button></div></div>`}
+ const L=D.umum;
+ if(!L.length)return h+`<div class="kad"><p style="margin:0">Tiada pengumuman.${u?' Tekan Tambah pengumuman untuk menulis yang pertama.':''}</p></div>`;
+ const tamat=x=>x.tamat&&x.tamat<D.hari,akan=x=>x.mula>D.hari;
+ h+=`<div class="kad tkS"><ul class="tkL">${L.map(x=>`<li class="tkR" style="align-items:flex-start"><span class="tkRt"><b>${esc(x.tajuk)}${u?(x.awam?'<span class="tkAw">Laman awam</span>':'<span class="tkAw dlm2">Guru sahaja</span>'):''}</b>
+  <small>${tamat(x)?'Sudah tamat · ':akan(x)?'Akan dipapar · ':''}${esc(tkTgl(x.mula))}${x.tamat?' hingga '+esc(tkTgl(x.tamat)):''}</small>${x.teks?`<p class="umT">${esc(x.teks)}</p>`:''}</span>
+  ${u?`<span class="tkRb"><button class="btn s" type="button" data-tk="umUbah" data-id="${esc(x.id)}">Ubah</button><button class="btn s no" type="button" data-tk="umPadam" data-id="${esc(x.id)}">Padam</button></span>`:''}</li>`).join('')}</ul></div>`;
+ return h;
+}
 /* peringatan takwim (pengurus takwim) */
 function lukisTk(L){
  const el=$('tkL');if(!el)return;
@@ -1743,7 +1844,7 @@ $('aFail').onchange=async e=>{
 };
 $('aGbBuang').onclick=async()=>{const b=$('aGbBuang');sibuk(b);try{const r=await api('gambarSaya',{token:tok(),buang:true});selepasProfil(r.pengguna);toast('Gambar dibuang','ok')}catch(e){toast(e.message,'no')}finally{siap(b)}};
 async function muatAkaun(){
- lukisGaya();
+ lukisGaya();lukisSuapanTetapan();
  if(document.activeElement!==$('aNama'))$('aNama').value=saya.nama||'';$('aJan').value=saya.jantina||'';
  if(document.activeElement!==$('aIc'))$('aIc').value=saya.ic||'';
  muatNamaRasmi();
