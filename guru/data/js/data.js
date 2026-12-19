@@ -17,11 +17,17 @@ const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const token = (() => { try { return localStorage.getItem('rg_token') || ''; } catch (e) { return ''; } })();
 
-const S = { mula: null, tab: '', guru: null, murid: null, jd: null, M: null, pg: null, pm: null, cariG: '', cariM: '', kelasM: '', jMod: 'kelas', jPilih: '', up: { f: {}, hasil: null, ralat: '' }, sibuk: false };
+/* Dalam Ruang Guru: laman ini dibuka dalam bingkai (?dalam=1). Kepala, tab dan kaki disorok; Ruang Guru memilih tab. */
+const DALAM = /[?&]dalam=1/.test(location.search) && window.top !== window.self;
+if (DALAM) document.documentElement.classList.add('dalam');
+const S = { mula: null, tab: '', gMod: 'senarai', guru: null, murid: null, jd: null, M: null, pg: null, pm: null, cariG: '', cariM: '', kelasM: '', jMod: 'kelas', jPilih: '', up: { f: {}, hasil: null, ralat: '' }, sibuk: false };
 window.__data = S;
 
 /* ---------- pelayan ---------- */
-function keRuangGuru() { try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {} location.replace('../'); }
+function keRuangGuru() {
+  if (DALAM) { try { window.top.location.replace(new URL('../', location.href).href); } catch (e) {} return; }
+  try { sessionStorage.setItem('rg_balik', location.href); } catch (e) {} location.replace('../');
+}
 async function panggil(aksi, data, tindakan) {
   const r = await fetch(API_URL, {
     method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -143,7 +149,16 @@ function bukaPanel(html, ikat) {
 }
 
 /* ================= Senarai guru (juga pengurusan akaun guru, dahulu Urus guru) ================= */
-const PERANAN = { guru: 'Guru', penyemak_rph: 'Penyemak e-RPH', pk: 'Penolong Kanan', pk_pentadbiran: 'PK Pentadbiran', pengetua: 'Pengetua', admin: 'Super admin' };
+const PERANAN = { guru: 'Guru', penyemak_rph: 'Penyemak e-RPH', pk_hem: 'PK HEM', pk_koku: 'PK Kokurikulum', pk_ppki: 'PK PPKI', pk: 'Penolong Kanan (pilih jenis)', pk_pentadbiran: 'PK Pentadbiran', pengetua: 'Pengetua', admin: 'Super admin' };
+/* urutan peranan dalam jadual Akses */
+const SUSUN_PERANAN = ['pengetua', 'pk_pentadbiran', 'pk_hem', 'pk_koku', 'pk_ppki', 'pk', 'penyemak_rph', 'guru', 'admin'];
+/* lalai setiap suis mengikut peranan (salinan SUIS dalam Kod.gs): untuk menandakan suis yang ditetapkan khas */
+const PK4 = ['pk', 'pk_hem', 'pk_koku', 'pk_ppki', 'pk_pentadbiran'];
+const LALAI = { relief: ['pk_pentadbiran'], headcount: ['pk_pentadbiran'], semakRph: PK4.concat(['pengetua', 'penyemak_rph']), pantauBuku: PK4.concat(['pengetua']),
+  urusKeceriaan: ['pk', 'pk_hem', 'pk_pentadbiran', 'pengetua'], urusKantin: ['pk', 'pk_hem', 'pk_pentadbiran', 'pengetua'],
+  urusAktiviti: ['pk', 'pk_koku', 'pk_pentadbiran', 'pengetua'], urusKarakter: ['pk', 'pk_hem', 'pk_pentadbiran', 'pengetua'] };
+const SUIS_PENDEK = { relief: 'Relief', headcount: 'Headcount', semakRph: 'Semak RPH', pantauBuku: 'Pantau buku', urusKeceriaan: 'Keceriaan', urusKantin: 'Kantin', urusAktiviti: 'Aktiviti', urusKarakter: 'Karakter' };
+const namaPeranan = p => PERANAN[p] || p || '';
 /* suis akses: [kunci, label, penerangan]. Super admin sentiasa hidup; suis PK Pentadbiran hanya diubah oleh super admin. */
 const SUIS = [['relief', 'Urus relief', 'Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat.'],
   ['headcount', 'Urus headcount', 'Benarkan guru ini mengurus headcount: tetapan, kunci lajur dan mengisi semua kelas.'],
@@ -184,20 +199,23 @@ function lukisGuru() {
     .map(([k, label, st]) => [k, label, d.guru.filter(g => st.includes(g.status) && sah(g))]);
   const menunggu = d.guru.filter(g => g.status === 'menunggu' && sah(g));
   const lajurAkaun = akaunL;
-  const baris = g => `<tr class="${g.diri ? 'diri' : ''}"><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}${g.status === 'digantung' || g.status === 'ditolak' ? ` <span class="pill no">${esc(STATUS[g.status])}</span>` : ''}</td><td>${esc(g.jawatan)}</td>` +
-    (lajurAkaun ? `<td>${esc(PERANAN[g.peranan] || g.peranan || '')}</td>` : '') + `<td>${esc(JAN[g.jantina] || '')}</td>` +
+  const bolehBuka = g => urus || (d.peranan && g.status === 'aktif' && !g.diri);
+  const baris = g => `<tr class="${g.diri ? 'diri' : ''}${bolehBuka(g) ? ' klik' : ''}"${bolehBuka(g) ? ` data-urus="${esc(g.email)}" tabindex="0" title="Tekan untuk melihat dan mengubah butiran ${esc(g.nama)}"` : ''}><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}${g.status === 'digantung' || g.status === 'ditolak' ? ` <span class="pill no">${esc(STATUS[g.status])}</span>` : ''}${bolehBuka(g) ? '<span class="cv" aria-hidden="true">&rsaquo;</span>' : ''}</td><td>${g.jawatan ? esc(g.jawatan) : `<span class="lemah">${esc(namaPeranan(g.peranan))}</span>`}</td>` +
+    (lajurAkaun ? `<td>${esc(namaPeranan(g.peranan))}</td>` : '') + `<td>${esc(JAN[g.jantina] || '')}</td>` +
     `<td>${g.namaJadual ? esc(g.namaJadual) : (g.cadangan ? `<span class="tanda" title="Cadangan, belum disahkan">${esc(g.cadangan)}?</span>` : '<span class="pill">tiada</span>')}</td>` +
     `<td class="ic">${g.ic ? esc(g.ic) : '<span class="pill">belum diisi</span>'}</td>` +
-    (lajurAkaun ? `<td>${esc(g.email || '')}</td><td class="c">${urus || (d.peranan && g.status === 'aktif' && !g.diri) ? `<button class="btn s" type="button" data-urus="${esc(g.email)}">Urus</button>` : ''}</td>` : '') + '</tr>';
-  const jadualH = `<div class="tbw"><table><thead><tr><th>Nama</th><th>Jawatan</th>${lajurAkaun ? '<th>Peranan</th>' : ''}<th>Jantina</th><th>Nama dalam jadual</th><th class="ic">No. IC</th>${lajurAkaun ? '<th>E-mel</th><th></th>' : ''}</tr></thead><tbody>`;
+    (lajurAkaun ? `<td>${esc(g.email || '')}</td>` : '') + '</tr>';
+  const jadualH = `<div class="tbw"><table><thead><tr><th>Nama</th><th>Jawatan</th>${lajurAkaun ? '<th>Peranan</th>' : ''}<th>Jantina</th><th>Nama dalam jadual</th><th class="ic">No. IC</th>${lajurAkaun ? '<th>E-mel</th>' : ''}</tr></thead><tbody>`;
   const nAktif = d.guru.filter(g => g.status === 'aktif').length;
   let h = `<div class="masuk"><h2>Senarai guru</h2><p class="sub">${nAktif} guru aktif dalam portal.${urus ? ' Anda boleh meluluskan pendaftaran, mengubah butiran guru, suis akses dan akaun.' : d.peranan ? ' Anda boleh menukar peranan guru.' : ' Hanya PK Pentadbiran boleh mengubah senarai ini.'}</p>`;
-  if (diri && !diri.icAda) h += `<div class="msg amb">No. IC anda belum diisi. <a href="../#akaun">Isi di Akaun saya</a>.</div>`;
+  if (akaunL) h += `<div class="seg" role="group" aria-label="Paparan senarai guru"><button type="button" data-gm="senarai" aria-pressed="${S.gMod !== 'akses'}">Senarai</button><button type="button" data-gm="akses" aria-pressed="${S.gMod === 'akses'}">Akses</button></div>`;
+  if (akaunL && S.gMod === 'akses') { $('#view').innerHTML = h + lukisAkses() + '</div>'; ikatAkses(); return; }
+  if (diri && !diri.icAda) h += `<div class="msg amb">No. IC anda belum diisi. <a href="../#akaun" target="_top">Isi di Akaun saya</a>.</div>`;
   h += `<p class="nota-rasmi">${urus ? 'No. IC penuh dan e-mel hanya kelihatan kepada pengurus senarai guru dan guru itu sendiri.' : 'No. IC guru lain dipaparkan 4 digit terakhir sahaja.'}</p>`;
   h += `<div class="alat"><input type="search" id="cariG" placeholder="Cari nama, jawatan atau e-mel" value="${esc(S.cariG)}" aria-label="Cari guru"><span class="sp"></span>`;
   if (urus) h += `<button class="btn" type="button" id="bTurunG">Muat turun CSV</button><label class="btn b">Muat naik CSV<input type="file" id="fG" accept=".csv,text/csv" hidden></label>`;
   h += '</div>';
-  if (urus) h += `<p class="tolong">Tekan <b>Urus</b> pada nama guru untuk mengubah butiran, peranan, suis akses atau akaun. Untuk mengubah ramai guru sekali gus, muat turun CSV, ubah dalam Excel, kemudian muat naik semula. Lajur kosong tidak memadam data sedia ada. E-mel baharu menjadi guru <b>belum mendaftar</b> sehingga mereka log masuk dengan Google, dan data anda diisi terus ke borang pendaftaran mereka. Tulis No. IC dengan sengkang (cth. 850101-12-5678) supaya Excel tidak mengubahnya.</p>`;
+  if (urus) h += `<p class="tolong">Tekan nama guru untuk mengubah butiran, peranan, suis akses atau akaun. Untuk melihat akses semua guru sekali gus, buka <b>Akses</b>. Untuk mengubah ramai guru sekali gus, muat turun CSV, ubah dalam Excel, kemudian muat naik semula. Lajur kosong tidak memadam data sedia ada. E-mel baharu menjadi guru <b>belum mendaftar</b> sehingga mereka log masuk dengan Google, dan data anda diisi terus ke borang pendaftaran mereka. Tulis No. IC dengan sengkang (cth. 850101-12-5678) supaya Excel tidak mengubahnya.</p>`;
   if (S.pg) h += pratontonGuru();
   if (akaunL && menunggu.length) h += kadLulus(menunggu);
   if (urus) h += kadPadan();
@@ -209,7 +227,9 @@ function lukisGuru() {
   h += '</div>';
   $('#view').innerHTML = h;
   const c = $('#cariG'); c.oninput = () => { S.cariG = c.value; const p = c.selectionStart; lukisGuru(); const n = $('#cariG'); n.focus(); n.setSelectionRange(p, p); };
-  $$('[data-urus]').forEach(b => b.onclick = () => panelGuru(b.dataset.urus));
+  ikatSeg();
+  $$('[data-urus]').forEach(b => { b.onclick = e => { if (e.target.closest('a,button,input,select,label')) return; panelGuru(b.dataset.urus); };
+    if (b.tagName === 'TR') b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); panelGuru(b.dataset.urus); } }; });
   $$('[data-lulus]').forEach(b => b.onclick = async () => {
     const em = b.dataset.lulus, kad = b.closest('.kad'), sj = kad && kad.querySelector('select[data-jadual]'), cg = kad && kad.querySelector('input[data-gabung]');
     const data = { email: em }; if (sj) data.namaJadual = sj.value; if (cg) data.gabung = cg.checked;
@@ -241,7 +261,57 @@ function lukisGuru() {
   ikatPratontonGuru(); ikatPadan();
 }
 
-/** Panel Urus bagi seorang guru: butiran, peranan, suis akses dan akaun. */
+function ikatSeg() { $$('[data-gm]').forEach(b => b.onclick = () => { if (S.gMod === b.dataset.gm) return; S.gMod = b.dataset.gm; lukisGuru(); }); }
+/** Jadual Akses: setiap guru aktif dengan peranan dan 8 suis. PK Pentadbiran dan super admin menukar suis terus di sini. */
+function lukisAkses() {
+  const d = S.guru, q = S.cariG.toLowerCase();
+  const L = d.guru.filter(g => g.status === 'aktif' && (!q || (g.nama + ' ' + (g.email || '') + ' ' + namaPeranan(g.peranan)).toLowerCase().includes(q)))
+    .sort((a, b) => (SUSUN_PERANAN.indexOf(a.peranan) - SUSUN_PERANAN.indexOf(b.peranan)) || String(a.nama).localeCompare(String(b.nama)));
+  const pilihPeranan = g => {
+    if (!d.peranan || g.diri || (g.peranan === 'admin' && !d.admin)) return `${esc(namaPeranan(g.peranan))}${g.peranan === 'pk' ? ' <span class="pill amb">pilih jenis PK</span>' : ''}`;
+    return `<select data-ap="${esc(g.email)}" aria-label="Peranan ${esc(g.nama)}">${Object.keys(PERANAN).filter(k => (k !== 'admin' || d.admin) && ((k !== 'penyemak_rph' && k !== 'pk') || g.peranan === k))
+      .map(k => `<option value="${k}"${k === g.peranan ? ' selected' : ''}>${esc(PERANAN[k])}</option>`).join('')}</select>${g.peranan === 'pk' ? ' <span class="pill amb">pilih jenis PK</span>' : ''}`;
+  };
+  const sel = (g, k) => {
+    const on = !!(g.suis && g.suis[k]), khas = g.peranan !== 'admin' && on !== (LALAI[k] || []).includes(g.peranan);
+    let kunci = '';
+    if (!d.urus) kunci = 'Hanya PK Pentadbiran dan super admin boleh menukar suis';
+    else if (g.peranan === 'admin') kunci = 'Super admin sentiasa ada semua akses';
+    else if (g.peranan === 'pk_pentadbiran' && !d.admin) kunci = 'Hanya super admin boleh menukar suis PK Pentadbiran';
+    const lbl = `${SUIS_PENDEK[k]} untuk ${g.nama}: ${on ? 'boleh' : 'tidak'}${khas ? ' (ditetapkan khas)' : ''}`;
+    const isi = `<span class="tk" aria-hidden="true">${on ? '&#10003;' : ''}</span>${khas ? '<i class="khas" aria-hidden="true"></i>' : ''}`;
+    return `<td class="c">${kunci ? `<span class="ak${on ? ' on' : ''} kunci" title="${esc(kunci)}" role="img" aria-label="${esc(lbl)}">${isi}</span>`
+      : `<button class="ak${on ? ' on' : ''}" type="button" data-as="${k}" data-em="${esc(g.email)}" aria-pressed="${on}" aria-label="${esc(lbl)}" title="${esc(lbl)}">${isi}</button>`}</td>`;
+  };
+  let h = `<p class="tolong">${d.urus ? 'Tekan petak untuk menghidupkan atau mematikan akses. Perubahan disimpan terus.' : 'Hanya PK Pentadbiran dan super admin boleh menukar suis.'}${d.peranan ? ' Tukar peranan dalam lajur Peranan.' : ''} Titik jingga menandakan akses yang ditetapkan khas untuk guru itu, berbeza daripada lalai peranannya.</p>`;
+  h += `<div class="alat"><input type="search" id="cariG" placeholder="Cari nama atau peranan" value="${esc(S.cariG)}" aria-label="Cari guru"></div>`;
+  if (!L.length) return h + '<div class="kosong">Tiada guru sepadan.</div>';
+  h += `<div class="tbw" id="tbAkses"><table class="akses"><thead><tr><th>Nama</th><th>Peranan</th>${SUIS.map(([k, , ttl]) => `<th class="c" title="${esc(ttl)}">${esc(SUIS_PENDEK[k])}</th>`).join('')}</tr></thead><tbody>`;
+  h += L.map(g => `<tr class="${g.diri ? 'diri' : ''}"><td class="nm">${esc(g.nama)}${g.diri ? ' <span class="pill b">Anda</span>' : ''}</td><td class="pr">${pilihPeranan(g)}</td>${SUIS.map(([k]) => sel(g, k)).join('')}</tr>`).join('');
+  return h + '</tbody></table></div>';
+}
+function ikatAkses() {
+  ikatSeg();
+  const c = $('#cariG'); if (c) c.oninput = () => { S.cariG = c.value; const p = c.selectionStart; lukisGuru(); const n = $('#cariG'); n.focus(); n.setSelectionRange(p, p); };
+  const lukisSemula = () => { const t = $('#tbAkses'), x = t ? t.scrollLeft : 0, y = scrollY; lukisGuru(); const n = $('#tbAkses'); if (n) n.scrollLeft = x; scrollTo(0, y); };
+  $$('button[data-as]').forEach(b => b.onclick = async () => {
+    const d = S.guru, g = d.guru.find(x => x.email === b.dataset.em), k = b.dataset.as; if (!g) return;
+    const hidup = !(g.suis && g.suis[k]);
+    b.disabled = true; b.classList.add('sibuk');
+    try { await akaun('tetapSuis', { email: g.email, suis: k, hidup }); await segarGuru(); toast(`${SUIS_PENDEK[k]} ${hidup ? 'dihidupkan' : 'dimatikan'} untuk ${g.nama}`); }
+    catch (x) { toast(x.message, 'no'); }
+    lukisSemula();
+  });
+  $$('select[data-ap]').forEach(s => s.onchange = async () => {
+    const g = S.guru.guru.find(x => x.email === s.dataset.ap); if (!g) return;
+    if (!confirm(`Tukar peranan ${g.nama} kepada ${namaPeranan(s.value)}? Akses lalai mengikut peranan baharu.`)) { s.value = g.peranan; return; }
+    s.disabled = true;
+    try { await akaun('tukarPeranan', { email: g.email, peranan: s.value }); await segarGuru(); toast(`${g.nama} kini ${namaPeranan(s.value)}`); }
+    catch (x) { toast(x.message, 'no'); }
+    lukisSemula();
+  });
+}
+/** Panel butiran bagi seorang guru (dibuka dengan menekan nama): butiran, peranan, suis akses dan akaun. */
 function panelGuru(email) {
   const d = S.guru, g = d.guru.find(x => x.email === email); if (!g) return;
   const urus = d.urus, aktif = g.status === 'aktif';
@@ -249,7 +319,7 @@ function panelGuru(email) {
   if (urus) {
     h += `<form class="borang" id="fKemasG" novalidate><h4>Butiran</h4><div class="medan">` +
       `<label>Nama<input name="nama" value="${esc(g.nama)}" maxlength="100" required></label>` +
-      `<label>Jawatan<input name="jawatan" value="${esc(g.jawatan)}" maxlength="80"></label>` +
+      `<label>Jawatan (pilihan)<input name="jawatan" value="${esc(g.jawatan)}" maxlength="80" placeholder="${esc(namaPeranan(g.peranan))}"></label>` +
       `<label>Jantina<select name="jantina"><option value="">-</option><option value="L"${g.jantina === 'L' ? ' selected' : ''}>Lelaki</option><option value="P"${g.jantina === 'P' ? ' selected' : ''}>Perempuan</option></select></label>` +
       `<label>No. IC<input name="ic" value="${esc(g.ic)}" inputmode="numeric" maxlength="14" placeholder="cth. 850101-12-5678" autocomplete="off"></label>` +
       (d.jadual.length ? `<label>Nama dalam jadual<select name="namaJadual"><option value="">Tiada dalam jadual</option>${d.jadual.map(n => `<option${n === g.namaJadual ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '') +
@@ -258,8 +328,8 @@ function panelGuru(email) {
   }
   if (aktif && !g.diri) {
     h += '<h4>Peranan</h4>';
-    if (d.peranan) h += `<select id="pPeranan" aria-label="Peranan">${Object.entries(PERANAN).filter(([k]) => (k !== 'admin' || d.admin) && (k !== 'penyemak_rph' || g.peranan === 'penyemak_rph')).map(([k, v]) => `<option value="${k}"${k === g.peranan ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
-    else h += `<p>${esc(PERANAN[g.peranan] || g.peranan)} <span class="lemah">(hanya Pengetua boleh menukar peranan)</span></p>`;
+    if (d.peranan) h += `<select id="pPeranan" aria-label="Peranan">${Object.entries(PERANAN).filter(([k]) => (k !== 'admin' || d.admin) && ((k !== 'penyemak_rph' && k !== 'pk') || g.peranan === k)).map(([k, v]) => `<option value="${k}"${k === g.peranan ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+    else h += `<p>${esc(namaPeranan(g.peranan))} <span class="lemah">(hanya Pengetua boleh menukar peranan)</span></p>`;
     h += '<h4>Suis akses</h4><div class="suis-l">';
     SUIS.forEach(([k, lbl, ttl]) => {
       const on = !!(g.suis && g.suis[k]);
@@ -813,6 +883,7 @@ async function mula() {
     el.dataset.theme = gelap ? 'light' : 'dark'; try { localStorage.setItem('smklajau-tema', el.dataset.theme); } catch (e) {}
   };
   $$('#tabs button').forEach(b => b.onclick = () => tukarTab(b.dataset.tab));
+  addEventListener('storage', e => { if (e.key === 'smklajau-tema') { if (e.newValue) document.documentElement.dataset.theme = e.newValue; else delete document.documentElement.dataset.theme; } });
   addEventListener('hashchange', () => { const t = location.hash.slice(1); if (t && t !== S.tab) tukarTab(t); });
   try {
     S.mula = await panggil('mula');

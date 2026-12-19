@@ -72,7 +72,7 @@ details{margin-top:18px;font-size:14px}summary{cursor:pointer;color:var(--lemah)
  }
 
  const perantiId=()=>{let id=ambil('ujian_peranti');if(!id){id=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)).replace(/-/g,'').slice(0,16);simpan('ujian_peranti',id)}return id};
- const peranan={admin:'Super admin',pengetua:'Pengetua',pk_pentadbiran:'PK Pentadbiran',pk:'PK',penyemak_rph:'Penyemak e-RPH',guru:'Guru'};
+ const peranan={admin:'Super admin',pengetua:'Pengetua',pk_pentadbiran:'PK Pentadbiran',pk_hem:'PK HEM',pk_koku:'PK Kokurikulum',pk_ppki:'PK PPKI',pk:'PK',penyemak_rph:'Penyemak e-RPH',guru:'Guru'};
  function tunjukDaftar(api,cred,nama,html){
   papar(true,html+`<div style="margin-top:12px"><label for="dnama">Nama penuh</label><input id="dnama" value="${esc(nama)}"><label for="djaw">Jawatan</label><input id="djaw" placeholder="cth. Guru Matematik"><button id="ddaftar" type="button">Daftar akaun ini</button><p style="margin:8px 0 0;font-size:13px">Ini mendaftar akaun dalam pangkalan data sebenar. E-mel dalam ADMIN_EMAILS terus aktif sebagai super admin; yang lain menunggu kelulusan.</p></div>`);
   $('ddaftar').addEventListener('click',async()=>{
