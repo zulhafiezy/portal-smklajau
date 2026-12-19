@@ -366,11 +366,26 @@ function dateParts(iso) {
   const d = new Date(iso + 'T00:00:00');
   return { day: ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'][d.getDay()], date: d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(), wk: d.getDay() === 0 || d.getDay() === 6 };
 }
+/* Takwim Sekolah: amaran apabila tarikh yang dipilih ialah hari cuti */
+let TK_CUTI = {};
+function tandaCuti() {
+  const p = $('#dayPill'), c = TK_CUTI[A.date];
+  if (p && c) { p.textContent = 'Cuti: ' + c; p.className = 'pill err'; p.title = 'Tarikh ini cuti dalam Takwim Sekolah'; }
+}
+async function muatTakwimCuti() {
+  try {
+    const r = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ tindakan: 'takwim', aksi: 'cuti', token }) });
+    const j = await r.json();
+    if (j && j.ok && j.cuti && typeof j.cuti === 'object') { TK_CUTI = j.cuti; tandaCuti(); }
+  } catch (e) {}
+}
+setTimeout(muatTakwimCuti, 1500);
 function setDate(iso) {
   A.date = iso || todayISO(); A.rows = null; loadToday();
   const dp = dateParts(A.date);
   const x = $('#dateIn'); if (x) x.value = A.date;
   { const di = dayIdx(A.date), p = $('#dayPill'); if (p) { p.textContent = di < 0 ? 'Hujung minggu, tiada jadual' : Parse.DAY_NAME[di]; p.className = 'pill ' + (di < 0 ? 'err' : 'neutral'); } }
+  tandaCuti();
   if ($('#dcDay')) { $('#dcDay').textContent = dp.day; $('#dcDate').textContent = dp.date; }
   const w = $('#dayWarn'); if (w) w.hidden = !dp.wk;
   const t = $('#dcToday'); if (t) t.hidden = A.date === todayISO();

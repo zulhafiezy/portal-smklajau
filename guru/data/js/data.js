@@ -156,8 +156,8 @@ const SUSUN_PERANAN = ['pengetua', 'pk_pentadbiran', 'pk_hem', 'pk_koku', 'pk_pp
 const PK4 = ['pk', 'pk_hem', 'pk_koku', 'pk_ppki', 'pk_pentadbiran'];
 const LALAI = { relief: ['pk_pentadbiran'], headcount: ['pk_pentadbiran'], semakRph: PK4.concat(['pengetua', 'penyemak_rph']), pantauBuku: PK4.concat(['pengetua']),
   urusKeceriaan: ['pk', 'pk_hem', 'pk_pentadbiran', 'pengetua'], urusKantin: ['pk', 'pk_hem', 'pk_pentadbiran', 'pengetua'],
-  urusAktiviti: ['pk', 'pk_koku', 'pk_pentadbiran', 'pengetua'], urusKarakter: ['pk', 'pk_hem', 'pk_pentadbiran', 'pengetua'] };
-const SUIS_PENDEK = { relief: 'Relief', headcount: 'Headcount', semakRph: 'Semak RPH', pantauBuku: 'Pantau buku', urusKeceriaan: 'Keceriaan', urusKantin: 'Kantin', urusAktiviti: 'Aktiviti', urusKarakter: 'Karakter' };
+  urusAktiviti: ['pk', 'pk_koku', 'pk_pentadbiran', 'pengetua'], urusKarakter: ['pk', 'pk_hem', 'pk_pentadbiran', 'pengetua'], urusTakwim: PK4.concat(['pk', 'pengetua']) };
+const SUIS_PENDEK = { relief: 'Relief', headcount: 'Headcount', semakRph: 'Semak RPH', pantauBuku: 'Pantau buku', urusKeceriaan: 'Keceriaan', urusKantin: 'Kantin', urusAktiviti: 'Aktiviti', urusKarakter: 'Karakter', urusTakwim: 'Takwim' };
 const namaPeranan = p => PERANAN[p] || p || '';
 /* suis akses: [kunci, label, penerangan]. Super admin sentiasa hidup; suis PK Pentadbiran hanya diubah oleh super admin. */
 const SUIS = [['relief', 'Urus relief', 'Benarkan guru ini mengurus jadual relief. Jika tidak, guru hanya boleh melihat.'],
@@ -167,7 +167,8 @@ const SUIS = [['relief', 'Urus relief', 'Benarkan guru ini mengurus jadual relie
   ['urusKeceriaan', 'Urus keceriaan kelas', 'Benarkan guru ini menetapkan jadual penilai, membetulkan markah, mengumumkan keputusan dan menukar item penilaian keceriaan kelas.'],
   ['urusKantin', 'Urus kantin', 'Benarkan guru ini memeriksa kantin, mengurus tindakan susulan, rekod pengendali makanan, aduan guru dan laporan kantin.'],
   ['urusAktiviti', 'Urus aktiviti', 'Benarkan guru ini menambah aktiviti bagi guru lain, mengimport senarai aktiviti, menyemak OPR dan melihat ringkasan OPR.'],
-  ['urusKarakter', 'Urus pembentukan karakter', 'Jadikan guru ini penyelaras pembentukan karakter (contohnya Guru Bimbingan dan Kaunseling): tetapan teras, nilai dan sesi, semua kelas dan ringkasan.']];
+  ['urusKarakter', 'Urus pembentukan karakter', 'Jadikan guru ini penyelaras pembentukan karakter (contohnya Guru Bimbingan dan Kaunseling): tetapan teras, nilai dan sesi, semua kelas dan ringkasan.'],
+  ['urusTakwim', 'Urus takwim sekolah', 'Benarkan guru ini menambah, mengubah dan mengesahkan tarikh dalam Takwim Sekolah (penggal, cuti, peperiksaan dan acara).']];
 const SUMBER = { pilih: 'dipilih sebelum ini', emel: 'daripada data PIC (e-mel sama)', ic: 'daripada data PIC (No. IC sama)', nama: 'cadangan daripada nama paling hampir' };
 function simpanGuru(j) { S.guru = { guru: j.guru, urus: j.urus, akaun: j.akaun, peranan: j.peranan, admin: j.admin, jadual: j.jadual }; }
 async function segarGuru() { simpanGuru(await panggil('guru')); }
@@ -273,7 +274,7 @@ function lukisAkses() {
       .map(k => `<option value="${k}"${k === g.peranan ? ' selected' : ''}>${esc(PERANAN[k])}</option>`).join('')}</select>${g.peranan === 'pk' ? ' <span class="pill amb">pilih jenis PK</span>' : ''}`;
   };
   const sel = (g, k) => {
-    const on = !!(g.suis && g.suis[k]), khas = g.peranan !== 'admin' && on !== (LALAI[k] || []).includes(g.peranan);
+    const on = g.suis && !(k in g.suis) ? (g.peranan === 'admin' || (LALAI[k] || []).includes(g.peranan)) : !!(g.suis && g.suis[k]), khas = g.peranan !== 'admin' && on !== (LALAI[k] || []).includes(g.peranan);
     let kunci = '';
     if (!d.urus) kunci = 'Hanya PK Pentadbiran dan super admin boleh menukar suis';
     else if (g.peranan === 'admin') kunci = 'Super admin sentiasa ada semua akses';

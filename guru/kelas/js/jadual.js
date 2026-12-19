@@ -10,7 +10,9 @@ function scheduleFor(dateStr) {
     return v || { days: [1,2,3,4,5], off: {} };
 }
 const dayOf = dateStr => new Date(dateStr + 'T12:00:00').getDay();
-const isSchoolDay = dateStr => scheduleFor(dateStr).days.includes(dayOf(dateStr));
+// Cuti dalam Takwim Sekolah portal: { 'YYYY-MM-DD': 'Nama cuti' } (dihantar oleh pelayan)
+const takwimCuti = dateStr => (appData && appData.holidays && appData.holidays[dateStr]) || '';
+const isSchoolDay = dateStr => scheduleFor(dateStr).days.includes(dayOf(dateStr)) && !takwimCuti(dateStr);
 const allPeriods = () => Object.keys(appData.periodTimes).map(Number).sort((a,b) => a - b);
 // Masa yang WAJIB diisi bagi kelas pada tarikh itu
 function reqPeriods(dateStr, cls) {
@@ -18,7 +20,7 @@ function reqPeriods(dateStr, cls) {
     const off = scheduleFor(dateStr).off[dayOf(dateStr)]?.[cls] || [];
     return allPeriods().filter(p => !off.includes(p));
 }
-const noSessionText = dateStr => isSchoolDay(dateStr) ? 'Kelas ini tiada PdPc hari ini.' : 'Hari ini cuti. Tiada sesi persekolahan.';
+const noSessionText = dateStr => isSchoolDay(dateStr) ? 'Kelas ini tiada PdPc hari ini.' : (takwimCuti(dateStr) ? 'Hari ini cuti: ' + takwimCuti(dateStr) + '. Tiada sesi persekolahan.' : 'Hari ini cuti. Tiada sesi persekolahan.');
 
 let draft = null;   // { days:Set, off:Set('hari|kelas|masa'), day, dirty }
 function openScheduleEditor(force) {

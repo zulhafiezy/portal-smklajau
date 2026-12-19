@@ -119,6 +119,7 @@ async function bootstrapFromApi() {
         if (data.periodTimes && typeof data.periodTimes === 'object' && Object.keys(data.periodTimes).length) appData.periodTimes = data.periodTimes;
         if (Array.isArray(data.announcements)) appData.announcements = data.announcements;
         if (Array.isArray(data.schedule)) appData.schedule = data.schedule;
+        if (data.holidays && typeof data.holidays === 'object') appData.holidays = data.holidays;   // cuti Takwim Sekolah
         if (Array.isArray(data.locations)) { appData.locations = data.locations; renderLocationOptions(); }
         
         if (data.classRecords) appData.classRecords = buildClassRecordsFromApi(data.classRecords);

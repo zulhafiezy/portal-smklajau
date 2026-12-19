@@ -48,13 +48,13 @@ function showToast(msg, type = 'info') {
 // ================= CACHE & AUTO KEMAS KINI =================
 // Simpan data yang jarang berubah sahaja. Tiada PIN dan tiada nama murid.
 function saveBootCache() {
-    try { localStorage.setItem('bootCache_v1', JSON.stringify({ classes: appData.classes, teachers: appData.teachers, periodTimes: appData.periodTimes, schedule: appData.schedule, locations: appData.locations })); } catch(e) {}
+    try { localStorage.setItem('bootCache_v1', JSON.stringify({ classes: appData.classes, teachers: appData.teachers, periodTimes: appData.periodTimes, schedule: appData.schedule, locations: appData.locations, holidays: appData.holidays || {} })); } catch(e) {}
 }
 function loadBootCache() {
     try {
         const c = JSON.parse(localStorage.getItem('bootCache_v1') || 'null');
         if (!c || !c.classes || !c.teachers || !c.periodTimes) return false;
-        appData.classes = c.classes; appData.teachers = c.teachers; appData.periodTimes = c.periodTimes; appData.schedule = c.schedule || [];
+        appData.classes = c.classes; appData.teachers = c.teachers; appData.periodTimes = c.periodTimes; appData.schedule = c.schedule || []; appData.holidays = c.holidays || {};
         appData.locations = c.locations || []; renderLocationOptions();
         return true;
     } catch(e) { return false; }
