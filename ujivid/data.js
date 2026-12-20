@@ -10,6 +10,7 @@
   [slot(2,480,515,'PJK','2 Damai'),slot(4,550,585,'Bahasa Arab','3 Cemerlang')],
   [slot(1,450,480,'Pendidikan Islam','4 Amanah'),slot(6,640,675,'PJK','4 Bakti')],
   [slot(3,515,550,'Bahasa Arab','3 Cemerlang')]];
+ if(/[?&]belum=1/.test(location.search)){HADIR.hariIni=null;HADIR.sejarah=HADIR.sejarah.slice(1)}
  window.__JAWAB={
   mula:{pengguna:SAYA,hadir:HADIR},
   saya:{pengguna:SAYA},
