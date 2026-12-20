@@ -91,12 +91,12 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .laP .laD{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0a1438,0 2px 8px #0008;pointer-events:none}
 .laK{display:grid;place-items:center;height:120px;border-radius:10px;color:#fff;font-size:13px;background:linear-gradient(135deg,#3a5fd6,#6a3fd1,#c0175a);line-height:1.4;text-align:center;padding:0 12px}
 .laC{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.laC small{color:var(--lemah);font-size:12px}
-.laC figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%}
+.laC figure{margin:0;display:flex;flex-direction:column;gap:4px;flex:0 1 auto;max-width:100%}
 .laC figure i{display:block;border-radius:8px;background-size:cover;background-repeat:no-repeat;border:1px solid var(--garis);max-width:100%}
 .laC figcaption{font-size:11px;color:var(--lemah)}
 @media (min-width:1200px){
  #fTetapan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
- #fTetapan>.petaK{grid-column:2;grid-row:1/span 2}#fTetapan>.simpanBar{grid-column:1/-1}
+ #fTetapan>.petaK{grid-column:2;grid-row:1/span 2;margin-top:0}#fTetapan>.simpanBar{grid-column:1/-1}
  #hAkaun:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
  #hAkaun>h2,#hAkaun>.sub,#hAkaun>h3,#hAkaun>#peranti{grid-column:1/-1}
 }
@@ -538,8 +538,8 @@ function ukurBentuk(){
   f.onload=()=>setTimeout(()=>{try{f.contentDocument.querySelectorAll('[data-foto]').forEach(e=>{const W=e.offsetWidth,H=e.offsetHeight;if(W>0&&H>0)hasil[n][e.dataset.foto]=+(W/H).toFixed(3)})}catch(e){}
    clearTimeout(masa);tamat()},600);
   document.body.appendChild(f)})}
-function laKotak(url,fx,fy,r,label){const t=64,w=Math.round(t*r);
- return `<figure><i style="width:min(100%,${w}px);aspect-ratio:${r};background-image:url('${esc(url)}');background-position:${fx}% ${fy}%"></i><figcaption>${label}</figcaption></figure>`}
+function laKotak(url,fx,fy,r,label){const t=72,w=Math.round(t*r);
+ return `<figure><i style="width:${w}px;max-width:100%;aspect-ratio:${r};background-image:url('${esc(url)}');background-position:${fx}% ${fy}%"></i><figcaption>${label}</figcaption></figure>`}
 function laSemasa(k){const e=(laFoto||{})[k]||{};
  if(e.buang)return{jenis:'buang'};
  if(e.v)return{jenis:'naik',url:laData[k]&&laData[k].v===e.v?laData[k].d:'',fx:e.fx??50,fy:e.fy??50,masa:e.masa};
