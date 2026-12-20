@@ -16,6 +16,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="pantas.js?v=1"></script>
+<script src="tur.js?v=1"></script>
 <style>
 :root{color-scheme:light dark;--navy:#0a1438;--biru:#21409a;--biru2:#3a5fd6;--maroon:#9f0e45;--kuning:#fef102;--hijau:#20b14a;
 --bg:light-dark(#f3f5fb,#080d20);--kad:light-dark(#fff,#111733);--kad2:light-dark(#f7f8fc,#161d3d);--teks:light-dark(#121833,#e9edfb);--lemah:light-dark(#5b6385,#9aa3c7);--garis:light-dark(#e2e6f2,#232b50);--ok:light-dark(#0e7a45,#4fd58c);--okbg:light-dark(#e5f6ec,#0f2d1d);--no:light-dark(#b3123f,#ff7d9b);--nobg:light-dark(#fdebef,#33121c);--amb:light-dark(#8a5a00,#ffcf5c);--ambbg:light-dark(#fff4da,#33280f)}
@@ -604,8 +605,9 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <label class="ckL" id="aSuapanSkL" hidden><input type="checkbox" id="aSuapanSk"> Hidupkan Aktiviti terkini untuk semua guru <small>(PK Pentadbiran)</small></label>
     </div>
     <div class="kad" id="kTur">
-     <h3 class="kh">Lawatan Ruang Guru</h3><p>Lihat semula pengenalan ringkas bahagian-bahagian Ruang Guru.</p>
-     <div class="alat2" style="margin:8px 0 0"><button class="btn" type="button" id="aTur">Mulakan lawatan</button></div>
+     <h3 class="kh">Lawatan dan panduan</h3><p>Lihat semula pengenalan ringkas bahagian-bahagian Ruang Guru.</p>
+     <div class="alat2" style="margin:8px 0 0"><button class="btn" type="button" id="aTur">Mulakan lawatan</button><button class="btn" type="button" id="aTurSemula">Tunjuk semula semua panduan sistem</button></div>
+     <p class="hint" id="aTurNota" style="margin:8px 0 0">Setiap sistem ada panduan ringkas yang dipapar kali pertama anda membukanya. Butang ? dalam sistem membuka panduan itu semula.</p>
     </div>
     <h3 style="margin:22px 0 10px">Peranti yang sedang log masuk</h3>
     <div id="peranti"></div>
@@ -942,7 +944,9 @@ function laluan(){
  menu(false);
  if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();if(hal==='tetapan')muatTetapan();if(dt)bukaData(dt[1]);
  if(hal==='takwim')muatTakwim();if(hal==='maklum'){mbBuka=null;muatMaklum(mbId?decodeURIComponent(mbId[1]):'')}
+ if(window.Tur){Tur.tutup();if(TUR_HAL.indexOf(hal)>=0)Tur.mula(hal,{halaman:()=>halKini===hal&&$('tur').hidden})}
 }
+var TUR_HAL=['takwim','maklum','hadir','hadirguru','tetapan'];
 document.querySelectorAll('.nav[data-hal]').forEach(n=>n.onclick=()=>{location.hash=n.dataset.hal});
 addEventListener('hashchange',()=>{if(saya)laluan()});
 var menuY=0;
@@ -1115,8 +1119,11 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.19.5',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.19.5',t:'19 Disember 2026',l:[
+const VERSI='2026.12.20.1',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.20.1',t:'20 Disember 2026',l:[
+ 'Panduan ringkas dalam setiap sistem. Panduan dipapar kali pertama anda membuka sistem itu, dan butang ? membukanya semula. Tandakan Jangan tunjuk lagi atau tekan Langkau.',
+ 'Guru yang memegang peranan sistem (cth. Urus aktiviti) melihat langkah tambahan. Jika anda menerima peranan baharu, hanya langkah baharu dipapar.',
+ 'Aktiviti dan OPR: tandakan Papar di laman awam dalam borang OPR untuk berkongsi aktiviti di laman sekolah selepas disemak.']},{v:'2026.12.19.5',t:'19 Disember 2026',l:[
  'Laman utama menunjukkan bilangan guru dalam talian dan aktif hari ini (bilangan sahaja, tanpa nama).',
  'Aktiviti terkini di laman utama: OPR, laporan Pembentukan Karakter, semakan buku, markah peperiksaan yang lengkap dan aktiviti baharu. Anda boleh menyorok nama anda di Akaun saya.',
  'Takwim Sekolah: tab Pengumuman baharu. Acara dan pengumuman boleh ditanda untuk dipapar di laman awam sekolah.']},{v:'2026.12.19.4',t:'19 Disember 2026',l:[
@@ -1449,6 +1456,9 @@ function turKekunci(e){if(e.key==='Escape')tamatTur();else if(e.key==='ArrowRigh
 $('turSt').onclick=()=>{if(turI>=turL.length-1)tamatTur();else turPergi(turI+1)};
 $('turKb').onclick=()=>turPergi(turI-1);
 $('turLk').onclick=tamatTur;
+$('aTurSemula').onclick=async()=>{const b=$('aTurSemula');if(!window.Tur)return;sibuk(b,'Menetapkan semula...');
+ try{await Tur.semula();if(saya){saya=Object.assign({},saya,{turModul:[]});C.set('saya',saya)}toast('Panduan setiap sistem akan dipapar semula apabila anda membukanya','ok')}
+ catch(e){toast(e.message||'Tidak dapat menetapkan semula. Cuba lagi.','no')}siap(b)};
 $('aTur').onclick=()=>{if(location.hash!=='#utama')location.hash='utama';setTimeout(()=>mulaTur(),450)};
 addEventListener('scroll',()=>{if(!$('tur').hidden)requestAnimationFrame(turLetak)},{passive:true});
 
