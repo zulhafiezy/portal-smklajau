@@ -5,11 +5,11 @@
   {tarikh:'2027-01-11',masuk:'7:12 pg',keluar:'',lewat:false},{tarikh:'2027-01-08',masuk:'7:05 pg',keluar:'2:40 ptg'},{tarikh:'2027-01-07',masuk:'7:21 pg',keluar:'2:45 ptg',lewat:true},{tarikh:'2027-01-06',masuk:'7:02 pg',keluar:'3:15 ptg'},{tarikh:'2027-01-05',masuk:'6:58 pg',keluar:'2:50 ptg'}],tetapan:{}};
  function slot(w,m,t,s,k){return{w:String(w),m:m,t:t,s:s,k:k}}
  var MINGGU=[
-  [slot(2,480,515,'Sains','4 Amanah'),slot(3,515,550,'Sains','4 Amanah'),slot(6,625,660,'Matematik','3 Cemerlang'),slot(8,695,730,'Sains','2 Damai')],
-  [slot(1,450,480,'Matematik','3 Cemerlang'),slot(5,590,625,'Sains','4 Amanah')],
-  [slot(2,480,515,'Sains','2 Damai'),slot(4,555,590,'Matematik','3 Cemerlang')],
-  [slot(1,450,480,'Sains','4 Amanah'),slot(6,625,660,'Sains','2 Damai')],
-  [slot(3,515,550,'Matematik','3 Cemerlang')]];
+  [slot(2,480,515,'Pendidikan Islam','4 Amanah'),slot(3,515,550,'Pendidikan Islam','4 Amanah'),slot(6,640,675,'Bahasa Arab','3 Cemerlang'),slot(8,710,745,'PJK','2 Damai')],
+  [slot(1,450,480,'Bahasa Arab','3 Cemerlang'),slot(5,605,640,'Pendidikan Islam','4 Bakti')],
+  [slot(2,480,515,'PJK','2 Damai'),slot(4,550,585,'Bahasa Arab','3 Cemerlang')],
+  [slot(1,450,480,'Pendidikan Islam','4 Amanah'),slot(6,640,675,'PJK','4 Bakti')],
+  [slot(3,515,550,'Bahasa Arab','3 Cemerlang')]];
  window.__JAWAB={
   mula:{pengguna:SAYA,hadir:HADIR},
   saya:{pengguna:SAYA},
@@ -24,7 +24,7 @@
     {nama:'Sir Fiziey',jantina:'L',teks:'mengisi laporan Pembentukan Karakter 5 Bakti',masa:'2027-01-11 07:48'},
     {nama:'Cikgu Farah',jantina:'P',teks:'menyemak buku latihan 2 Damai',masa:'2027-01-11 07:31'},
     {nama:'Ustazah Aina',saya:true,jantina:'P',teks:'clock in',masa:'2027-01-11 07:12'}]},
-   rph:{ok:true,ada:true,dalamKelas:true,minggu:{tajuk:'M02 RPH Sains',k:'H',disemak:true},tertunggak:0},
+   rph:{ok:true,ada:true,dalamKelas:true,minggu:{tajuk:'M02 RPH Pendidikan Islam',k:'H',disemak:true},tertunggak:0},
    ak:{ok:true,peringatan:[{jenis:'hampir',teks:'Program Membaca Bersama: hantar OPR dalam 2 hari',id:'a1'},{jenis:'hrmis',teks:'Isi Kem Kecemerlangan Matematik dalam HRMIS',id:'a2',sudah:true,tangguh:true}]},
    kr:{ok:true,peringatan:[{jenis:'harian',teks:'Laporan pagi ini untuk 4 Amanah belum diisi'}]},
    kc:{ok:true,peringatan:[]},kt:{ok:true,peringatan:[]},pp:{ok:true,peringatan:[]},tk:{ok:true,peringatan:[]},mb:{ok:true,peringatan:[]}
