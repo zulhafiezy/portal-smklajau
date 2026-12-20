@@ -26,7 +26,7 @@
     {nama:'Cikgu Farah',jantina:'P',teks:'menyemak buku latihan 2 Damai',masa:'2027-01-11 07:31'},
     {nama:'Ustazah Aina',saya:true,jantina:'P',teks:'clock in',masa:'2027-01-11 06:12'}]},
    rph:{ok:true,ada:true,dalamKelas:true,minggu:{tajuk:'M02 RPH Pendidikan Islam',k:'H',disemak:true},tertunggak:0},
-   ak:{ok:true,peringatan:[{jenis:'hampir',teks:'Program Membaca Bersama: hantar OPR dalam 2 hari',id:'a1'},{jenis:'hrmis',teks:'Isi Kem Kecemerlangan Matematik dalam HRMIS',id:'a2',sudah:true,tangguh:true}]},
+   ak:{ok:true,peringatan:[{jenis:'hampir',teks:'Program Tilawah Al-Quran: hantar OPR dalam 2 hari',id:'a1'},{jenis:'hrmis',teks:'Isi Kem Kecemerlangan Matematik dalam HRMIS',id:'a2',sudah:true,tangguh:true}]},
    kr:{ok:true,peringatan:[{jenis:'harian',teks:'Laporan pagi ini untuk 4 Amanah belum diisi'}]},
    kc:{ok:true,peringatan:[]},kt:{ok:true,peringatan:[]},pp:{ok:true,peringatan:[]},tk:{ok:true,peringatan:[]},mb:{ok:true,peringatan:[]}
   }},
@@ -50,8 +50,8 @@
  /* ---- Aktiviti dan OPR ---- */
  var G=window.__GAMBAR||[];
  var AK=[
-  {id:'a1',nama:'Program Membaca Bersama',mula:'2027-01-08',tamat:'2027-01-08',masa:'8:00 pagi hingga 10:00 pagi',tempat:'Perpustakaan SMK Lajau',unit:'Bahasa Melayu',sasaran:'Murid Tingkatan 4',picNama:['Ustazah Aina'],pic:['aina.demo@contoh.my'],status:'belum',akhir:'2027-01-15',baki:4,boleh:true,saya:true,opr:'',oprPortal:false,oprDraf:false,
-   hrmisBil:{sudah:3,jumlah:4},hrmisSaya:'belum',hrmisPic:true,hrmis:[{n:'Ustazah Aina',sudah:false},{n:'Cikgu Zul',sudah:true},{n:'Sir Fiziey',sudah:true},{n:'Cikgu Farah',sudah:true}],surat:{ada:true,nama:'Surat Program Membaca Bersama.pdf',jenis:'application/pdf',saiz:182000,olehNama:'Ustazah Aina',masa:'2027-01-04'}},
+  {id:'a1',nama:'Program Tilawah Al-Quran',mula:'2027-01-08',tamat:'2027-01-08',masa:'7:30 pagi hingga 9:30 pagi',tempat:'Surau SMK Lajau',unit:'Pendidikan Islam',sasaran:'Murid Tingkatan 4',picNama:['Ustazah Aina'],pic:['aina.demo@contoh.my'],status:'belum',akhir:'2027-01-15',baki:4,boleh:true,saya:true,opr:'',oprPortal:false,oprDraf:false,
+   hrmisBil:{sudah:3,jumlah:4},hrmisSaya:'belum',hrmisPic:true,hrmis:[{n:'Ustazah Aina',sudah:false},{n:'Cikgu Zul',sudah:true},{n:'Sir Fiziey',sudah:true},{n:'Cikgu Farah',sudah:true}],surat:{ada:true,nama:'Surat Program Tilawah Al-Quran.pdf',jenis:'application/pdf',saiz:182000,olehNama:'Ustazah Aina',masa:'2027-01-04'}},
   {id:'a2',nama:'Kem Kecemerlangan Matematik',mula:'2027-01-05',tamat:'2027-01-06',masa:'',tempat:'Dewan SMK Lajau',unit:'Matematik',sasaran:'Murid Tingkatan 5',picNama:['Cikgu Zul','Ustazah Aina'],status:'disemak',akhir:'2027-01-13',baki:2,boleh:true,saya:true,opr:'x',oprPortal:true,papar:true},
   {id:'a3',nama:'Bengkel Amali Sains Tingkatan 4',mula:'2027-01-14',tamat:'2027-01-14',masa:'',tempat:'Makmal Sains 1',unit:'Sains',sasaran:'4 Amanah, 4 Bakti',picNama:['Ustazah Aina'],status:'akan',akhir:'2027-01-21',baki:10,boleh:true,saya:true},
   {id:'a4',nama:'Hari Sukan Tahunan',mula:'2027-01-23',tamat:'2027-01-23',masa:'',tempat:'Padang SMK Lajau',unit:'Sukan',sasaran:'Semua murid',picNama:['Sir Fiziey'],status:'akan',akhir:'2027-01-30',baki:19,boleh:false,saya:false}];
@@ -59,14 +59,14 @@
    gambar:G.map(function(d,i){return{id:'g'+i,data:d}}),awam:false,awamGambar:[],awamKapsyen:'',papar:false};
  Object.assign(window.__JAWAB,{
   'aktiviti:mula':{saya:{nama:'NUR AINA ARIFFAH BINTI ABDUL MAJID',email:'aina.demo@contoh.my',urus:false},aktiviti:AK,oprHari:7,tahun:2027,tahunList:[2026,2027],hari:'2027-01-11',
-    guru:[{e:'pk.demo@contoh.my',n:'Puan Rosnah (PK Pentadbiran)'},{e:'zul.demo@contoh.my',n:'Cikgu Zul'},{e:'firdaus.demo@contoh.my',n:'Cikgu Firdaus'}],unitSemua:['Bahasa Melayu','Matematik','Sains','Sukan']},
+    guru:[{e:'pk.demo@contoh.my',n:'Puan Rosnah (PK Pentadbiran)'},{e:'zul.demo@contoh.my',n:'Cikgu Zul'},{e:'firdaus.demo@contoh.my',n:'Cikgu Firdaus'}],unitSemua:['Pendidikan Islam','Matematik','Sains','Sukan']},
   'aktiviti:oprBaca':function(b){var a=AK.filter(function(x){return x.id===b.id})[0]||AK[0];return{oprBaca:{aktiviti:a,ada:true,opr:JSON.parse(JSON.stringify(OPR_A1))},bantuKunci:true}},
   'aktiviti:bantu':{bantu:{
-    objektif:'1. Memupuk minat membaca dalam kalangan murid Tingkatan 4.\n2. Meningkatkan kefahaman murid melalui perbincangan bahan bacaan.\n3. Mengeratkan hubungan guru dan murid melalui aktiviti membaca bersama.',
-    ringkasan:'Program Membaca Bersama telah diadakan pada 8 Januari 2027 di Perpustakaan SMK Lajau. Seramai 62 murid Tingkatan 4 menyertai sesi membaca berkumpulan bersama guru pembimbing. Murid membaca buku pilihan, berkongsi isi penting dan menjawab soalan kefahaman ringkas. Sesi diakhiri dengan pembentangan kumpulan dan penyampaian cenderamata kepada kumpulan terbaik.',
-    kekuatan:'1. Murid memberi kerjasama yang baik sepanjang program.\n2. Bahan bacaan pelbagai dan sesuai dengan tahap murid.',
-    kelemahan:'1. Masa sesi pembentangan agak singkat.',
-    cadangan:'1. Program diadakan setiap bulan dengan tema bacaan yang berbeza.\n2. Menambah masa pembentangan kumpulan.'}},
+    objektif:'1. Memupuk minat membaca Al-Quran dalam kalangan murid Tingkatan 4.\n2. Memperbaiki bacaan murid dari segi tajwid dan makhraj.\n3. Mengeratkan hubungan guru dan murid melalui aktiviti tilawah bersama.',
+    ringkasan:'Program Tilawah Al-Quran telah diadakan pada 8 Januari 2027 di Surau SMK Lajau. Seramai 62 murid Tingkatan 4 menyertai sesi tilawah berkumpulan bersama guru pembimbing. Murid membaca surah pilihan secara bergilir, dibimbing dari segi tajwid dan makhraj huruf. Sesi diakhiri dengan bacaan beramai-ramai dan penyampaian cenderamata kepada kumpulan terbaik.',
+    kekuatan:'1. Murid memberi kerjasama yang baik sepanjang program.\n2. Bimbingan dalam kumpulan kecil membantu murid yang lemah.',
+    kelemahan:'1. Masa sesi bacaan beramai-ramai agak singkat.',
+    cadangan:'1. Program diadakan setiap bulan dengan surah yang berbeza.\n2. Menambah masa bimbingan bagi murid yang masih lemah.'}},
   'aktiviti:oprSimpan':{ok:true},'aktiviti':{ok:true}
  });
  /* ---- Jadual Relief (paparan guru) ---- */
