@@ -1,0 +1,190 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Skrin video (uji, data rekaan)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=block">
+<style>
+:root{--navy:#0d1838;--navy2:#16245a;--biru:#1f3fae;--kuning:#ffc93c;--kuning2:#ffe08a;--maroon:#8a2342;--krim:#f7f1e3;--krim2:#efe6d0;--teks:#121833;--lemah:#5b6385;--garis:#e4e7f1;--hijau:#0e7a45;--hijaubg:#e3f5ea;--merah:#b3123f;--merahbg:#fdebef;--amb:#8a5a00;--ambbg:#fff3d6}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:#ff00ff}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--teks)}
+
+.pst.on{display:block}
+#gerak{will-change:transform}
+/* tema */
+.gelap{background:radial-gradient(900px 700px at 50% 38%,#24357a 0%,#14215102 70%),linear-gradient(180deg,#101c45,#0a1330);color:#fff}
+.gelap::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 118%,rgba(255,255,255,.06) 0 2px,transparent 2px 34px);pointer-events:none}
+.krim{background:radial-gradient(800px 600px at 50% 30%,#fffaf0,transparent 70%),var(--krim);color:var(--navy)}
+.krim::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(13,24,56,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(13,24,56,.045) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.atas{position:absolute;left:68px;right:68px;top:56px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.jen{display:flex;align-items:center;gap:16px;font-weight:800;font-size:36px;letter-spacing:-.01em}
+.jen span{line-height:1.05}.jen small{display:block;font-size:22px;font-weight:600;opacity:.7;letter-spacing:0;margin-top:4px}
+.jen img{width:66px;height:66px;object-fit:contain;background:#fff;border-radius:18px;padding:6px}
+.krim .jen img{box-shadow:0 2px 10px rgba(13,24,56,.12)}
+.plat{font-weight:700;font-size:29px;display:flex;gap:18px;align-items:center}
+.plat i{width:2px;height:30px;background:currentColor;opacity:.35}
+.hd{position:absolute;left:40px;right:40px;top:168px;text-align:center;z-index:3;font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif;font-weight:800;letter-spacing:-.035em;line-height:.96;margin:0}
+.hd span{display:block}
+.hd .l1{font-size:128px}.hd .l2{font-size:128px}
+.gelap .l1{color:#fdfaf2}.gelap .l2{color:var(--kuning)}
+.krim .l1{color:var(--navy)}.krim .l2{color:var(--maroon)}
+.krim.biru .l2{color:var(--biru)}
+.sub{position:absolute;left:90px;right:90px;top:452px;text-align:center;font-size:37px;line-height:1.32;font-weight:500;z-index:3;margin:0;text-wrap:balance}
+.gelap .sub{color:#e6eaf8}.krim .sub{color:#26305a}
+/* telefon */
+.fon{position:absolute;width:580px;height:1180px;border-radius:86px;background:linear-gradient(145deg,#e9ebf0,#b9bdc8 40%,#f4f5f8 60%,#a9adb8);padding:12px;box-shadow:0 40px 90px rgba(5,10,30,.45),inset 0 0 0 2px rgba(255,255,255,.6);z-index:2}
+.fon>.bz{width:100%;height:100%;border-radius:76px;background:#0b0d12;padding:12px}
+.scr{position:relative;width:100%;height:100%;border-radius:64px;background:#fff;overflow:hidden;color:var(--teks)}
+.pulau{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:170px;height:50px;border-radius:30px;background:#0b0d12;z-index:5}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:30px 44px 0 52px;font-weight:700;font-size:26px;height:84px}
+.sb .ik{display:flex;gap:8px;align-items:center}
+.sb .ik b{display:inline-block;width:6px;background:#111;border-radius:2px}
+.bat{width:40px;height:20px;border:2.5px solid #111;border-radius:6px;position:relative}
+.bat::after{content:"";position:absolute;inset:2px 8px 2px 2px;background:#111;border-radius:2px}
+.isi{padding:18px 34px 0}
+.ah{font-size:42px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.ahs{font-size:23px;color:var(--lemah);font-weight:600}
+.kad{background:#fff;border:2px solid var(--garis);border-radius:28px;padding:22px 24px;margin-top:20px}
+.kad.lembut{background:#f6f7fb}
+.lbl{font-size:20px;font-weight:700;color:var(--lemah);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-bottom:2px solid #eef0f6;font-size:25px}
+.row:last-child{border-bottom:0}
+.row>span,.row>b{white-space:nowrap}
+.row b{font-weight:700}
+.pil{display:inline-block;padding:6px 14px;border-radius:99px;font-size:20px;font-weight:700}
+.pil.ok{background:var(--hijaubg);color:var(--hijau)}.pil.no{background:var(--merahbg);color:var(--merah)}.pil.amb{background:var(--ambbg);color:var(--amb)}.pil.bl{background:#e8edff;color:var(--biru)}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--navy);color:#fff;border-radius:22px;font-weight:700;font-size:26px;height:76px;margin-top:20px}
+.btn.kn{background:var(--kuning);color:var(--navy)}
+.sel{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--garis);border-radius:20px;padding:16px 20px;font-size:25px;font-weight:700;margin-top:16px}
+.sel small{display:block;font-size:19px;color:var(--lemah);font-weight:600}
+.chev{width:16px;height:16px;border-right:3px solid #555;border-bottom:3px solid #555;transform:rotate(45deg) translateY(-4px)}
+.av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:#e8edff;color:var(--biru);flex:none}
+/* kad terapung */
+.apung{position:absolute;z-index:4;background:#fff;color:var(--teks);border-radius:40px;padding:34px 40px;box-shadow:0 34px 80px rgba(5,10,30,.35),0 4px 14px rgba(5,10,30,.12)}
+.apung h3{text-wrap:balance;margin:0;font-size:44px;font-weight:800;letter-spacing:-.02em}
+.apung p{margin:8px 0 0;font-size:28px;color:var(--lemah);font-weight:500}
+.tick{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--hijau);color:#fff;flex:none}
+.tick svg{width:38px;height:38px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* hiasan */
+.bulat{position:absolute;border-radius:50%;z-index:1}
+.s{display:none;position:absolute;left:0;top:0}
+.s.on{display:block}
+.win{width:1440px;height:860px;border-radius:28px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.bar{height:54px;flex:none;background:#eef0f6;display:flex;align-items:center;gap:10px;padding:0 22px;border-bottom:1px solid #dfe3ee}
+.bar i{width:14px;height:14px;border-radius:50%;background:#ff6159}.bar i:nth-child(2){background:#ffbd2e}.bar i:nth-child(3){background:#28c941}
+.url{margin-left:24px;flex:1;max-width:640px;height:34px;border-radius:10px;background:#fff;display:flex;align-items:center;padding:0 16px;font-size:16px;color:#5b6385;font-weight:600}
+.app{flex:1;display:flex;min-height:0}
+.side{width:250px;flex:none;background:var(--navy);color:#fff;padding:26px 18px}
+.side .lg{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;margin-bottom:26px}
+.side .lg img{width:44px;height:44px;background:#fff;border-radius:12px;padding:4px}
+.side a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;font-size:17px;font-weight:600;color:#c9d1ee;margin-bottom:4px}
+.side a b{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.16);flex:none}
+.side a.on{background:rgba(255,201,60,.16);color:var(--kuning)}.side a.on b{background:var(--kuning)}
+.main{flex:1;background:#f5f6fa;padding:32px 40px;overflow:hidden}
+.h1{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:0}
+.h2{font-size:18px;color:var(--lemah);font-weight:600;margin-top:4px}
+.k{background:#fff;border:1.5px solid var(--garis);border-radius:22px;padding:22px 24px}
+.tbl{width:100%;border-collapse:collapse;font-size:18px}
+.tbl th{text-align:left;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--lemah);padding:10px 12px;border-bottom:1.5px solid var(--garis)}
+.tbl td{padding:13px 12px;border-bottom:1.5px solid #eef0f6;font-weight:600}
+.tbl tr:last-child td{border-bottom:0}
+.p{display:inline-block;padding:6px 14px;border-radius:99px;font-size:15px;font-weight:700}
+.p.ok{background:var(--hijaubg);color:var(--hijau)}.p.no{background:var(--merahbg);color:var(--merah)}.p.amb{background:var(--ambbg);color:var(--amb)}.p.bl{background:#e8edff;color:var(--biru)}.p.kos{background:#f0f1f5;color:#9aa0b8}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid var(--garis);border-radius:99px;padding:8px 16px;font-weight:700;font-size:16px}
+.fld{margin-top:14px}.fld label{display:block;font-size:14px;font-weight:700;color:var(--lemah);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.inp{border:1.5px solid var(--garis);border-radius:14px;padding:13px 16px;font-size:18px;font-weight:600;background:#fff;min-height:50px}
+.inp.kos{color:#b3b8cc;font-weight:500}
+.cb{width:26px;height:26px;border-radius:8px;border:2px solid #c4c9da;display:inline-grid;place-items:center;flex:none}
+.cb.on{background:var(--hijau);border-color:var(--hijau)}
+.cb.on::after{content:"";width:8px;height:14px;border-right:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(45deg) translate(-1px,-2px)}
+.ck{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1.5px solid #eef0f6;font-size:18px;font-weight:600}
+.ck:last-child{border-bottom:0}
+.tile{background:#fff;border:1.5px solid var(--garis);border-radius:20px;padding:18px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:12px}
+.tile b{width:44px;height:44px;border-radius:14px;flex:none}
+.fonw{zoom:.8}
+</style></head><body><div class="s" id="home"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class="on"><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class=""><b></b>Kehadiran Kelas</a><a class=""><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class=""><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h1 class="h1">Selamat pagi, Ustazah Aina</h1><div class="h2">Isnin, 11 Januari 2027 · Minggu 2</div></div>
+<div style="display:flex;align-items:center;gap:12px"><span class="chip">🔔 3</span><div class="av" style="width:50px;height:50px;font-size:18px">UA</div></div></div>
+<div style="display:grid;grid-template-columns:1.05fr 1fr;gap:22px;margin-top:24px">
+ <div id="hari" class="k" style="background:linear-gradient(135deg,#16245a,#0d1838);border:0;color:#fff;padding:28px 30px">
+  <div style="font-size:15px;font-weight:700;opacity:.75;letter-spacing:.08em;text-transform:uppercase">Hari ini anda</div>
+  <div style="font-size:50px;font-weight:800;margin-top:6px;letter-spacing:-.02em">Masuk 7:12</div>
+  <div style="font-size:19px;opacity:.85;margin-top:2px">3 kelas · 1 relief · OPR esok</div>
+  <div style="display:flex;gap:10px;margin-top:18px"><span class="p" style="background:rgba(255,255,255,.14);color:#fff">W2 4 Amanah</span><span class="p" style="background:rgba(255,255,255,.14);color:#fff">W4 Relief 5 Bakti</span><span class="p" style="background:rgba(255,255,255,.14);color:#fff">W6 3 Cemerlang</span></div>
+  <div class="btn kn" style="height:56px;font-size:19px;margin-top:20px;border-radius:16px">Buka Kehadiran Kelas →</div>
+ </div>
+ <div class="k"><div style="font-size:15px;font-weight:700;color:var(--lemah);letter-spacing:.08em;text-transform:uppercase">Perlu tindakan</div>
+  <div class="ck"><span style="flex:1">OPR Program Membaca</span><span class="p amb">2 hari lagi</span></div>
+  <div class="ck"><span style="flex:1">Relief W4 · 5 Bakti</span><span class="p bl">Hari ini</span></div>
+  <div class="ck"><span style="flex:1">RPH Minggu 2</span><span class="p ok">Dihantar</span></div>
+  <div class="ck"><span style="flex:1">Mesyuarat PIBG</span><span class="p bl">Khamis</span></div>
+ </div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px">
+ <div class="tile"><b style="background:#e8edff"></b>Kehadiran Kelas</div><div class="tile"><b style="background:#fff3d6"></b>Jadual Relief</div>
+ <div class="tile"><b style="background:#e3f5ea"></b>e-RPH</div><div class="tile"><b style="background:#fdebef"></b>OPR</div>
+ <div class="tile"><b style="background:#efe6d0"></b>Pembentukan Karakter</div><div class="tile"><b style="background:#e8edff"></b>Headcount</div>
+ <div class="tile"><b style="background:#e3f5ea"></b>Takwim Sekolah</div><div class="tile"><b style="background:#fff3d6"></b>Prestasi saya</div>
+</div></div></div></div></div><div class="s" id="kk0"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class="on"><b></b>Kehadiran Kelas</a><a class=""><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class=""><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1 class="h1">Kehadiran Kelas</h1><div class="h2">4 Amanah · Isnin, 11 Januari 2027 · W2</div></div>
+<div style="display:flex;gap:10px"><span class="chip">Hadir <b style="color:var(--hijau)">0 / 8</b></span><span class="chip">Tidak hadir <b style="color:var(--merah)">0</b></span></div></div>
+<div class="k" style="margin-top:22px;padding:8px 18px"><table class="tbl"><tr><th>#</th><th>Nama murid</th><th style="text-align:right">Status</th></tr><tr><td style="width:50px;color:var(--lemah)">1</td><td>Ahmad Danish bin Rosli</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr><tr><td style="width:50px;color:var(--lemah)">2</td><td>Siti Aisyah binti Kamal</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr><tr><td style="width:50px;color:var(--lemah)">3</td><td>Muhammad Haziq bin Ali</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr><tr><td style="width:50px;color:var(--lemah)">4</td><td>Nurul Iman binti Hassan</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr><tr><td style="width:50px;color:var(--lemah)">5</td><td>Aiman Hakimi bin Yusof</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr><tr><td style="width:50px;color:var(--lemah)">6</td><td>Farah Izzati binti Omar</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr><tr><td style="width:50px;color:var(--lemah)">7</td><td>Luqman Hakim bin Salleh</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr><tr><td style="width:50px;color:var(--lemah)">8</td><td>Alya Maisarah binti Idris</td><td style="text-align:right"><span class="p kos">Belum ditanda</span></td></tr></table></div>
+<div style="display:flex;justify-content:flex-end;margin-top:16px"><div class="btn" style="height:52px;padding:0 28px;font-size:18px;margin:0;border-radius:14px;">Simpan kehadiran</div></div></div></div></div></div><div class="s" id="kk1"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class="on"><b></b>Kehadiran Kelas</a><a class=""><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class=""><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1 class="h1">Kehadiran Kelas</h1><div class="h2">4 Amanah · Isnin, 11 Januari 2027 · W2</div></div>
+<div style="display:flex;gap:10px"><span class="chip">Hadir <b style="color:var(--hijau)">7 / 8</b></span><span class="chip">Tidak hadir <b style="color:var(--merah)">1</b></span></div></div>
+<div class="k" style="margin-top:22px;padding:8px 18px"><table class="tbl"><tr><th>#</th><th>Nama murid</th><th style="text-align:right">Status</th></tr><tr><td style="width:50px;color:var(--lemah)">1</td><td>Ahmad Danish bin Rosli</td><td style="text-align:right"><span class="p ok">✓ Hadir</span></td></tr><tr><td style="width:50px;color:var(--lemah)">2</td><td>Siti Aisyah binti Kamal</td><td style="text-align:right"><span class="p ok">✓ Hadir</span></td></tr><tr><td style="width:50px;color:var(--lemah)">3</td><td>Muhammad Haziq bin Ali</td><td style="text-align:right"><span class="p ok">✓ Hadir</span></td></tr><tr><td style="width:50px;color:var(--lemah)">4</td><td>Nurul Iman binti Hassan</td><td style="text-align:right"><span class="p ok">✓ Hadir</span></td></tr><tr><td style="width:50px;color:var(--lemah)">5</td><td>Aiman Hakimi bin Yusof</td><td style="text-align:right"><span class="p ok">✓ Hadir</span></td></tr><tr><td style="width:50px;color:var(--lemah)">6</td><td>Farah Izzati binti Omar</td><td style="text-align:right"><span class="p no">Tidak hadir</span> <span class="p amb">MC</span></td></tr><tr><td style="width:50px;color:var(--lemah)">7</td><td>Luqman Hakim bin Salleh</td><td style="text-align:right"><span class="p ok">✓ Hadir</span></td></tr><tr><td style="width:50px;color:var(--lemah)">8</td><td>Alya Maisarah binti Idris</td><td style="text-align:right"><span class="p ok">✓ Hadir</span></td></tr></table></div>
+<div style="display:flex;justify-content:flex-end;margin-top:16px"><div class="btn" style="height:52px;padding:0 28px;font-size:18px;margin:0;border-radius:14px;background:var(--hijau)">✓ Disimpan</div></div></div></div></div></div><div class="s" id="rl0"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class=""><b></b>Kehadiran Kelas</a><a class="on"><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class=""><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1 class="h1">Jadual Relief</h1><div class="h2">Isnin, 11 Januari 2027</div></div><div class="btn kn" style="height:50px;padding:0 26px;font-size:18px;margin:0;border-radius:14px">Jana relief</div></div>
+<div style="display:flex;gap:10px;margin-top:18px;align-items:center"><span style="font-weight:700;color:var(--lemah);font-size:16px">Guru tidak hadir:</span><span class="chip">Sir Fiziey · Kursus</span><span class="chip">Cikgu Nadia · Cuti sakit</span></div>
+<div class="k" style="margin-top:18px;padding:8px 18px"><table class="tbl"><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th style="text-align:right">Guru relief</th></tr><tr><td>W1 · 7:30</td><td>5 Bakti</td><td>Matematik</td><td style="text-align:right"><span class="p kos">—</span></td></tr><tr><td>W2 · 8:00</td><td>4 Amanah</td><td>Sains</td><td style="text-align:right"><span class="p kos">—</span></td></tr><tr><td>W4 · 9:30</td><td>3 Cemerlang</td><td>Sejarah</td><td style="text-align:right"><span class="p kos">—</span></td></tr><tr><td>W5 · 10:20</td><td>2 Damai</td><td>B. Inggeris</td><td style="text-align:right"><span class="p kos">—</span></td></tr><tr><td>W7 · 11:40</td><td>1 Amanah</td><td>Geografi</td><td style="text-align:right"><span class="p kos">—</span></td></tr><tr><td>W8 · 12:10</td><td>5 Bakti</td><td>Sains</td><td style="text-align:right"><span class="p kos">—</span></td></tr></table></div></div></div></div></div><div class="s" id="rl1"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class=""><b></b>Kehadiran Kelas</a><a class="on"><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class=""><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1 class="h1">Jadual Relief</h1><div class="h2">Isnin, 11 Januari 2027</div></div><span class="p ok" style="font-size:17px;padding:10px 18px">✓ Dijana automatik</span></div>
+<div style="display:flex;gap:10px;margin-top:18px;align-items:center"><span style="font-weight:700;color:var(--lemah);font-size:16px">Guru tidak hadir:</span><span class="chip">Sir Fiziey · Kursus</span><span class="chip">Cikgu Nadia · Cuti sakit</span></div>
+<div class="k" style="margin-top:18px;padding:8px 18px"><table class="tbl"><tr><th>Waktu</th><th>Kelas</th><th>Subjek</th><th style="text-align:right">Guru relief</th></tr><tr><td>W1 · 7:30</td><td>5 Bakti</td><td>Matematik</td><td style="text-align:right"><span class="p ok">Cikgu Zul</span></td></tr><tr><td>W2 · 8:00</td><td>4 Amanah</td><td>Sains</td><td style="text-align:right"><span class="p ok">Ustazah Aina</span></td></tr><tr><td>W4 · 9:30</td><td>3 Cemerlang</td><td>Sejarah</td><td style="text-align:right"><span class="p ok">Cikgu Farah</span></td></tr><tr><td>W5 · 10:20</td><td>2 Damai</td><td>B. Inggeris</td><td style="text-align:right"><span class="p ok">Cikgu Zul</span></td></tr><tr><td>W7 · 11:40</td><td>1 Amanah</td><td>Geografi</td><td style="text-align:right"><span class="p ok">Cikgu Hafiz</span></td></tr><tr><td>W8 · 12:10</td><td>5 Bakti</td><td>Sains</td><td style="text-align:right"><span class="p ok">Ustazah Aina</span></td></tr></table></div></div></div></div></div><div class="s" id="opr0"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class=""><b></b>Kehadiran Kelas</a><a class=""><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class="on"><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><h1 class="h1">OPR baharu</h1><div class="h2">Laporan satu muka · dijana untuk cikgu</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:6px">
+<div class="fld"><label>Nama program</label><div class="inp kos" style="">Contoh: Kem Kecemerlangan</div></div><div class="fld"><label>Tarikh</label><div class="inp kos" style="">Pilih tarikh</div></div>
+<div class="fld"><label>Tempat</label><div class="inp kos" style="">Lokasi program</div></div><div class="fld"><label>Penglibatan</label><div class="inp kos" style="">Kelas dan bilangan murid</div></div>
+</div>
+<div class="fld"><label>Objektif</label><div class="inp kos" style="min-height:76px">Tulis objektif program</div></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px"><div><div class="fld" style="margin:0"><label>Gambar (1–3)</label></div><div style="display:flex;gap:12px"><div style="width:118px;height:84px;border-radius:12px;background:#f0f1f5"></div><div style="width:118px;height:84px;border-radius:12px;background:#f0f1f5"></div><div style="width:118px;height:84px;border-radius:12px;background:#f0f1f5"></div></div></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px"><div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px"><span class="cb"></span>Papar di laman awam</div>
+<div class="btn" style="height:52px;padding:0 28px;font-size:18px;margin:0;border-radius:14px">Jana OPR →</div></div></div></div></div></div></div><div class="s" id="opr1"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class=""><b></b>Kehadiran Kelas</a><a class=""><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class="on"><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><h1 class="h1">OPR baharu</h1><div class="h2">Laporan satu muka · dijana untuk cikgu</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:6px">
+<div class="fld"><label>Nama program</label><div class="inp" style="">Program Membaca Bersama</div></div><div class="fld"><label>Tarikh</label><div class="inp" style="">15 Januari 2027</div></div>
+<div class="fld"><label>Tempat</label><div class="inp" style="">Perpustakaan SMK Lajau</div></div><div class="fld"><label>Penglibatan</label><div class="inp" style="">4 Amanah, 5 Bakti · 62 murid</div></div>
+</div>
+<div class="fld"><label>Objektif</label><div class="inp" style="min-height:76px">Memupuk minat membaca dalam kalangan murid melalui sesi membaca bersama guru.</div></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px"><div><div class="fld" style="margin:0"><label>Gambar (1–3)</label></div><div style="display:flex;gap:12px"><div style="width:118px;height:84px;border-radius:12px;background:#c9d6ff"></div><div style="width:118px;height:84px;border-radius:12px;background:#ffe3a3"></div><div style="width:118px;height:84px;border-radius:12px;background:#bfe8cf"></div></div></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:12px"><div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px"><span class="cb on"></span>Papar di laman awam</div>
+<div class="btn" style="height:52px;padding:0 28px;font-size:18px;margin:0;border-radius:14px">Jana OPR →</div></div></div></div></div></div></div><div class="s" id="hr0"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class=""><b></b>Kehadiran Kelas</a><a class=""><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class="on"><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1 class="h1">OPR siap dijana</h1><div class="h2">Program Membaca Bersama · 15 Januari 2027</div></div><span class="p amb" style="font-size:16px;padding:9px 16px">Menunggu kelulusan PK</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px">
+<div class="k" style="padding:26px 28px;box-shadow:0 10px 30px rgba(13,24,56,.08)">
+ <div style="display:flex;align-items:center;gap:12px"><img src="../gambar/ikon-192-v2.png" style="width:46px;height:46px"><div><div style="font-weight:800;font-size:17px">SMK LAJAU, LABUAN</div><div style="font-size:13px;color:var(--lemah);font-weight:700;letter-spacing:.1em">ONE PAGE REPORT</div></div></div>
+ <div style="font-size:24px;font-weight:800;margin:16px 0 10px;color:var(--navy)">Program Membaca Bersama</div>
+ <div style="font-size:15px;line-height:1.9;color:#333"><b>Tarikh:</b> 15 Januari 2027<br><b>Tempat:</b> Perpustakaan SMK Lajau<br><b>Penglibatan:</b> 62 murid</div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px"><div style="height:86px;border-radius:10px;background:#c9d6ff"></div><div style="height:86px;border-radius:10px;background:#ffe3a3"></div><div style="height:86px;border-radius:10px;background:#bfe8cf"></div></div>
+ <div style="height:10px;border-radius:5px;background:#eef0f6;margin-top:16px;width:92%"></div><div style="height:10px;border-radius:5px;background:#eef0f6;margin-top:8px;width:70%"></div>
+</div>
+<div class="k"><div style="font-size:15px;font-weight:700;color:var(--lemah);letter-spacing:.08em;text-transform:uppercase">Senarai semak HRMIS</div><div class="ck"><span class="cb"></span><span style="flex:1">Muat turun OPR (PDF)</span></div><div class="ck"><span class="cb"></span><span style="flex:1">Log masuk HRMIS</span></div><div class="ck"><span class="cb"></span><span style="flex:1">Isi maklumat aktiviti</span></div><div class="ck"><span class="cb"></span><span style="flex:1">Muat naik OPR</span></div><div class="ck"><span class="cb"></span><span style="flex:1">Tanda sudah dihantar</span></div></div>
+</div></div></div></div></div><div class="s" id="hr1"><div class="win"><div class="bar"><i></i><i></i><i></i><div class="url">zulhafiezy.github.io/portal-smklajau/guru</div></div>
+<div class="app"><div class="side"><div class="lg"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><a class=""><b></b>Utama</a><a class=""><b></b>Kehadiran saya</a><a class=""><b></b>Kehadiran Kelas</a><a class=""><b></b>Jadual Relief</a><a class=""><b></b>e-RPH</a><a class="on"><b></b>OPR</a><a class=""><b></b>Pembentukan Karakter</a><a class=""><b></b>Takwim Sekolah</a></div><div class="main"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><h1 class="h1">OPR siap dijana</h1><div class="h2">Program Membaca Bersama · 15 Januari 2027</div></div><span class="p ok" style="font-size:16px;padding:9px 16px">✓ Dipaparkan di laman sekolah</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px">
+<div class="k" style="padding:26px 28px;box-shadow:0 10px 30px rgba(13,24,56,.08)">
+ <div style="display:flex;align-items:center;gap:12px"><img src="../gambar/ikon-192-v2.png" style="width:46px;height:46px"><div><div style="font-weight:800;font-size:17px">SMK LAJAU, LABUAN</div><div style="font-size:13px;color:var(--lemah);font-weight:700;letter-spacing:.1em">ONE PAGE REPORT</div></div></div>
+ <div style="font-size:24px;font-weight:800;margin:16px 0 10px;color:var(--navy)">Program Membaca Bersama</div>
+ <div style="font-size:15px;line-height:1.9;color:#333"><b>Tarikh:</b> 15 Januari 2027<br><b>Tempat:</b> Perpustakaan SMK Lajau<br><b>Penglibatan:</b> 62 murid</div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px"><div style="height:86px;border-radius:10px;background:#c9d6ff"></div><div style="height:86px;border-radius:10px;background:#ffe3a3"></div><div style="height:86px;border-radius:10px;background:#bfe8cf"></div></div>
+ <div style="height:10px;border-radius:5px;background:#eef0f6;margin-top:16px;width:92%"></div><div style="height:10px;border-radius:5px;background:#eef0f6;margin-top:8px;width:70%"></div>
+</div>
+<div class="k"><div style="font-size:15px;font-weight:700;color:var(--lemah);letter-spacing:.08em;text-transform:uppercase">Senarai semak HRMIS</div><div class="ck"><span class="cb on"></span><span style="flex:1">Muat turun OPR (PDF)</span></div><div class="ck"><span class="cb on"></span><span style="flex:1">Log masuk HRMIS</span></div><div class="ck"><span class="cb on"></span><span style="flex:1">Isi maklumat aktiviti</span></div><div class="ck"><span class="cb on"></span><span style="flex:1">Muat naik OPR</span></div><div class="ck"><span class="cb on"></span><span style="flex:1">Tanda sudah dihantar</span></div></div>
+</div></div></div></div></div><div class="s" id="fclock"><div class="fonw"><div class="fon" style="position:relative;left:0;top:0;box-shadow:none"><div class="bz"><div class="scr"><div class="pulau"></div><div class="sb"><span>7:12</span><span class="ik"><b style="height:10px"></b><b style="height:14px"></b><b style="height:18px"></b><span class="bat"></span></span></div><div class="isi"><div class="ah">Kehadiran saya</div><div class="ahs">Isnin, 11 Januari 2027</div>
+<div class="kad" style="text-align:center;padding:34px 24px"><div style="font-size:24px;font-weight:700;color:var(--hijau)">● Sedang bertugas</div>
+<div style="font-size:84px;font-weight:800;letter-spacing:-.03em;margin:6px 0 0">7:12</div><div style="font-size:24px;color:var(--lemah)">Masuk · Selamat bertugas.</div><div class="btn">Clock out</div></div>
+<div class="kad"><div class="lbl">Minggu lepas</div><div class="row"><span>Jum, 8 Jan</span><b>7:05 – 2:40</b></div><div class="row"><span>Kha, 7 Jan</span><span><b>7:21 – 2:45</b> <span class="pil no">lewat</span></span></div><div class="row"><span>Rab, 6 Jan</span><b>7:02 – 3:15</b></div><div class="row"><span>Sel, 5 Jan</span><b>6:58 – 2:50</b></div></div></div></div></div></div></div></div><div class="s" id="fhome"><div class="fonw"><div class="fon" style="position:relative;left:0;top:0;box-shadow:none"><div class="bz"><div class="scr"><div class="pulau"></div><div class="sb"><span>7:15</span><span class="ik"><b style="height:10px"></b><b style="height:14px"></b><b style="height:18px"></b><span class="bat"></span></span></div><div class="isi"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:12px;font-weight:800;font-size:28px"><img src="../gambar/ikon-192-v2.png" style="width:46px;height:46px" alt="">Ruang Guru</div><div class="av">UA</div></div>
+<div class="ah" style="margin-top:22px;font-size:33px">Selamat pagi, Ustazah Aina</div><div class="ahs">Isnin, 11 Jan · Minggu 2</div>
+<div class="kad" style="background:linear-gradient(135deg,#16245a,#0d1838);border:0;color:#fff;padding:26px 28px"><div style="font-size:21px;font-weight:700;opacity:.75;letter-spacing:.06em;text-transform:uppercase">Hari ini anda</div>
+<div style="font-size:44px;font-weight:800;margin-top:6px">Masuk 7:12</div><div style="font-size:23px;opacity:.85">3 kelas · 1 relief · OPR esok</div><div class="btn kn" style="height:68px;margin-top:20px">Buka Kehadiran Kelas →</div></div>
+<div class="kad" style="padding:10px 22px"><div class="row"><b>Relief W4</b><span class="pil bl">5 Bakti</span></div><div class="row"><b>OPR Membaca</b><span class="pil amb">2 hari</span></div><div class="row"><b>Takwim</b><span class="pil bl">PIBG Khamis</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px"><div class="kad lembut" style="margin:0;padding:16px;text-align:center;font-size:19px;font-weight:700"><div style="width:52px;height:52px;border-radius:16px;background:#e8edff;margin:0 auto 8px"></div>Kehadiran</div><div class="kad lembut" style="margin:0;padding:16px;text-align:center;font-size:19px;font-weight:700"><div style="width:52px;height:52px;border-radius:16px;background:#fff3d6;margin:0 auto 8px"></div>Relief</div><div class="kad lembut" style="margin:0;padding:16px;text-align:center;font-size:19px;font-weight:700"><div style="width:52px;height:52px;border-radius:16px;background:#e3f5ea;margin:0 auto 8px"></div>e-RPH</div></div></div></div></div></div></div></div>
+<script>var s=new URLSearchParams(location.search).get('s')||'home';document.getElementById(s).classList.add('on');</script></body></html>
