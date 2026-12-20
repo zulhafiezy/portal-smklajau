@@ -277,6 +277,8 @@ button{font:inherit;color:inherit}
 .kkW{font:800 clamp(80px,22vw,340px)/.8 var(--dsp);letter-spacing:-.06em;color:transparent;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02));-webkit-background-clip:text;background-clip:text;text-align:center;margin:0 -4vw;white-space:nowrap;user-select:none}
 .kkI{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:14px;border-top:1px solid rgba(255,255,255,.12);padding-top:22px;margin-top:20px}
 .kkI a{text-decoration:none;color:#fff}
+.kkP b{color:#fff;font-weight:700}.kkP i{font-style:normal;margin:0 8px;opacity:.5}
+.kkP[hidden]{display:none}
 
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -454,10 +456,12 @@ button{font:inherit;color:inherit}
  <div class="kkW" aria-hidden="true">SEMELA</div>
  <div class="wrap"><div class="kkI">
   <span>SMK Lajau, W.P. Labuan (WEA1002)</span>
+  <span class="kkP" id="pelawat" hidden>Jumlah lawatan portal: <b id="plJ"></b><i aria-hidden="true">&middot;</i>Hari ini: <b id="plH"></b></span>
   <span>Disediakan oleh Cikgu Zul Hafiezy</span>
  </div></div>
 </footer>
 
+<script src="lawat.js?v=1"></script>
 <script>
 (()=>{
 const API_URL='https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5nVNIBMeRB9vxigfldBwcsG6qwuH8htXYroOYfwIJv9/exec';
@@ -642,13 +646,18 @@ $('tb').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLe
 $('ctaTk').addEventListener('click',()=>{if(D&&(D.takwim||[]).length&&tab==='umum'){const b=$('tb-akan');if(b)b.click()}});
 jalur();
 const UKUR=/[?&]ukur=1(&|$)/.test(location.search);   // Ruang Guru > Tetapan mengukur bentuk ruang gambar; tiada data dimuat
-if(!UKUR)try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis();fotoPelayan(D.foto);lukisAk(D.aktiviti)}}catch(e){}
+/* kiraan pelawat portal (lawat.js): bilangan sahaja */
+function lukisPelawat(p){const el=$('pelawat');if(!el||!p||!(Number(p.jumlah)>0))return;const f=n=>Number(n||0).toLocaleString('ms-MY');$('plJ').textContent=f(p.jumlah);$('plH').textContent=f(p.hari);el.hidden=false}
+if(!UKUR)try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis();fotoPelayan(D.foto);lukisAk(D.aktiviti);lukisPelawat(D.pelawat)}}catch(e){}
+let PL=null;
+if(!UKUR&&window.lawatPortal)lawatPortal('awam',p=>{PL=p;lukisPelawat(p);if(D){D.pelawat=p;try{LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}))}catch(e){}}});
 if(!UKUR)(async()=>{
  try{
   const ab=new AbortController(),m=setTimeout(()=>ab.abort(),20000);
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'awam'}),signal:ab.signal});
   clearTimeout(m);const j=await r.json();
-  if(j&&j.ok){D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto,aktiviti:j.aktiviti};LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}));lukis();fotoPelayan(j.foto||{});lukisAk(Array.isArray(j.aktiviti)?j.aktiviti:[])}
+  if(j&&j.ok){const pl=PL&&(!j.pelawat||Number(PL.jumlah)>=Number(j.pelawat.jumlah))?PL:j.pelawat;
+   D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto,aktiviti:j.aktiviti,pelawat:pl};LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}));lukis();fotoPelayan(j.foto||{});lukisAk(Array.isArray(j.aktiviti)?j.aktiviti:[]);lukisPelawat(pl)}
  }catch(e){}
 })();
 })();

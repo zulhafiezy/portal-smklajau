@@ -7,7 +7,12 @@
 <title>Ruang Guru · SMK Lajau</title>
 <meta name="theme-color" content="#21409a">
 <link rel="icon" type="image/png" href="https://i.imgur.com/6RGFP81.png">
-<link rel="apple-touch-icon" href="https://i.imgur.com/6RGFP81.png">
+<link rel="apple-touch-icon" href="../gambar/ikon-apple-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ruang Guru">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +22,7 @@
 <script src="https://accounts.google.com/gsi/client" async></script>
 <script src="pantas.js?v=1"></script>
 <script src="tur.js?v=1"></script>
+<script src="../lawat.js?v=1"></script>
 <style>
 :root{color-scheme:light dark;--navy:#0a1438;--biru:#21409a;--biru2:#3a5fd6;--maroon:#9f0e45;--kuning:#fef102;--hijau:#20b14a;
 --bg:light-dark(#f3f5fb,#080d20);--kad:light-dark(#fff,#111733);--kad2:light-dark(#f7f8fc,#161d3d);--teks:light-dark(#121833,#e9edfb);--lemah:light-dark(#5b6385,#9aa3c7);--garis:light-dark(#e2e6f2,#232b50);--ok:light-dark(#0e7a45,#4fd58c);--okbg:light-dark(#e5f6ec,#0f2d1d);--no:light-dark(#b3123f,#ff7d9b);--nobg:light-dark(#fdebef,#33121c);--amb:light-dark(#8a5a00,#ffcf5c);--ambbg:light-dark(#fff4da,#33280f)}
@@ -172,6 +178,15 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .simpanBar{position:sticky;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px;background:var(--kad);border:1px solid var(--garis);border-radius:16px;box-shadow:0 12px 30px #0a143826;z-index:5}
 .simpanBar span{color:var(--lemah);font-size:13px;margin-left:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.pasangK{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pasangK[hidden]{display:none}
+.pasangK img{width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid var(--garis);flex:none;object-fit:contain;padding:4px}
+.pasangK .pT{flex:1;min-width:220px}.pasangK h3{margin:0 0 4px;font-size:16px}.pasangK p{margin:0;font-size:14px;color:var(--lemah);line-height:1.5}
+.pasangK .pB{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pasangK .ios{display:none}.pasangK.ios .ios{display:block}.pasangK.ios .bukanIos{display:none}
+.pasangK .linkb{background:none;border:0;color:var(--lemah);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 4px}
+#plT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#plT th,#plT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left}#plT td.n,#plT th.n{text-align:right;font-variant-numeric:tabular-nums}
+.plR{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 8px}.plR b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.plR span{font-size:13px;color:var(--lemah)}
 #lajuT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#lajuT th,#lajuT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left}#lajuT td.n,#lajuT th.n{text-align:right;font-variant-numeric:tabular-nums}#lajuT .lambat{color:var(--no,#b42318);font-weight:700}
 
 /* ===== laman utama gaya ilustrasi: karusel sistem, tab bernombor, panel butiran ===== */
@@ -496,6 +511,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
    <a class="nav" href="#data-guru" data-dt="guru"><svg class="i" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Senarai guru<span class="bil" id="bilMenunggu" title="Guru menunggu kelulusan" hidden></span></a>
    <a class="nav" href="#data-murid" data-dt="murid"><svg class="i" viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c3 2 9 2 12 0v-5"/></svg>Senarai murid</a>
    <a class="nav" href="#data-jadual" data-dt="jadual"><svg class="i" viewBox="0 0 24 24"><path d="M3 4h18v18H3zM3 10h18M8 2v4M16 2v4M9 14h2M13 14h2M9 18h2"/></svg>Jadual kelas</a>
+   <a class="nav" href="../" id="navLaman"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Laman utama sekolah</a>
    <div class="sp"></div>
    <button class="versi" id="bVersi" type="button" title="Apa yang baharu">Versi <span id="vNo"></span> · Apa yang baharu</button>
    <button class="nav" id="bTema" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Tukar tema</span></button>
@@ -513,6 +529,13 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </div>
     <section class="hiS" id="hiS" hidden aria-label="Hari ini anda"></section>
     <div class="msg amb" id="ingatIc" hidden style="margin:0 0 16px">No. IC anda belum diisi. <a href="#akaun">Isi di Akaun saya</a> supaya data guru untuk kerja rasmi lengkap.</div>
+    <div class="kad pasangK" id="pasangK" hidden>
+     <img src="../gambar/ikon-192.png" alt="" width="52" height="52">
+     <div class="pT"><h3>Pasang Ruang Guru di peranti anda</h3>
+      <p class="bukanIos">Buka Ruang Guru terus dari desktop atau skrin utama telefon, dalam tetingkap sendiri.</p>
+      <p class="ios">Di iPhone atau iPad: tekan butang Kongsi pada pelayar, kemudian pilih Tambah ke Skrin Utama. Aplikasi ini dikira sebagai satu peranti, jadi anda perlu log masuk sekali lagi di dalamnya.</p></div>
+     <div class="pB"><button class="btn b bukanIos" type="button" id="pasangYa">Pasang</button><button class="btn" type="button" id="pasangNanti">Bukan sekarang</button><button class="linkb" type="button" id="pasangTidak">Jangan tanya lagi</button></div>
+    </div>
     <div class="kad petaK" id="petaK" hidden>
      <div class="petaH"><b>Kawasan sekolah dan lokasi anda</b><button class="btn s" type="button" data-fly="sek">Sekolah</button><button class="btn s" type="button" data-fly="saya">Saya</button><button class="btn s" type="button" data-fly="semua">Kedua-dua</button></div>
      <div id="peta" role="application" aria-label="Peta lokasi"></div>
@@ -570,6 +593,8 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </form>
     <div class="kad" id="kLaju"><h3 class="kh">Kelajuan pelayan</h3><p>Purata masa pelayan menjawab setiap jenis permintaan dalam 7 hari terakhir, paling perlahan di atas. Masa ini tidak termasuk masa internet guru.</p>
      <div id="lajuT"></div><button class="btn s" type="button" id="bLaju">Muat semula</button></div>
+    <div class="kad" id="kPelawat"><h3 class="kh">Pelawat portal</h3><p>Setiap pelayar dikira sekali sehari, sama ada ia membuka laman utama sekolah atau Ruang Guru. Hanya bilangan disimpan, tanpa nama atau lokasi.</p>
+     <div id="plT"></div><button class="btn s" type="button" id="bPelawat">Muat semula</button></div>
     <div class="kad" id="kFoto"><h3 class="kh">Gambar laman awam</h3><p>Gambar pada laman utama sekolah yang dibuka oleh orang ramai. Pilih gambar asal yang jelas. Tekan pada gambar untuk menanda kedudukan wajah supaya tidak terpotong, kemudian tekan Simpan kedudukan.</p>
      <p class="laNota">Dapatkan kebenaran pengetua atau jurugambar sebelum memaparkan gambar murid kepada umum.</p>
      <div id="laRalat"></div><div class="laG" id="laG"></div></div>
@@ -606,7 +631,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </div>
     <div class="kad" id="kTur">
      <h3 class="kh">Lawatan dan panduan</h3><p>Lihat semula pengenalan ringkas bahagian-bahagian Ruang Guru.</p>
-     <div class="alat2" style="margin:8px 0 0"><button class="btn" type="button" id="aTur">Mulakan lawatan</button><button class="btn" type="button" id="aTurSemula">Tunjuk semula semua panduan sistem</button></div>
+     <div class="alat2" style="margin:8px 0 0"><button class="btn" type="button" id="aTur">Mulakan lawatan</button><button class="btn" type="button" id="aTurSemula">Tunjuk semula semua panduan sistem</button><button class="btn" type="button" id="aPasang" hidden>Pasang Ruang Guru di peranti ini</button></div>
      <p class="hint" id="aTurNota" style="margin:8px 0 0">Setiap sistem ada panduan ringkas yang dipapar kali pertama anda membukanya. Butang ? dalam sistem membuka panduan itu semula.</p>
     </div>
     <h3 style="margin:22px 0 10px">Peranti yang sedang log masuk</h3>
@@ -738,6 +763,31 @@ $('sCuba').onclick=()=>{pintu();toast('Tekan butang Google sekali lagi')};
 document.querySelectorAll('[data-batal]').forEach(b=>b.onclick=()=>pintu());
 
 /* aplikasi */
+/* ===== Pasang Ruang Guru sebagai aplikasi (Chrome/Edge: kotak pasang pelayar; iPhone/iPad: langkah Tambah ke Skrin Utama) ===== */
+let pasangE=null;
+const dlmApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const iosPeranti=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function lukisPasang(){
+ const k=$('pasangK'),a=$('aPasang');if(!k)return;
+ const st=LS.get('rg_pasang'),tunda=Number(LS.get('rg_pasang_tunda')||0),app=dlmApp();
+ if(a)a.hidden=app||!pasangE;
+ const boleh=!!saya&&!app&&st!=='tidak'&&st!=='dipasang'&&Date.now()>tunda&&(!!pasangE||iosPeranti());
+ k.hidden=!boleh;if(boleh)k.classList.toggle('ios',!pasangE);
+}
+async function pasangSekarang(){
+ if(!pasangE)return;const e=pasangE;pasangE=null;
+ try{e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')LS.set('rg_pasang','dipasang');else LS.set('rg_pasang_tunda',String(Date.now()+7*864e5))}catch(x){}
+ lukisPasang();
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();pasangE=e;lukisPasang()});
+addEventListener('appinstalled',()=>{pasangE=null;LS.set('rg_pasang','dipasang');lukisPasang();toast('Ruang Guru dipasang. Buka dari desktop atau skrin utama.','ok')});
+$('pasangYa').onclick=pasangSekarang;
+$('aPasang').onclick=pasangSekarang;
+$('pasangNanti').onclick=()=>{LS.set('rg_pasang_tunda',String(Date.now()+7*864e5));lukisPasang()};
+$('pasangTidak').onclick=()=>{LS.set('rg_pasang','tidak');lukisPasang();toast('Baik. Anda boleh memasangnya kemudian dari Akaun saya.')};
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})});
+if(window.lawatPortal)lawatPortal('guru');
+
 function masukApp(){
  if($('vApp').hidden)papar('vApp');
  $('uNama').textContent=saya.nama||saya.email;$('uPeranan').textContent=PERANAN[saya.peranan]||saya.peranan;lukisAvatar();
@@ -748,7 +798,7 @@ function masukApp(){
  lukisAlat();lukisPintas();
  ingatIc();
  if(perluTur())jadualTur();else semakVersi();
- muatUtama();muatPrSaya();
+ muatUtama();muatPrSaya();lukisPasang();
  halKini='';laluan();
 }
 
@@ -1119,8 +1169,10 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.20.1',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.20.1',t:'20 Disember 2026',l:[
+const VERSI='2026.12.20.2',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.20.2',t:'20 Disember 2026',l:[
+ 'Pasang Ruang Guru sebagai aplikasi di komputer atau telefon. Tekan Pasang pada kad di laman utama, atau dari Akaun saya.',
+ 'Pautan Laman utama sekolah dalam menu.']},{v:'2026.12.20.1',t:'20 Disember 2026',l:[
  'Panduan ringkas dalam setiap sistem. Panduan dipapar kali pertama anda membuka sistem itu, dan butang ? membukanya semula. Tandakan Jangan tunjuk lagi atau tekan Langkau.',
  'Guru yang memegang peranan sistem (cth. Urus aktiviti) melihat langkah tambahan. Jika anda menerima peranan baharu, hanya langkah baharu dipapar.',
  'Aktiviti dan OPR: tandakan Papar di laman awam dalam borang OPR untuk berkongsi aktiviti di laman sekolah selepas disemak.']},{v:'2026.12.19.5',t:'19 Disember 2026',l:[
@@ -1851,8 +1903,21 @@ async function muatLaju(){
   el.innerHTML=`<table><thead><tr><th>Permintaan</th><th class="n">Bilangan</th><th class="n">Purata</th><th class="n">Paling lama</th></tr></thead><tbody>${L.baris.slice(0,25).map(r=>`<tr><td>${esc(lajuLabel(r.k))}</td><td class="n">${r.n}</td><td class="n${r.purata>=4000?' lambat':''}">${saat(r.purata)}</td><td class="n">${saat(r.maks)}</td></tr>`).join('')}</tbody></table>`;
  }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Rekod kelajuan perlukan Kod.gs baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
 }
+/* Pelawat portal (super admin): bilangan sehari, laman utama dan Ruang Guru */
+async function muatPelawat(){
+ const el=$('plT');el.innerHTML='<p class="kosong">Memuatkan...</p>';
+ try{
+  const r=await api('pelawat',{token:tok()}),L=r.hariPelawat||[],p=r.pelawat||{},f=n=>Number(n||0).toLocaleString('ms-MY');
+  const t30=L.slice(0,30).reduce((a,x)=>a+x.unik,0);
+  let h=`<div class="plR"><div><b>${f(p.jumlah)}</b><span>Jumlah lawatan portal</span></div><div><b>${f(p.hari)}</b><span>Hari ini</span></div><div><b>${f(t30)}</b><span>30 hari terakhir</span></div></div>`;
+  if(!L.length)h+='<p class="kosong">Belum ada rekod. Kiraan bermula selepas Code baharu dideploy.</p>';
+  else h+=`<table><thead><tr><th>Tarikh</th><th class="n">Pelawat</th><th class="n">Laman utama</th><th class="n">Ruang Guru</th></tr></thead><tbody>${L.slice(0,30).map(x=>`<tr><td>${esc(new Date(x.tarikh+'T00:00:00').toLocaleDateString('ms-MY',{weekday:'short',day:'numeric',month:'short'}))}</td><td class="n">${f(x.unik)}</td><td class="n">${f(x.awam)}</td><td class="n">${f(x.guru)}</td></tr>`).join('')}</tbody></table>`;
+  el.innerHTML=h;
+ }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Kiraan pelawat perlukan Code baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
+}
+$('bPelawat').onclick=()=>muatPelawat();
 async function muatTetapan(){
- $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();muatFotoLaman();
+ $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();muatPelawat();muatFotoLaman();
  const simpan=C.get('tetapan');if(simpan)isiBorang(simpan);
  try{const t=(await api('tetapan',{token:tok()})).tetapan;C.set('tetapan',t);if(!$('tNota').textContent)isiBorang(t)}
  catch(e){
