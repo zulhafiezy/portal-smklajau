@@ -472,6 +472,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
    <p>Untuk guru SMK Lajau. Log masuk dengan akaun DELIMa anda (@moe-dl.edu.my).</p>
    <div id="gbtn"></div>
    <button class="lain" id="bLain" type="button">Log masuk dengan akaun Google lain (pentadbir)</button>
+   <p style="margin:14px 0 0"><a class="lain" href="panduan.html">Guru baharu? Baca panduan mula</a></p>
   </div>
   <form id="pDaftar" hidden>
    <h1>Daftar akaun</h1>
@@ -638,7 +639,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </div>
     <div class="kad" id="kTur">
      <h3 class="kh">Lawatan dan panduan</h3><p>Lihat semula pengenalan ringkas bahagian-bahagian Ruang Guru.</p>
-     <div class="alat2" style="margin:8px 0 0"><button class="btn" type="button" id="aTur">Mulakan lawatan</button><button class="btn" type="button" id="aTurSemula">Tunjuk semula semua panduan sistem</button><button class="btn" type="button" id="aPasang" hidden>Pasang Ruang Guru di peranti ini</button></div>
+     <div class="alat2" style="margin:8px 0 0"><button class="btn" type="button" id="aTur">Mulakan lawatan</button><button class="btn" type="button" id="aTurSemula">Tunjuk semula semua panduan sistem</button><button class="btn" type="button" id="aPasang" hidden>Pasang Ruang Guru di peranti ini</button><a class="btn" href="panduan.html" target="_blank" rel="noopener">Panduan mula (boleh dicetak)</a></div>
      <p class="hint" id="aTurNota" style="margin:8px 0 0">Setiap sistem ada panduan ringkas yang dipapar kali pertama anda membukanya. Butang ? dalam sistem membuka panduan itu semula.</p>
     </div>
     <h3 style="margin:22px 0 10px">Peranti yang sedang log masuk</h3>
@@ -1176,8 +1177,9 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.20.4',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.20.4',t:'20 Disember 2026',l:[
+const VERSI='2026.12.20.5',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.20.5',t:'20 Disember 2026',l:[
+ 'Panduan mula untuk guru baharu: satu halaman dengan kod QR, boleh dicetak. Pautan di skrin log masuk dan di Akaun saya.']},{v:'2026.12.20.4',t:'20 Disember 2026',l:[
  'Sandaran harian: semua data portal disalin setiap malam. Super admin boleh memulihkan satu sistem atau semua dari Tetapan.']},{v:'2026.12.20.3',t:'20 Disember 2026',l:[
  'Sandaran mingguan automatik bagi semua data portal (super admin boleh melihatnya dalam Tetapan).',
  'Kiraan pelawat kini lebih ringan dan tidak melambatkan clock in.']},{v:'2026.12.20.2',t:'20 Disember 2026',l:[
