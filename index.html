@@ -452,10 +452,29 @@ const KH=[
  ['pibg','PIBG dan komuniti','Program bersama ibu bapa dan komuniti',['#0e7490','#3a5fd6','#20b14a'],'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 20c0-2.6 1.4-4.6 3.5-4.6S21 17.4 21 20"/>']];
 $('bt').innerHTML=KH.map((k,n)=>`<div class="tl" data-foto="${k[0]}" data-r="${n%3+1}"><div class="seni" aria-hidden="true" style="background:${k[3][0]}"><i class="bl b1" style="background:${k[3][1]}"></i><i class="bl b2" style="background:${k[3][2]}"></i><i class="bl b4"></i></div><span class="ik" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px;color:#fff">${k[4]}</svg></span><div class="tx"><small>0${n+1}</small><h3>${esc(k[1])}</h3><p>${esc(k[2])}</p></div></div>`).join('');
 
-/* gambar: jika ada, ganti panel warna */
-document.querySelectorAll('[data-foto]').forEach(el=>{const f=FOTO[el.dataset.foto];if(!f)return;
- const d=document.createElement('div');d.className='foto';d.style.backgroundImage='url("'+encodeURI(f)+'")';
- const s=el.querySelector('.seni');(s?s.after(d):el.prepend(d));el.classList.add('ada-foto')});
+/* gambar: jika ada, ganti panel warna. Super admin boleh menukar gambar dalam Ruang Guru > Tetapan (foto dari pelayan). */
+function letakFoto(k,url,fx,fy){document.querySelectorAll('[data-foto="'+k+'"]').forEach(el=>{let d=el.querySelector('.foto');
+ if(!url){if(d)d.remove();el.classList.remove('ada-foto');return}
+ if(!d){d=document.createElement('div');d.className='foto';const s=el.querySelector('.seni');(s?s.after(d):el.prepend(d))}
+ d.style.backgroundImage='url("'+(/^(blob|data):/.test(url)?url:encodeURI(url))+'")';d.style.backgroundPosition=isFinite(fx)&&isFinite(fy)&&fx!==null&&fy!==null?fx+'% '+fy+'%':'';el.classList.add('ada-foto')})}
+Object.keys(FOTO).forEach(k=>{if(FOTO[k])letakFoto(k,FOTO[k])});
+const FOTO_URL={};
+async function fotoSimpanan(k,v){
+ const kunci=location.origin+'/__semela-foto/'+k+'/'+v;let c=null;
+ try{if(window.caches){c=await caches.open('semela-foto');const m=await c.match(kunci);if(m)return URL.createObjectURL(await m.blob())}}catch(e){c=null}
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'awamFoto',kunci:k})});
+ const j=await r.json();if(!j||!j.ok||!j.data||j.v!==v)return '';
+ const b=await (await fetch(j.data)).blob();
+ if(c){try{await c.put(kunci,new Response(b,{headers:{'Content-Type':b.type}}));(await c.keys()).forEach(q=>{const u=q.url;if(u.indexOf('/__semela-foto/'+k+'/')>0&&u!==kunci)c.delete(q)})}catch(e){}}
+ return URL.createObjectURL(b);
+}
+function fotoPelayan(f){if(!f||typeof f!=='object')return;
+ Object.keys(FOTO).forEach(k=>{const e=f[k];
+  if(!e){if(FOTO_URL[k]===undefined)return;delete FOTO_URL[k];letakFoto(k,FOTO[k]);return}
+  if(e.buang){FOTO_URL[k]='';letakFoto(k,'');return}
+  if(!e.v){FOTO_URL[k]='f';letakFoto(k,FOTO[k],e.fx,e.fy);return}
+  const tanda=e.v+'|'+e.fx+'|'+e.fy;if(FOTO_URL[k]===tanda)return;FOTO_URL[k]=tanda;
+  fotoSimpanan(k,e.v).then(u=>{if(u&&FOTO_URL[k]===tanda)letakFoto(k,u,e.fx,e.fy)}).catch(()=>{})})}
 
 /* kepala dan menu telefon */
 const kp=$('kp');const atas=()=>kp.classList.toggle('sc',scrollY>20);atas();
@@ -544,13 +563,13 @@ $('tb').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLe
  const n=B[(i+(e.key==='ArrowRight'?1:-1)+B.length)%B.length];n.click();n.focus()});
 $('ctaTk').addEventListener('click',()=>{if(D&&(D.takwim||[]).length&&tab==='umum'){const b=$('tb-akan');if(b)b.click()}});
 jalur();
-try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis()}}catch(e){}
+try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis();fotoPelayan(D.foto)}}catch(e){}
 (async()=>{
  try{
   const ab=new AbortController(),m=setTimeout(()=>ab.abort(),20000);
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'awam'}),signal:ab.signal});
   clearTimeout(m);const j=await r.json();
-  if(j&&j.ok){D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[]};LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}));lukis()}
+  if(j&&j.ok){D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto};LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}));lukis();fotoPelayan(j.foto)}
  }catch(e){}
 })();
 })();

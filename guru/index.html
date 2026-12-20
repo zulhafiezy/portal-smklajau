@@ -100,6 +100,17 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 @media (max-width:600px){.gu-p{width:100%}.row .gu-p select{flex:1}.gu-a{justify-content:flex-start}.gu-sw{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.gu-sw{grid-template-columns:1fr}}
 .alat2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.alat2 input{width:auto}
+.laG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
+.laI{border:1px solid var(--garis);border-radius:14px;padding:12px;background:var(--kad2);display:flex;flex-direction:column;gap:10px}
+.laI .alat2{margin:0}.laT b{display:block;font-size:14px}.laT small{color:var(--lemah);font-size:12px}
+.laP{position:relative;width:fit-content;max-width:100%;margin:0 auto;border-radius:10px;overflow:hidden;cursor:crosshair;line-height:0;outline-offset:2px}
+.laP img{max-width:100%;max-height:260px;width:auto;height:auto;display:block}
+.laP .laD{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0a1438,0 2px 8px #0008;pointer-events:none}
+.laK{display:grid;place-items:center;height:120px;border-radius:10px;color:#fff;font-size:13px;background:linear-gradient(135deg,#3a5fd6,#6a3fd1,#c0175a);line-height:1.4;text-align:center;padding:0 12px}
+.laC{display:flex;gap:8px;align-items:center}.laC small{color:var(--lemah);font-size:12px}
+.laC i{display:block;border-radius:8px;background-size:cover;background-repeat:no-repeat;flex:none;border:1px solid var(--garis)}
+.laC i.lebar{width:96px;height:54px}.laC i.tinggi{width:48px;height:60px}
+.laNota{font-size:13px;background:var(--ambbg);color:var(--amb);border-radius:10px;padding:10px 12px;margin:8px 0 0}
 @media (max-width:560px){.jam{grid-template-columns:1fr}.jam .btn{justify-content:center}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--teks);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:50}
 /* ===== gerak, muat & peta ===== */
@@ -551,6 +562,9 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </form>
     <div class="kad" id="kLaju"><h3 class="kh">Kelajuan pelayan</h3><p>Purata masa pelayan menjawab setiap jenis permintaan dalam 7 hari terakhir, paling perlahan di atas. Masa ini tidak termasuk masa internet guru.</p>
      <div id="lajuT"></div><button class="btn s" type="button" id="bLaju">Muat semula</button></div>
+    <div class="kad" id="kFoto"><h3 class="kh">Gambar laman awam</h3><p>Gambar pada laman utama sekolah yang dibuka oleh orang ramai. Pilih gambar asal yang jelas. Tekan pada gambar untuk menanda kedudukan wajah supaya tidak terpotong, kemudian tekan Simpan kedudukan.</p>
+     <p class="laNota">Dapatkan kebenaran pengetua atau jurugambar sebelum memaparkan gambar murid kepada umum.</p>
+     <div id="laRalat"></div><div class="laG" id="laG"></div></div>
    </section>
    <section id="hData" hidden>
     <div class="dtK"><h2 id="dtT">Senarai guru</h2><a class="btn s" id="dtBaru" href="data/#guru" target="_blank" rel="noopener">Buka dalam tab baharu</a></div>
@@ -1723,6 +1737,67 @@ $('hgCsv').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='kehadiran-guru-'+$('hgTarikh').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 };
 
+/* gambar laman awam (super admin) */
+const LA=[['utama','Gambar utama','lebar','Di bahagian atas sekali laman'],['pengetua','Perutusan pengetua','tinggi','Kad Tentang 01'],['visi','Visi, misi dan moto','tinggi','Kad Tentang 02'],['sejarah','Sejarah','tinggi','Kad Tentang 03'],
+ ['majlis','Majlis rasmi','tinggi','Kehidupan sekolah 01'],['akademik','Akademik','lebar','Kehidupan sekolah 02'],['koko','Kokurikulum','lebar','Kehidupan sekolah 03'],['sukan','Sukan','lebar','Kehidupan sekolah 04'],['ppki','Pendidikan Khas','lebar','Kehidupan sekolah 05'],['pibg','PIBG dan komuniti','lebar','Kehidupan sekolah 06']];
+const LA_ASAL={utama:50,pengetua:18,majlis:50,akademik:50,koko:50,sukan:25,pibg:22};   // gambar asal dalam repo dan kedudukan menegak lalai
+let laFoto=null,laSedia=false;const laData={},laUbah={};
+function laSemasa(k){const e=(laFoto||{})[k]||{};
+ if(e.buang)return{jenis:'buang'};
+ if(e.v)return{jenis:'naik',url:laData[k]&&laData[k].v===e.v?laData[k].d:'',fx:e.fx??50,fy:e.fy??50,masa:e.masa};
+ if(k in LA_ASAL)return{jenis:'asal',url:'../gambar/'+k+'.jpg',fx:e.fx??50,fy:e.fy??LA_ASAL[k]};
+ return{jenis:'tiada'}}
+function lukisFotoLaman(){
+ const G=$('laG');if(!laFoto){G.innerHTML='';return}
+ G.innerHTML=LA.map(([k,nama,bentuk,lokasi])=>{const s=laSemasa(k),u=laUbah[k]||{},fx=u.fx??s.fx,fy=u.fy??s.fy,ada=s.jenis==='naik'||s.jenis==='asal';
+  const status=s.jenis==='naik'?'Gambar dimuat naik'+(s.masa?' · '+esc(s.masa):''):s.jenis==='asal'?'Gambar asal laman':'Panel warna (tiada gambar)';
+  const pra=ada?(s.url?`<div class="laP" tabindex="0" role="button" data-k="${k}" aria-label="Tekan untuk tanda kedudukan wajah, gambar ${esc(nama)}"><img src="${esc(s.url)}" alt=""><i class="laD" style="left:${fx}%;top:${fy}%"></i></div>
+   <div class="laC"><i class="${bentuk}" style="background-image:url('${esc(s.url)}');background-position:${fx}% ${fy}%"></i><small>Pratonton potongan pada laman</small></div>`:'<div class="laK">Memuatkan gambar...</div>'):'<div class="laK">Panel warna dipaparkan</div>';
+  return `<div class="laI" data-k="${k}"><div class="laT"><b>${esc(nama)}</b><small>${esc(lokasi)} · ${status}</small></div>${pra}
+   <div class="alat2"><label class="btn s b">Tukar gambar<input type="file" accept="image/*" hidden data-la="fail" data-k="${k}"></label>
+   ${ada?`<button class="btn s b" type="button" data-la="fokus" data-k="${k}"${laUbah[k]?'':' hidden'}>Simpan kedudukan</button><button class="btn s no" type="button" data-la="buang" data-k="${k}">Buang</button>`:''}
+   ${(s.jenis==='naik'||s.jenis==='buang'||(laFoto[k]&&laFoto[k].fx!==undefined))&&(k in LA_ASAL)?`<button class="btn s" type="button" data-la="asal" data-k="${k}">Guna gambar asal</button>`:''}</div></div>`}).join('');
+}
+async function muatFotoLaman(){
+ $('laRalat').innerHTML='';
+ if(!laSedia){const s=C.get('laFoto');if(s){laFoto=s;lukisFotoLaman()}}
+ try{laFoto=(await api('laman',{token:tok(),aksi:'senarai'})).foto||{};laSedia=true;C.set('laFoto',laFoto);lukisFotoLaman();muatDataFoto()}
+ catch(e){if(e.kod==='tiada_tindakan'||e.kod==='tiada_laman'){laFoto=null;lukisFotoLaman();isi($('laRalat'),'<p class="kosong">Kad ini perlukan fail LamanAwam.gs dan fail Code terbaharu dalam Apps Script. Tampal kedua-duanya, deploy sebagai versi baharu, kemudian muat semula halaman ini.</p>')}
+  else toast(e.message,'no')}
+}
+async function muatDataFoto(){
+ for(const [k] of LA){const e=(laFoto||{})[k];if(!e||!e.v||(laData[k]&&laData[k].v===e.v))continue;
+  try{const r=await api('awamFoto',{kunci:k});if(r.data&&r.v===e.v){laData[k]={v:r.v,d:r.data};lukisFotoLaman()}}catch(x){}}
+}
+function besarkanGambar(fail){return new Promise((ok,gagal)=>{const u=URL.createObjectURL(fail),im=new Image();
+ im.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  let q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>880000&&q>.45){q-=.08;d=c.toDataURL('image/jpeg',q)}
+  if(d.length>880000)return gagal(new Error('Gambar terlalu besar. Cuba gambar lain.'));
+  if(c.width<900&&c.height<900)toast('Gambar ini kecil ('+c.width+' x '+c.height+'), jadi mungkin kabur di laman. Gambar asal kamera lebih jelas.');
+  ok(d)};
+ im.onerror=()=>{URL.revokeObjectURL(u);gagal(new Error('Gambar tidak dapat dibuka. Cuba fail JPEG atau PNG.'))};im.src=u})}
+async function tindakFoto(k,data,b){if(b)sibuk(b);
+ try{const r=await api('laman',Object.assign({token:tok(),kunci:k},data));laFoto=r.foto||{};C.set('laFoto',laFoto);delete laUbah[k];lukisFotoLaman();return true}
+ catch(e){toast(e.kod==='tiada_tindakan'||e.kod==='tiada_laman'?'Pelayan belum dikemas kini untuk gambar laman.':e.message,'no');if(b)siap(b);return false}}
+$('laG').addEventListener('change',async e=>{const i=e.target.closest('[data-la="fail"]');if(!i)return;const k=i.dataset.k,f=i.files&&i.files[0];i.value='';if(!f)return;
+ if(!/^image\//.test(f.type||'image/'))return void toast('Pilih fail gambar','no');
+ try{toast('Memuat naik gambar...');const d=await besarkanGambar(f);const fy=k==='pengetua'?25:40;
+  if(await tindakFoto(k,{aksi:'simpan',gambar:d,fx:50,fy:fy})){const e2=laFoto[k];if(e2&&e2.v)laData[k]={v:e2.v,d:d};lukisFotoLaman();toast('Gambar disimpan. Tekan pada wajah untuk laras kedudukan jika perlu.','ok')}}
+ catch(err){toast(err.message,'no')}});
+function tandaFokus(p,cx,cy){const k=p.dataset.k,im=p.querySelector('img'),r=im.getBoundingClientRect();if(!r.width||!r.height)return;
+ const fx=Math.round(Math.max(0,Math.min(100,(cx-r.left)/r.width*100))),fy=Math.round(Math.max(0,Math.min(100,(cy-r.top)/r.height*100)));
+ laUbah[k]={fx,fy};lukisFotoLaman();const n=$('laG').querySelector('.laP[data-k="'+k+'"]');if(n)n.focus()}
+$('laG').addEventListener('click',async e=>{
+ const p=e.target.closest('.laP');if(p)return tandaFokus(p,e.clientX,e.clientY);
+ const b=e.target.closest('button[data-la]');if(!b)return;const k=b.dataset.k,a=b.dataset.la,nama=(LA.find(x=>x[0]===k)||[])[1];
+ if(a==='fokus'){const u=laUbah[k];if(u&&await tindakFoto(k,{aksi:'fokus',fx:u.fx,fy:u.fy},b))toast('Kedudukan disimpan','ok')}
+ else if(a==='buang'){if(!confirm('Buang gambar '+nama+'? Laman awam akan memaparkan panel warna.'))return;if(await tindakFoto(k,{aksi:'buang'},b))toast('Gambar dibuang','ok')}
+ else if(a==='asal'){if(!confirm('Guna semula gambar asal laman untuk '+nama+'?'))return;if(await tindakFoto(k,{aksi:'asal'},b))toast('Gambar asal digunakan','ok')}});
+$('laG').addEventListener('keydown',e=>{const p=e.target.closest('.laP');if(!p)return;const k=p.dataset.k,s=laSemasa(k),u=laUbah[k]||{fx:s.fx,fy:s.fy};
+ const L={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];if(!L)return;e.preventDefault();
+ laUbah[k]={fx:Math.max(0,Math.min(100,u.fx+L[0])),fy:Math.max(0,Math.min(100,u.fy+L[1]))};lukisFotoLaman();const n=$('laG').querySelector('.laP[data-k="'+k+'"]');if(n)n.focus()});
+
 /* tetapan (super admin) */
 let tAsal=null,petaT=null,lapT={};
 const TMEDAN={lewat:'tLewat',radius:'tRadius',toleransi:'tTol',ketepatanMaks:'tKet',lat:'tLat',lng:'tLng',maxDevices:'tPeranti'};
@@ -1742,7 +1817,7 @@ async function muatLaju(){
  }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Rekod kelajuan perlukan Kod.gs baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
 }
 async function muatTetapan(){
- $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();
+ $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();muatFotoLaman();
  const simpan=C.get('tetapan');if(simpan)isiBorang(simpan);
  try{const t=(await api('tetapan',{token:tok()})).tetapan;C.set('tetapan',t);if(!$('tNota').textContent)isiBorang(t)}
  catch(e){
