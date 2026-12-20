@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ms">
+<head><meta name="robots" content="noindex"><script src="/portal-smklajau/ujivid/mock.js?v=20"></script><script src="/portal-smklajau/ujivid/gambar.js?v=20"></script><script src="/portal-smklajau/ujivid/data.js?v=20"></script><script src="/portal-smklajau/ujivid/data2.js?v=20"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Keceriaan Kelas · SMK Lajau</title>
+<meta name="theme-color" content="#8a3a12">
+<link rel="icon" href="/portal-smklajau/gambar/ikon-512-v2.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"></noscript>
+<script>try{var t=localStorage.getItem('smklajau-tema');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="keceriaan.css?v=20261219a">
+</head>
+<body>
+<header class="top">
+ <div class="wrap top-in">
+  <a class="balik" href="../" title="Kembali ke Ruang Guru">&lsaquo; Ruang Guru</a>
+  <div class="judul"><b>Keceriaan Kelas</b><span id="hSub"></span></div>
+  <button class="ikon" id="bTema" type="button" aria-label="Tukar mod cerah atau gelap" title="Mod cerah / gelap"><svg class="i" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+ </div>
+ <nav class="wrap tabs" id="tabs" hidden>
+  <button type="button" data-tab="nilai" aria-pressed="true">Penilaian</button>
+  <button type="button" data-tab="keputusan" aria-pressed="false">Keputusan</button>
+  <button type="button" data-tab="jadual" aria-pressed="false">Jadual penilai</button>
+  <button type="button" data-tab="sejarah" aria-pressed="false" hidden>Sejarah</button>
+  <button type="button" data-tab="tetapan" aria-pressed="false" hidden>Tetapan</button>
+ </nav>
+</header>
+<main class="wrap" id="view"><div class="muat"><span class="spin"></span>Memuatkan keceriaan kelas...</div></main>
+<footer class="foot wrap">Keceriaan Kelas &middot; Portal SMK Lajau &middot; Disediakan oleh Cikgu Zul Hafiezy</footer>
+<div id="pdfStage"></div>
+<div id="toastHost"></div>
+<script src="../pantas.js?v=1"></script>
+<script src="../pek.js?v=1"></script>
+<script src="js/keceriaan.js?v=3"></script>
+<script src="../tur.js?v=1"></script>
+</body>
+</html>
