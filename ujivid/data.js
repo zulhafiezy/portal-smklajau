@@ -5,11 +5,11 @@
   {tarikh:'2027-01-11',masuk:'6:12 pg',keluar:'',lewat:false},{tarikh:'2027-01-08',masuk:'6:08 pg',keluar:'2:10 ptg'},{tarikh:'2027-01-07',masuk:'7:04 pg',keluar:'2:15 ptg',lewat:true},{tarikh:'2027-01-06',masuk:'6:15 pg',keluar:'2:05 ptg'},{tarikh:'2027-01-05',masuk:'6:21 pg',keluar:'2:12 ptg'}],tetapan:{}};
  function slot(w,m,t,s,k){return{w:String(w),m:m,t:t,s:s,k:k}}
  var MINGGU=[
-  [slot(2,480,515,'Pendidikan Islam','4 Amanah'),slot(3,515,550,'Pendidikan Islam','4 Amanah'),slot(6,640,675,'Bahasa Arab','3 Cemerlang'),slot(8,710,745,'PJK','2 Damai')],
-  [slot(1,450,480,'Bahasa Arab','3 Cemerlang'),slot(5,605,640,'Pendidikan Islam','4 Bakti')],
-  [slot(2,480,515,'PJK','2 Damai'),slot(4,550,585,'Bahasa Arab','3 Cemerlang')],
-  [slot(1,450,480,'Pendidikan Islam','4 Amanah'),slot(6,640,675,'PJK','4 Bakti')],
-  [slot(3,515,550,'Bahasa Arab','3 Cemerlang')]];
+  [slot(2,480,510,'Pendidikan Islam','4 Amanah'),slot(3,510,540,'Pendidikan Islam','4 Amanah'),slot(6,620,650,'Bahasa Arab','3 Cemerlang'),slot(8,680,710,'PJK','2 Damai')],
+  [slot(1,450,480,'Bahasa Arab','3 Cemerlang'),slot(5,570,600,'Pendidikan Islam','4 Bakti')],
+  [slot(2,480,510,'PJK','2 Damai'),slot(4,540,570,'Bahasa Arab','3 Cemerlang')],
+  [slot(1,450,480,'Pendidikan Islam','4 Amanah'),slot(6,620,650,'PJK','4 Bakti')],
+  [slot(3,510,540,'Bahasa Arab','3 Cemerlang')]];
  if(/[?&]belum=1/.test(location.search)){HADIR.hariIni=null;HADIR.sejarah=HADIR.sejarah.slice(1)}
  window.__JAWAB={
   mula:{pengguna:SAYA,hadir:HADIR},
@@ -17,7 +17,7 @@
   kehadiranSaya:HADIR,
   utama:{bahagian:{
    hari:{ok:true,ada:true,nama:'NUR AINA ARIFFAH BINTI ABDUL MAJID',minggu:MINGGU,
-    relief:[{tarikh:'2027-01-11',items:[{waktu:'4',masa:'9:10',subjek:'Sejarah',kelas:'5 Bakti'}]}],
+    relief:[{tarikh:'2027-01-11',items:[{waktu:'4',masa:'9:00',subjek:'Sejarah',kelas:'5 Bakti'}]}],
     takwim:{hariIni:{tarikh:'2027-01-11',minggu:2,acara:['Mesyuarat PIBG, Khamis 8 malam']},cuti:{}}},
    dalam:{ok:true,dalam:14,hariIni:41},
    suapan:{ok:true,item:[
@@ -40,7 +40,7 @@
  var MURID=['AHMAD DANISH BIN ROSLI','ALYA MAISARAH BINTI IDRIS','AIMAN HAKIMI BIN YUSOF','FARAH IZZATI BINTI OMAR','HANIS SOFEA BINTI AZMI','IRFAN HAKIM BIN SALLEH','LUQMAN HAKIM BIN RAZAK','MUHAMMAD HAZIQ BIN ALI','NUR QISTINA BINTI JAMAL','NURUL IMAN BINTI HASSAN','SITI AISYAH BINTI KAMAL','WAN AMIRUL BIN WAN AHMAD'];
  var SM={};KELAS.forEach(function(k){SM[k]=MURID.slice()});
  var GURU_K=[{name:'NUR AINA ARIFFAH BINTI ABDUL MAJID',gender:'P'},{name:'ZUL HAFIEZY BIN ZULKIFLY',gender:'L'},{name:'AHMAD FIRDAUS BIN HAMZAH',gender:'L'},{name:'FARAH NADIA BINTI ISMAIL',gender:'P'},{name:'HAFIZ BIN OTHMAN',gender:'L'}];
- var PT={1:{start:'07:30',end:'08:00'},2:{start:'08:00',end:'08:35'},3:{start:'08:35',end:'09:10'},4:{start:'09:10',end:'09:45'},5:{start:'10:05',end:'10:40'},6:{start:'10:40',end:'11:15'},7:{start:'11:15',end:'11:50'},8:{start:'11:50',end:'12:25'}};
+ var PT={1:{start:'07:30',end:'08:00'},2:{start:'08:00',end:'08:30'},3:{start:'08:30',end:'09:00'},4:{start:'09:00',end:'09:30'},5:{start:'09:30',end:'10:00'},6:{start:'10:20',end:'10:50'},7:{start:'10:50',end:'11:20'},8:{start:'11:20',end:'11:50'},9:{start:'11:50',end:'12:20'},10:{start:'12:20',end:'12:50'}};
  function k(d){return function(){return{success:true,data:d}}}
  Object.assign(window.__JAWAB,{
   'kelas:bootstrap':k({saya:{nama:'NUR AINA ARIFFAH BINTI ABDUL MAJID',jawatan:'Guru Akademik Biasa',peranan:'guru',staf:true,namaRasmi:'NUR AINA ARIFFAH BINTI ABDUL MAJID'},classes:KELAS,teachers:GURU_K,studentsMap:SM,periodTimes:PT,announcements:[],schedule:[],holidays:{},locations:['Kelas','Makmal Sains 1','Perpustakaan'],classRecords:{}}),
@@ -70,7 +70,7 @@
   'aktiviti:oprSimpan':{ok:true},'aktiviti':{ok:true}
  });
  /* ---- Jadual Relief (paparan guru) ---- */
- var RL=[['7:30','1','5 BAKTI','Matematik','AHMAD FIRDAUS BIN HAMZAH','ZUL HAFIEZY BIN ZULKIFLY'],['8:00','2','4 BAKTI','Sains','FARAH NADIA BINTI ISMAIL','HAFIZ BIN OTHMAN'],['9:10','4','5 BAKTI','Sejarah','AHMAD FIRDAUS BIN HAMZAH','NUR AINA ARIFFAH BINTI ABDUL MAJID'],['10:05','5','2 DAMAI','B. Inggeris','FARAH NADIA BINTI ISMAIL','ZUL HAFIEZY BIN ZULKIFLY'],['11:15','7','1 AMANAH','Geografi','AHMAD FIRDAUS BIN HAMZAH','HAFIZ BIN OTHMAN'],['11:50','8','3 CEMERLANG','Sains','FARAH NADIA BINTI ISMAIL','HAFIZ BIN OTHMAN']];
+ var RL=[['7:30','1','5 BAKTI','Matematik','AHMAD FIRDAUS BIN HAMZAH','ZUL HAFIEZY BIN ZULKIFLY'],['8:00','2','4 BAKTI','Sains','FARAH NADIA BINTI ISMAIL','HAFIZ BIN OTHMAN'],['9:00','4','5 BAKTI','Sejarah','AHMAD FIRDAUS BIN HAMZAH','NUR AINA ARIFFAH BINTI ABDUL MAJID'],['9:30','5','2 DAMAI','B. Inggeris','FARAH NADIA BINTI ISMAIL','ZUL HAFIEZY BIN ZULKIFLY'],['10:50','7','1 AMANAH','Geografi','AHMAD FIRDAUS BIN HAMZAH','HAFIZ BIN OTHMAN'],['11:20','8','3 CEMERLANG','Sains','FARAH NADIA BINTI ISMAIL','HAFIZ BIN OTHMAN']];
  var HT='<div class="rf-kop"><h2>SMK LAJAU, LABUAN</h2><p><b>JADUAL GURU GANTI (RELIEF)</b></p><p>Isnin, 11 Januari 2027</p></div><table><thead><tr><th>Masa</th><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Guru tidak hadir</th><th>Guru ganti</th></tr></thead><tbody>'+RL.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><b>'+r[2]+'</b></td><td>'+r[3]+'</td><td>'+r[4]+'</td><td><b>'+r[5]+'</b></td></tr>'}).join('')+'</tbody></table><p><small>Guru tidak hadir: AHMAD FIRDAUS BIN HAMZAH (Kursus), FARAH NADIA BINTI ISMAIL (Cuti sakit)</small></p>';
  var GR={};RL.forEach(function(r){(GR[r[5]]=GR[r[5]]||[]).push({masa:r[0],waktu:r[1],kelas:r[2],subjek:r[3],jenis:'Relief',catatan:'Ganti '+r[4].split(' ')[0]+' '+r[4].split(' ')[1]})});
  var HARI_RF={tarikh:'2027-01-11',versi:1,masa:Date.UTC(2027,0,10,13,5),label:'Isnin, 11 Januari 2027',html:HT,guru:Object.keys(GR).map(function(n){return{nama:n,items:GR[n]}}),nama:GURU_K.map(function(g){return g.name})};
