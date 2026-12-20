@@ -648,7 +648,7 @@ if(!UKUR)(async()=>{
   const ab=new AbortController(),m=setTimeout(()=>ab.abort(),20000);
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'awam'}),signal:ab.signal});
   clearTimeout(m);const j=await r.json();
-  if(j&&j.ok){D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto,aktiviti:j.aktiviti};LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}));lukis();fotoPelayan(j.foto||{});if(Array.isArray(j.aktiviti))lukisAk(j.aktiviti)}
+  if(j&&j.ok){D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto,aktiviti:j.aktiviti};LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}));lukis();fotoPelayan(j.foto||{});lukisAk(Array.isArray(j.aktiviti)?j.aktiviti:[])}
  }catch(e){}
 })();
 })();
