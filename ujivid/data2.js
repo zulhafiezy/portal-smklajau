@@ -60,7 +60,7 @@
  J['headcount:pek']={pek:[]};
 
  /* ---- Takwim ---- */
- J['takwim:mula']={saya:{urus:false},tahun:'2027',tahunList:['2026','2027'],hari:'2027-01-11',hariIni:{minggu:2},umum:[],
+ J['takwim:mula']={saya:{urus:false},tahun:'2027',tahunList:['2026','2027'],hari:'2027-01-11',hariIni:{minggu:2,tarikh:'2027-01-11'},umum:[],minggu:(function(){var a=[],d=new Date('2027-01-04T00:00:00Z');for(var i=1;i<=9;i++){a.push({minggu:d.toISOString().slice(0,10),no:i});d.setUTCDate(d.getUTCDate()+7)}return a})(),
   item:[{id:'k1',jenis:'penggal',tajuk:'Penggal 1 (bahagian 1)',mula:'2027-01-04',tamat:'2027-03-05',catatan:'M1 hingga M9'},
    {id:'k2',jenis:'cuti_umum',tajuk:'Cuti Tahun Baharu',mula:'2027-01-01',tamat:'2027-01-01',catatan:''},
    {id:'k3',jenis:'acara',tajuk:'Program Tilawah Al-Quran',mula:'2027-01-08',tamat:'2027-01-08',catatan:'Surau SMK Lajau',awam:true},
