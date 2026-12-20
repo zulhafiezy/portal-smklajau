@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ms">
-<head><meta name="robots" content="noindex"><script src="/portal-smklajau/ujivid/mock.js"></script><script src="/portal-smklajau/ujivid/data.js"></script>
+<head><meta name="robots" content="noindex"><script src="/portal-smklajau/ujivid/mock.js"></script><script src="/portal-smklajau/ujivid/gambar.js"></script><script src="/portal-smklajau/ujivid/data.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>Ruang Guru · SMK Lajau</title>
 <meta name="theme-color" content="#21409a">
-<link rel="icon" type="image/png" href="https://i.imgur.com/6RGFP81.png">
+<link rel="icon" type="image/png" href="/portal-smklajau/gambar/ikon-512-v2.png">
 <link rel="apple-touch-icon" href="../gambar/ikon-apple-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -461,12 +461,12 @@ body.dt-on main{padding-bottom:0;max-width:none}
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
-<div class="muat" id="vMuat"><span class="mono lg"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span><span>Membuka Ruang Guru...</span></div>
+<div class="muat" id="vMuat"><span class="mono lg"><img class="lgI" src="/portal-smklajau/gambar/ikon-512-v2.png" alt="Logo SMK Lajau"></span><span>Membuka Ruang Guru...</span></div>
 
 <!-- log masuk / daftar / status -->
 <div class="gate" id="vPintu" hidden>
  <div class="gbox">
-  <span class="mono lg"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span>
+  <span class="mono lg"><img class="lgI" src="/portal-smklajau/gambar/ikon-512-v2.png" alt="Logo SMK Lajau"></span>
   <div id="pMasuk">
    <h1>Ruang Guru</h1>
    <p>Untuk guru SMK Lajau. Log masuk dengan akaun DELIMa anda (@moe-dl.edu.my).</p>
@@ -500,11 +500,11 @@ body.dt-on main{padding-bottom:0;max-width:none}
 <div class="vbL" id="vbL" hidden><div class="vbK" role="dialog" aria-modal="true" aria-labelledby="vbT"><h3 id="vbT">Apa yang baharu</h3><div id="vbIsi"></div><div class="vbB"><button class="btn b" type="button" id="vbOk">Faham</button></div></div></div>
 <!-- aplikasi -->
 <div id="vApp" hidden>
- <div class="mob"><button class="ikon" id="bMenu" aria-label="Menu" aria-expanded="false"><svg class="i g" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Ruang Guru</b><span class="mono lg" style="width:34px;height:34px;border-radius:10px;font-size:12px"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span></div>
+ <div class="mob"><button class="ikon" id="bMenu" aria-label="Menu" aria-expanded="false"><svg class="i g" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Ruang Guru</b><span class="mono lg" style="width:34px;height:34px;border-radius:10px;font-size:12px"><img class="lgI" src="/portal-smklajau/gambar/ikon-512-v2.png" alt="Logo SMK Lajau"></span></div>
  <div class="tirai" id="tirai"></div>
  <div class="shell">
   <aside class="side" id="side">
-   <a class="brand" href="#utama"><span class="mono lg"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span><span><b>Ruang Guru</b><small>SMK Lajau</small></span></a>
+   <a class="brand" href="#utama"><span class="mono lg"><img class="lgI" src="/portal-smklajau/gambar/ikon-512-v2.png" alt="Logo SMK Lajau"></span><span><b>Ruang Guru</b><small>SMK Lajau</small></span></a>
    <button class="nav" data-hal="utama"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Semua sistem</button>
    <button class="nav" data-hal="hadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"/></svg>Kehadiran saya</button>
    <button class="nav" data-hal="hadirguru" id="navHadirGuru" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Kehadiran guru</button>
@@ -1754,7 +1754,7 @@ function lukisSekolah(){
  if(!lap.sek){
   lap.had=L.circle(ll,{radius:SEKOLAH.radius+SEKOLAH.toleransi,color:'#21409a',weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(peta);
   lap.sek=L.circle(ll,{radius:SEKOLAH.radius,color:'#21409a',weight:2,fillColor:'#3a5fd6',fillOpacity:.16}).addTo(peta);
-  lap.sekPin=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinS',html:'<span class="lgP"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt=""></span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(peta);
+  lap.sekPin=L.marker(ll,{keyboard:false,icon:L.divIcon({className:'pinS',html:'<span class="lgP"><img class="lgI" src="/portal-smklajau/gambar/ikon-512-v2.png" alt=""></span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(peta);
  }else{lap.sek.setLatLng(ll).setRadius(SEKOLAH.radius);lap.had.setLatLng(ll).setRadius(SEKOLAH.radius+SEKOLAH.toleransi);lap.sekPin.setLatLng(ll)}
  lap.sekPin.unbindTooltip().bindTooltip('SMK Lajau · kawasan clock in '+SEKOLAH.radius+' m (+'+SEKOLAH.toleransi+' m kelonggaran GPS)',{direction:'top',offset:[0,-16]});
 }
@@ -2007,7 +2007,7 @@ async function lukisPetaT(fokus){
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(petaT);
   lapT.had=L.circle(ll,{radius:r+tol,color:'#9f0e45',weight:1.5,dashArray:'5 6',fill:false,interactive:false}).addTo(petaT);
   lapT.sek=L.circle(ll,{radius:r,color:'#21409a',weight:2,fillColor:'#3a5fd6',fillOpacity:.18,interactive:false}).addTo(petaT);
-  lapT.pin=L.marker(ll,{draggable:true,autoPan:true,icon:L.divIcon({className:'pinS',html:'<span class="lgP"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt=""></span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(petaT).bindTooltip('Seret untuk alih pusat sekolah',{direction:'top',offset:[0,-16]});
+  lapT.pin=L.marker(ll,{draggable:true,autoPan:true,icon:L.divIcon({className:'pinS',html:'<span class="lgP"><img class="lgI" src="/portal-smklajau/gambar/ikon-512-v2.png" alt=""></span>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(petaT).bindTooltip('Seret untuk alih pusat sekolah',{direction:'top',offset:[0,-16]});
   const set=p=>{$('tLat').value=p.lat.toFixed(7);$('tLng').value=p.lng.toFixed(7);lukisPetaT();ubahNota()};
   lapT.pin.on('drag',e=>{const p=e.target.getLatLng();lapT.sek.setLatLng(p);lapT.had.setLatLng(p)});
   lapT.pin.on('dragend',e=>set(e.target.getLatLng()));

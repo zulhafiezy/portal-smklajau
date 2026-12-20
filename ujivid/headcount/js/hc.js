@@ -6,7 +6,7 @@
 'use strict';
 const API_URL = 'https://script.google.com/macros/s/AKfycbz_1erbZ-vhHd-hEvW8MQu3N5nVNIBMeRB9vxigfldBwcsG6qwuH8htXYroOYfwIJv9/exec';
 const SEKOLAH = 'SMK LAJAU WP LABUAN';
-const LOGO = 'https://i.imgur.com/6RGFP81.png';
+const LOGO = '/portal-smklajau/gambar/ikon-512-v2.png';
 const H2C_CDN = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
 const JSPDF_CDN = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
 const JENIS = { asas: 'Asas (TOV)', sasaran: 'Sasaran (ETR)', keputusan: 'Keputusan' };

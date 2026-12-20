@@ -24,7 +24,7 @@
   var url=String(u&&u.url||u);
   if(url.indexOf('script.google.com')<0)return asal.apply(this,arguments);
   var b={};try{b=JSON.parse(o&&o.body||'{}')}catch(e){}
-  var t=b.tindakan||'',a=b.aksi||'',f=(window.__JAWAB||{})[t+(a?':'+a:'')]||(window.__JAWAB||{})[t];
+  var t=b.tindakan||'',a=b.aksi||b.action||'',f=(window.__JAWAB||{})[t+(a?':'+a:'')]||(window.__JAWAB||{})[t];
   var j=f?(typeof f==='function'?f(b):f):{ok:true};
   if(!f)window.__TAK.push(t+(a?':'+a:''));
   if(j.ok===undefined)j.ok=true;
