@@ -186,6 +186,10 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .pasangK .ios{display:none}.pasangK.ios .ios{display:block}.pasangK.ios .bukanIos{display:none}
 .pasangK .linkb{background:none;border:0;color:var(--lemah);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 4px}
 #plT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#plT th,#plT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left}#plT td.n,#plT th.n{text-align:right;font-variant-numeric:tabular-nums}
+.sdL{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px}.sdL th,.sdL td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:middle}.sdL td:last-child{text-align:right}
+.sdJ{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--latar,#eef1f8)}.sdJ.harian{color:#1d6b3a}.sdJ.manual{color:#21409a}.sdJ.pulih{color:#9a5b00}
+.sdP{background:var(--latar,#f4f6fb);border:1px solid var(--garis);border-radius:12px;padding:12px;margin:6px 0 10px;text-align:left}
+.sdP p{margin:0 0 8px;font-size:13px;line-height:1.5}.sdP select{width:auto;min-width:220px}
 .plR{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 8px}.plR b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.plR span{font-size:13px;color:var(--lemah)}
 #lajuT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#lajuT th,#lajuT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left}#lajuT td.n,#lajuT th.n{text-align:right;font-variant-numeric:tabular-nums}#lajuT .lambat{color:var(--no,#b42318);font-weight:700}
 
@@ -594,7 +598,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </form>
     <div class="kad" id="kLaju"><h3 class="kh">Kelajuan pelayan</h3><p>Purata masa pelayan menjawab setiap jenis permintaan dalam 7 hari terakhir, paling perlahan di atas. Masa ini tidak termasuk masa internet guru.</p>
      <div id="lajuT"></div><button class="btn s" type="button" id="bLaju">Muat semula</button></div>
-    <div class="kad" id="kSandaran"><h3 class="kh">Sandaran mingguan</h3><p>Setiap minggu, pada waktu malam, semua Sheet data portal disalin ke folder "Sandaran Portal SMK Lajau" dalam Drive akaun pemilik skrip. 8 minggu terakhir disimpan.</p>
+    <div class="kad" id="kSandaran"><h3 class="kh">Sandaran dan pemulihan</h3><p>Setiap malam (1 hingga 5 pagi) semua Sheet data portal disalin penuh ke folder "Sandaran Portal SMK Lajau" dalam Drive akaun pemilik skrip. Setiap sandaran mengandungi semua data sejak mula. Disimpan: 14 hari terakhir, dan satu sandaran bagi setiap bulan untuk 12 bulan. Sandaran manual disimpan berasingan (5 terbaharu).</p>
      <div id="sdT"></div><div class="alat2" style="margin:10px 0 0"><button class="btn s" type="button" id="bSandaran">Buat sandaran sekarang</button></div></div>
     <div class="kad" id="kPelawat"><h3 class="kh">Pelawat portal</h3><p>Setiap pelayar dikira sekali sehari, sama ada ia membuka laman utama sekolah atau Ruang Guru. Hanya bilangan disimpan, tanpa nama atau lokasi.</p>
      <div id="plT"></div><button class="btn s" type="button" id="bPelawat">Muat semula</button></div>
@@ -1172,8 +1176,9 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.20.3',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.20.3',t:'20 Disember 2026',l:[
+const VERSI='2026.12.20.4',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.20.4',t:'20 Disember 2026',l:[
+ 'Sandaran harian: semua data portal disalin setiap malam. Super admin boleh memulihkan satu sistem atau semua dari Tetapan.']},{v:'2026.12.20.3',t:'20 Disember 2026',l:[
  'Sandaran mingguan automatik bagi semua data portal (super admin boleh melihatnya dalam Tetapan).',
  'Kiraan pelawat kini lebih ringan dan tidak melambatkan clock in.']},{v:'2026.12.20.2',t:'20 Disember 2026',l:[
  'Pasang Ruang Guru sebagai aplikasi di komputer atau telefon. Tekan Pasang pada kad di laman utama, atau dari Akaun saya.',
@@ -1908,12 +1913,31 @@ async function muatLaju(){
   el.innerHTML=`<table><thead><tr><th>Permintaan</th><th class="n">Bilangan</th><th class="n">Purata</th><th class="n">Paling lama</th></tr></thead><tbody>${L.baris.slice(0,25).map(r=>`<tr><td>${esc(lajuLabel(r.k))}</td><td class="n">${r.n}</td><td class="n${r.purata>=4000?' lambat':''}">${saat(r.purata)}</td><td class="n">${saat(r.maks)}</td></tr>`).join('')}</tbody></table>`;
  }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Rekod kelajuan perlukan Kod.gs baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
 }
-/* Sandaran mingguan (super admin) */
+/* Sandaran dan pemulihan (super admin) */
+let SD=null,sdBuka='';
+const SD_JENIS={harian:'Harian',manual:'Manual',pulih:'Sebelum pulih'};
+function sdMasa(t){if(!t)return'';const d=new Date(t.replace(' ','T')+':00');return isNaN(d)?t:d.toLocaleString('ms-MY',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}
 function lukisSandaran(o){
- const el=$('sdT');if(!el)return;const s=o&&o.sandaran;
- if(!s||!s.masa){el.innerHTML='<p class="kosong">Belum ada sandaran. Sandaran pertama dibuat pada malam selepas Code baharu dideploy, atau tekan Buat sandaran sekarang.</p>';return}
- const t=new Date(s.masa).toLocaleString('ms-MY',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
- el.innerHTML=`<p style="margin:0">Sandaran terakhir: <b>${esc(t)}</b>, ${s.bil} Sheet disalin.${s.gagal&&s.gagal.length?` <span style="color:var(--no,#b42318)">${s.gagal.length} Sheet tidak dapat disalin (${esc(s.gagal.join(', '))}).</span>`:''}</p>${s.pautan?`<p class="hint" style="margin:6px 0 0"><a href="${esc(s.pautan)}" target="_blank" rel="noopener">Buka folder sandaran</a> (dengan akaun pemilik skrip)</p>`:''}`;
+ const el=$('sdT');if(!el)return;const s=o&&o.sandaran;SD=s||null;
+ if(!s){el.innerHTML='';return}
+ let h='';
+ if(!s.masa)h+='<p class="kosong">Belum ada sandaran. Sandaran pertama dibuat malam ini antara 1 dan 5 pagi, atau tekan Buat sandaran sekarang.</p>';
+ else{const t=new Date(s.masa).toLocaleString('ms-MY',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
+  h+=`<p style="margin:0">Sandaran terakhir: <b>${esc(t)}</b>, ${s.bil} Sheet disalin.${s.gagal&&s.gagal.length?` <span style="color:var(--no,#b42318)">Tidak dapat disalin: ${esc(s.gagal.join(', '))}.</span>`:''}</p>`;
+  if(s.pautan)h+=`<p class="hint" style="margin:6px 0 0"><a href="${esc(s.pautan)}" target="_blank" rel="noopener">Buka folder sandaran</a> (dengan akaun pemilik skrip)</p>`}
+ const L=s.senarai||[];
+ if(L.length){
+  h+=`<table class="sdL"><thead><tr><th>Masa sandaran</th><th>Jenis</th><th></th></tr></thead><tbody>`;
+  L.forEach(x=>{
+   h+=`<tr><td>${esc(sdMasa(x.masa)||x.nama)}</td><td><span class="sdJ ${esc(x.jenis)}">${esc(SD_JENIS[x.jenis]||x.jenis)}</span></td><td><button class="btn s" type="button" data-sd="buka" data-id="${esc(x.id)}">${sdBuka===x.id?'Tutup':'Pulihkan'}</button></td></tr>`;
+   if(sdBuka===x.id)h+=`<tr><td colspan="3"><div class="sdP"><p><b>Pulihkan data kepada ${esc(sdMasa(x.masa)||x.nama)}.</b> Semua data yang dimasukkan selepas masa ini akan hilang bagi sistem yang dipilih. Data semasa tidak dipadam: ia disimpan dalam folder "Sebelum pulih", jadi pemulihan ini boleh dibatalkan.</p>
+    <p>Memulihkan Pangkalan data utama juga memulihkan senarai guru dan log masuk, jadi guru mungkin perlu log masuk semula.</p>
+    <div class="alat2"><select id="sdSistem" aria-label="Sistem"><option value="">Pilih sistem</option><option value="semua">Semua sistem</option>${(s.sistem||[]).map(k=>`<option value="${esc(k.kunci)}">${esc(k.label)}</option>`).join('')}</select>
+    <button class="btn s no" type="button" data-sd="pulih" data-id="${esc(x.id)}">Pulihkan sekarang</button><button class="btn s" type="button" data-sd="tutup">Batal</button></div></div></td></tr>`;
+  });
+  h+='</tbody></table>';
+ }
+ el.innerHTML=h;
 }
 async function muatSandaran(){
  const el=$('sdT');el.innerHTML='<p class="kosong">Memuatkan...</p>';
@@ -1923,8 +1947,22 @@ async function muatSandaran(){
 $('bSandaran').onclick=async()=>{const b=$('bSandaran');sibuk(b,'Menyalin...');
  try{lukisSandaran(await api('sandaran',{token:tok(),aksi:'sekarang'}));toast('Sandaran siap','ok')}
  catch(e){toast(e.kod==='tiada_tindakan'?'Sandaran perlukan Code baharu.':(e.message||'Sandaran gagal'),'no')}siap(b)};
+$('sdT').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-sd]');if(!b)return;const a=b.dataset.sd;
+ if(a==='buka'){sdBuka=sdBuka===b.dataset.id?'':b.dataset.id;lukisSandaran({sandaran:SD});return}
+ if(a==='tutup'){sdBuka='';lukisSandaran({sandaran:SD});return}
+ if(a==='pulih'){
+  const pilih=$('sdSistem').value;if(!pilih){toast('Pilih sistem yang mahu dipulihkan','no');return}
+  const x=(SD.senarai||[]).find(y=>y.id===b.dataset.id)||{},nama=pilih==='semua'?'semua sistem':((SD.sistem||[]).find(k=>k.kunci===pilih)||{}).label||pilih;
+  if(!confirm(`Pulihkan ${nama} kepada sandaran ${sdMasa(x.masa)||x.nama}?\n\nData yang dimasukkan selepas masa itu akan hilang bagi ${nama}. Data semasa disimpan dalam folder "Sebelum pulih". Simpanan guru tertangguh seketika semasa pemulihan.`))return;
+  sibuk(b,'Memulihkan...');
+  try{const r=await api('sandaran',{token:tok(),aksi:'pulih',folder:b.dataset.id,sistem:pilih});sdBuka='';lukisSandaran(r);
+   const p=r.pulih||{};toast(p.dipulih&&p.dipulih.length?'Dipulihkan: '+p.dipulih.join(', ')+(p.gagal&&p.gagal.length?'. Gagal: '+p.gagal.join(', '):''):'Tiada sistem dipulihkan'+(p.gagal&&p.gagal.length?': '+p.gagal.join(', '):''),p.dipulih&&p.dipulih.length?'ok':'no')}
+  catch(x){toast(x.message||'Pemulihan gagal','no');siap(b)}
+ }
+});
 /* Versi fail pelayan: amaran kepada super admin jika fail di pelayan lebih lama daripada halaman ini */
-const PERLU_PELAYAN={Code:'2026.12.20.3'};
+const PERLU_PELAYAN={Code:'2026.12.20.4'};
 function versiKurang(a,b){const x=String(a||'').split('.').map(Number),y=String(b||'').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p<q}return false}
 function semakPelayan(j){
  const el=$('versiAmaran');if(!el)return;
