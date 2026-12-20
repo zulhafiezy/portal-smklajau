@@ -249,11 +249,12 @@ button{font:inherit;color:inherit}
 .akT h4{margin:0;font:700 20px/1.2 var(--dsp);letter-spacing:-.015em}
 .akT p{margin:0;font-size:14.5px;color:#2a2f4d;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .akU{align-self:flex-start;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--p1)}
-.akL{display:flex;justify-content:center;margin-top:22px}
+.akL{display:flex;justify-content:center;margin-top:22px}#akLagi[hidden],#ak[hidden]{display:none}
 .akD{border:0;border-radius:28px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);background:var(--kad);color:var(--ink);box-shadow:0 40px 80px -30px rgba(0,0,0,.5)}
 .akD::backdrop{background:rgba(5,8,25,.6)}
 .akD .x{position:absolute;top:12px;right:12px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(5,8,25,.6);color:#fff;font-size:24px;line-height:1;cursor:pointer}
-.akDG{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;background:#0d1330}
+.akDW{position:relative}.akDG{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;background:#0d1330;scrollbar-width:none}.akDG::-webkit-scrollbar{display:none}
+.akDW .ar{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--ink);font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3)}.akDW .ar.k{left:12px}.akDW .ar.n{right:12px}
 .akDG figure{margin:0;flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3;max-height:62vh;display:grid;place-items:center}
 .akDG img{max-width:100%;max-height:62vh;object-fit:contain;display:block}
 .akDT{padding:22px 26px 28px}.akDT h3{margin:6px 0 10px;font:700 clamp(22px,3vw,30px)/1.1 var(--dsp);letter-spacing:-.02em}
@@ -597,14 +598,14 @@ $('akG').addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(!
 let akBalik=null;
 function akBuka(a,dari){
  akBalik=dari;const D=$('akD');
- $('akDI').innerHTML=`<div class="akDG">${Array.from({length:a.n},(_,i)=>`<figure><img alt="Gambar ${i+1}: ${esc(a.nama)}" data-i="${i}"></figure>`).join('')}</div>
+ $('akDI').innerHTML=`<div class="akDW"><div class="akDG" id="akDG">${Array.from({length:a.n},(_,i)=>`<figure><img alt="Gambar ${i+1}: ${esc(a.nama)}" data-i="${i}"></figure>`).join('')}</div>${a.n>1?'<button class="ar k" type="button" data-arah="-1" aria-label="Gambar sebelum">&lsaquo;</button><button class="ar n" type="button" data-arah="1" aria-label="Gambar seterusnya">&rsaquo;</button>':''}</div>
   <div class="akDT"><small>${esc(julat(a.mula,a.tamat))}${a.unit?' · '+esc(a.unit):''}</small><h3 id="akDJ">${esc(a.nama)}</h3><p>${esc(a.k)}</p></div>`;
  $('akDI').querySelectorAll('img[data-i]').forEach(im=>akGambar(a.id,+im.dataset.i,a.v).then(u=>{if(u)im.src=u}).catch(()=>{}));
  if(D.showModal)D.showModal();else D.setAttribute('open','');
 }
 function akTutup(){const D=$('akD');if(D.close)D.close();else D.removeAttribute('open')}
 $('akDX').addEventListener('click',akTutup);
-$('akD').addEventListener('click',e=>{if(e.target===$('akD'))akTutup()});
+$('akD').addEventListener('click',e=>{if(e.target===$('akD')){akTutup();return}const b=e.target.closest('[data-arah]');if(b){const G=$('akDG');G.scrollBy({left:+b.dataset.arah*G.clientWidth,behavior:'smooth'})}});
 $('akD').addEventListener('close',()=>{if(akBalik)akBalik.focus()});
 
 /* kepala dan menu telefon */
