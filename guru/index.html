@@ -49,7 +49,7 @@ input:focus,select:focus{outline:2px solid var(--biru2);outline-offset:1px}
 .nav:hover{background:var(--kad2)}.nav[aria-current=true]{background:var(--biru);color:#fff}
 .nav .bil{margin-left:auto;background:var(--maroon);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
 .sp{flex:1}.saya{padding:12px;border-top:1px solid var(--garis);font-size:13px}.saya b{display:block;font-size:14px}.saya span{color:var(--lemah)}
-main{padding:clamp(18px,3vw,36px);max-width:1100px;width:100%}
+main{padding:clamp(18px,3vw,36px);max-width:1600px;width:100%;margin-inline:auto}
 .mob{display:none}
 h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margin:0 0 22px}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -107,9 +107,16 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .laP img{max-width:100%;max-height:260px;width:auto;height:auto;display:block}
 .laP .laD{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0a1438,0 2px 8px #0008;pointer-events:none}
 .laK{display:grid;place-items:center;height:120px;border-radius:10px;color:#fff;font-size:13px;background:linear-gradient(135deg,#3a5fd6,#6a3fd1,#c0175a);line-height:1.4;text-align:center;padding:0 12px}
-.laC{display:flex;gap:8px;align-items:center}.laC small{color:var(--lemah);font-size:12px}
-.laC i{display:block;border-radius:8px;background-size:cover;background-repeat:no-repeat;flex:none;border:1px solid var(--garis)}
-.laC i.lebar{width:96px;height:54px}.laC i.tinggi{width:48px;height:60px}
+.laC{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.laC small{color:var(--lemah);font-size:12px}
+.laC figure{margin:0;display:flex;flex-direction:column;gap:4px;flex:0 1 auto;max-width:100%}
+.laC figure i{display:block;border-radius:8px;background-size:cover;background-repeat:no-repeat;border:1px solid var(--garis);max-width:100%}
+.laC figcaption{font-size:11px;color:var(--lemah)}
+@media (min-width:1200px){
+ #fTetapan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
+ #fTetapan>.petaK{grid-column:2;grid-row:1/span 2;margin-top:0}#fTetapan>.simpanBar{grid-column:1/-1}
+ #hAkaun:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
+ #hAkaun>h2,#hAkaun>.sub,#hAkaun>h3,#hAkaun>#peranti{grid-column:1/-1}
+}
 .laNota{font-size:13px;background:var(--ambbg);color:var(--amb);border-radius:10px;padding:10px 12px;margin:8px 0 0}
 @media (max-width:560px){.jam{grid-template-columns:1fr}.jam .btn{justify-content:center}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--teks);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:50}
@@ -1742,6 +1749,24 @@ const LA=[['utama','Gambar utama','lebar','Di bahagian atas sekali laman'],['pen
  ['majlis','Majlis rasmi','tinggi','Kehidupan sekolah 01'],['akademik','Akademik','lebar','Kehidupan sekolah 02'],['koko','Kokurikulum','lebar','Kehidupan sekolah 03'],['sukan','Sukan','lebar','Kehidupan sekolah 04'],['ppki','Pendidikan Khas','lebar','Kehidupan sekolah 05'],['pibg','PIBG dan komuniti','lebar','Kehidupan sekolah 06']];
 const LA_ASAL={utama:50,pengetua:18,majlis:50,akademik:50,koko:50,sukan:25,pibg:22};   // gambar asal dalam repo dan kedudukan menegak lalai
 let laFoto=null,laSedia=false;const laData={},laUbah={};
+// nisbah lebar/tinggi ruang gambar pada laman awam [komputer, telefon]; anggaran ini diganti dengan ukuran sebenar
+let laBentuk={utama:[1.95,.8],pengetua:[.85,1.5],visi:[1,1.5],sejarah:[.85,1.5],majlis:[.73,1.6],akademik:[1.5,1.6],koko:[1.5,1.6],sukan:[3.05,1.6],ppki:[1.5,1.6],pibg:[3.05,1.6]},laDiukur=false;
+try{const c=JSON.parse(sessionStorage.getItem('la-bentuk')||'null');if(c&&c.utama){laBentuk=c;laDiukur=true}}catch(e){}
+function ukurBentuk(){
+ if(laDiukur)return;laDiukur=true;
+ const saiz=[[1440,900],[390,844]],hasil=[{},{}];let siap=0;
+ saiz.forEach(([w,h],n)=>{const f=document.createElement('iframe');f.src='../?ukur=1';f.title='';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+  f.style.cssText='position:fixed;left:-20000px;top:0;width:'+w+'px;height:'+h+'px;border:0;visibility:hidden;pointer-events:none';
+  const tamat=()=>{f.remove();if(++siap<2)return;
+   const b={};let ok=true;Object.keys(laBentuk).forEach(k=>{const a=hasil[0][k],t=hasil[1][k];if(!a||!t)ok=false;b[k]=[a||laBentuk[k][0],t||laBentuk[k][1]]});
+   laBentuk=b;if(ok)try{sessionStorage.setItem('la-bentuk',JSON.stringify(b))}catch(e){}
+   lukisFotoLaman()};
+  const masa=setTimeout(tamat,15000);
+  f.onload=()=>setTimeout(()=>{try{f.contentDocument.querySelectorAll('[data-foto]').forEach(e=>{const W=e.offsetWidth,H=e.offsetHeight;if(W>0&&H>0)hasil[n][e.dataset.foto]=+(W/H).toFixed(3)})}catch(e){}
+   clearTimeout(masa);tamat()},600);
+  document.body.appendChild(f)})}
+function laKotak(url,fx,fy,r,label){const t=72,w=Math.round(t*r);
+ return `<figure><i style="width:${w}px;max-width:100%;aspect-ratio:${r};background-image:url('${esc(url)}');background-position:${fx}% ${fy}%"></i><figcaption>${label}</figcaption></figure>`}
 function laSemasa(k){const e=(laFoto||{})[k]||{};
  if(e.buang)return{jenis:'buang'};
  if(e.v)return{jenis:'naik',url:laData[k]&&laData[k].v===e.v?laData[k].d:'',fx:e.fx??50,fy:e.fy??50,masa:e.masa};
@@ -1752,14 +1777,14 @@ function lukisFotoLaman(){
  G.innerHTML=LA.map(([k,nama,bentuk,lokasi])=>{const s=laSemasa(k),u=laUbah[k]||{},fx=u.fx??s.fx,fy=u.fy??s.fy,ada=s.jenis==='naik'||s.jenis==='asal';
   const status=s.jenis==='naik'?'Gambar dimuat naik'+(s.masa?' · '+esc(s.masa):''):s.jenis==='asal'?'Gambar asal laman':'Panel warna (tiada gambar)';
   const pra=ada?(s.url?`<div class="laP" tabindex="0" role="button" data-k="${k}" aria-label="Tekan untuk tanda kedudukan wajah, gambar ${esc(nama)}"><img src="${esc(s.url)}" alt=""><i class="laD" style="left:${fx}%;top:${fy}%"></i></div>
-   <div class="laC"><i class="${bentuk}" style="background-image:url('${esc(s.url)}');background-position:${fx}% ${fy}%"></i><small>Pratonton potongan pada laman</small></div>`:'<div class="laK">Memuatkan gambar...</div>'):'<div class="laK">Panel warna dipaparkan</div>';
+   <div class="laC">${laKotak(s.url,fx,fy,laBentuk[k][0],'Komputer')}${laKotak(s.url,fx,fy,laBentuk[k][1],'Telefon')}<small>Potongan sebenar pada laman</small></div>`:'<div class="laK">Memuatkan gambar...</div>'):'<div class="laK">Panel warna dipaparkan</div>';
   return `<div class="laI" data-k="${k}"><div class="laT"><b>${esc(nama)}</b><small>${esc(lokasi)} · ${status}</small></div>${pra}
    <div class="alat2"><label class="btn s b">Tukar gambar<input type="file" accept="image/*" hidden data-la="fail" data-k="${k}"></label>
    ${ada?`<button class="btn s b" type="button" data-la="fokus" data-k="${k}"${laUbah[k]?'':' hidden'}>Simpan kedudukan</button><button class="btn s no" type="button" data-la="buang" data-k="${k}">Buang</button>`:''}
    ${(s.jenis==='naik'||s.jenis==='buang'||(laFoto[k]&&laFoto[k].fx!==undefined))&&(k in LA_ASAL)?`<button class="btn s" type="button" data-la="asal" data-k="${k}">Guna gambar asal</button>`:''}</div></div>`}).join('');
 }
 async function muatFotoLaman(){
- $('laRalat').innerHTML='';
+ $('laRalat').innerHTML='';ukurBentuk();
  if(!laSedia){const s=C.get('laFoto');if(s){laFoto=s;lukisFotoLaman()}}
  try{laFoto=(await api('laman',{token:tok(),aksi:'senarai'})).foto||{};laSedia=true;C.set('laFoto',laFoto);lukisFotoLaman();muatDataFoto()}
  catch(e){if(e.kod==='tiada_tindakan'||e.kod==='tiada_laman'){laFoto=null;lukisFotoLaman();isi($('laRalat'),'<p class="kosong">Kad ini perlukan fail LamanAwam.gs dan fail Code terbaharu dalam Apps Script. Tampal kedua-duanya, deploy sebagai versi baharu, kemudian muat semula halaman ini.</p>')}
