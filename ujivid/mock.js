@@ -6,6 +6,13 @@
  var T0=Date.UTC(2027,0,11,(+jam[0])-8,+jam[1],0),mula=performance.now(),D=Date;
  function now(){return T0+(performance.now()-mula)}
  function FD(a,b,c,d,e,f,g){if(!(this instanceof FD))return new D(now()).toString();var x=arguments.length?new (Function.prototype.bind.apply(D,[null].concat([].slice.call(arguments)))):new D(now());Object.setPrototypeOf(x,FD.prototype);return x}
+
+ /* zon waktu Malaysia untuk paparan tempatan (pelayar ujian berada dalam UTC) */
+ (function(P){var H=8*3600e3,U=function(t){return new D(t.getTime()+H)};
+  ['FullYear','Month','Date','Day','Hours','Minutes','Seconds'].forEach(function(n){var g=P['getUTC'+n];P['get'+n]=function(){return g.call(U(this))}});
+  P.getTimezoneOffset=function(){return -480};
+  ['toLocaleDateString','toLocaleTimeString','toLocaleString'].forEach(function(n){var f=P[n];P[n]=function(l,o){o=Object.assign({timeZone:'Asia/Kuala_Lumpur'},o||{});return f.call(this,l,o)}});
+ })(D.prototype);
  FD.prototype=D.prototype;FD.now=now;FD.UTC=D.UTC;FD.parse=D.parse;window.Date=FD;
  /* simpanan dalam memori sahaja */
  function kedai(awal){var m=new Map(Object.entries(awal||{}));return{getItem:function(k){return m.has(k)?m.get(k):null},setItem:function(k,v){m.set(k,String(v))},removeItem:function(k){m.delete(k)},clear:function(){m.clear()},key:function(i){return Array.from(m.keys())[i]||null},get length(){return m.size},_m:m}}
