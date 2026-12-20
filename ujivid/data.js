@@ -17,7 +17,7 @@
   kehadiranSaya:HADIR,
   utama:{bahagian:{
    hari:{ok:true,ada:true,nama:'NUR AINA ARIFFAH BINTI ZULKIFLY',minggu:MINGGU,
-    relief:[{tarikh:'2027-01-11',items:[{waktu:'4',masa:'9:15',subjek:'Sejarah',kelas:'5 Bakti'}]}],
+    relief:[{tarikh:'2027-01-11',items:[{waktu:'4',masa:'9:10',subjek:'Sejarah',kelas:'5 Bakti'}]}],
     takwim:{hariIni:{tarikh:'2027-01-11',minggu:2,acara:['Mesyuarat PIBG, Khamis 8 malam']},cuti:{}}},
    dalam:{ok:true,dalam:14,hariIni:41},
    suapan:{ok:true,item:[
@@ -70,7 +70,7 @@
   'aktiviti:oprSimpan':{ok:true},'aktiviti':{ok:true}
  });
  /* ---- Jadual Relief (paparan guru) ---- */
- var RL=[['7:30','1','5 BAKTI','Matematik','MOHD FIZIEY BIN RAHMAN','ZUL HAFIEZY BIN ZULKIFLY'],['8:00','2','4 BAKTI','Sains','FARAH NADIA BINTI ISMAIL','HAFIZ BIN OTHMAN'],['9:10','4','5 BAKTI','Sejarah','MOHD FIZIEY BIN RAHMAN','NUR AINA ARIFFAH BINTI ZULKIFLY'],['10:05','5','2 DAMAI','B. Inggeris','FARAH NADIA BINTI ISMAIL','ZUL HAFIEZY BIN ZULKIFLY'],['11:15','7','1 AMANAH','Geografi','MOHD FIZIEY BIN RAHMAN','HAFIZ BIN OTHMAN'],['11:50','8','3 CEMERLANG','Sains','FARAH NADIA BINTI ISMAIL','NUR AINA ARIFFAH BINTI ZULKIFLY']];
+ var RL=[['7:30','1','5 BAKTI','Matematik','MOHD FIZIEY BIN RAHMAN','ZUL HAFIEZY BIN ZULKIFLY'],['8:00','2','4 BAKTI','Sains','FARAH NADIA BINTI ISMAIL','HAFIZ BIN OTHMAN'],['9:10','4','5 BAKTI','Sejarah','MOHD FIZIEY BIN RAHMAN','NUR AINA ARIFFAH BINTI ZULKIFLY'],['10:05','5','2 DAMAI','B. Inggeris','FARAH NADIA BINTI ISMAIL','ZUL HAFIEZY BIN ZULKIFLY'],['11:15','7','1 AMANAH','Geografi','MOHD FIZIEY BIN RAHMAN','HAFIZ BIN OTHMAN'],['11:50','8','3 CEMERLANG','Sains','FARAH NADIA BINTI ISMAIL','HAFIZ BIN OTHMAN']];
  var HT='<div class="rf-kop"><h2>SMK LAJAU, LABUAN</h2><p><b>JADUAL GURU GANTI (RELIEF)</b></p><p>Isnin, 11 Januari 2027</p></div><table><thead><tr><th>Masa</th><th>Waktu</th><th>Kelas</th><th>Subjek</th><th>Guru tidak hadir</th><th>Guru ganti</th></tr></thead><tbody>'+RL.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><b>'+r[2]+'</b></td><td>'+r[3]+'</td><td>'+r[4]+'</td><td><b>'+r[5]+'</b></td></tr>'}).join('')+'</tbody></table><p><small>Guru tidak hadir: MOHD FIZIEY BIN RAHMAN (Kursus), FARAH NADIA BINTI ISMAIL (Cuti sakit)</small></p>';
  var GR={};RL.forEach(function(r){(GR[r[5]]=GR[r[5]]||[]).push({masa:r[0],waktu:r[1],kelas:r[2],subjek:r[3],jenis:'Relief',catatan:'Ganti '+r[4].split(' ')[0]+' '+r[4].split(' ')[1]})});
  var HARI_RF={tarikh:'2027-01-11',versi:1,masa:Date.UTC(2027,0,10,13,5),label:'Isnin, 11 Januari 2027',html:HT,guru:Object.keys(GR).map(function(n){return{nama:n,items:GR[n]}}),nama:GURU_K.map(function(g){return g.name})};
