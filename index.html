@@ -563,8 +563,9 @@ $('tb').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLe
  const n=B[(i+(e.key==='ArrowRight'?1:-1)+B.length)%B.length];n.click();n.focus()});
 $('ctaTk').addEventListener('click',()=>{if(D&&(D.takwim||[]).length&&tab==='umum'){const b=$('tb-akan');if(b)b.click()}});
 jalur();
-try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis();fotoPelayan(D.foto)}}catch(e){}
-(async()=>{
+const UKUR=/[?&]ukur=1(&|$)/.test(location.search);   // Ruang Guru > Tetapan mengukur bentuk ruang gambar; tiada data dimuat
+if(!UKUR)try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis();fotoPelayan(D.foto)}}catch(e){}
+if(!UKUR)(async()=>{
  try{
   const ab=new AbortController(),m=setTimeout(()=>ab.abort(),20000);
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'awam'}),signal:ab.signal});
