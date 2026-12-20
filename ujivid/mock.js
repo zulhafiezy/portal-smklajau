@@ -37,6 +37,6 @@
   var j=f?(typeof f==='function'?f(b):f):{ok:true};
   if(!f)window.__TAK.push(t+(a?':'+a:''));
   if(j.ok===undefined)j.ok=true;
-  return new Promise(function(r){setTimeout(function(){r(new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}}))},40)});
+  return new Promise(function(r){setTimeout(function(){r(new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}}))},(a==='bantu'&&Q.get('tunda'))?+Q.get('tunda'):40)});
  };
 })();
