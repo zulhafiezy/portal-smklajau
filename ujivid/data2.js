@@ -74,8 +74,8 @@
 
  /* ---- Tetapan (pentadbir) ---- */
  J.sandaran={sandaran:{masa:'2027-01-11T02:10:00+08:00',bil:13,gagal:[],
-  senarai:[{id:'f1',nama:'Harian 2027-01-11 02:10',jenis:'harian',masa:'2027-01-11T02:10:00+08:00'},{id:'f2',nama:'Harian 2027-01-10 02:08',jenis:'harian',masa:'2027-01-10T02:08:00+08:00'},
-   {id:'f3',nama:'Harian 2027-01-09 02:12',jenis:'harian',masa:'2027-01-09T02:12:00+08:00'},{id:'f4',nama:'Manual 2027-01-08 16:30',jenis:'manual',masa:'2027-01-08T16:30:00+08:00'},
-   {id:'f5',nama:'Harian 2027-01-08 02:05',jenis:'harian',masa:'2027-01-08T02:05:00+08:00'}],
+  senarai:[{id:'f1',nama:'Harian 2027-01-11 02:10',jenis:'harian',masa:'2027-01-10 18:10'},{id:'f2',nama:'Harian 2027-01-10 02:08',jenis:'harian',masa:'2027-01-09 18:08'},
+   {id:'f3',nama:'Harian 2027-01-09 02:12',jenis:'harian',masa:'2027-01-08 18:12'},{id:'f4',nama:'Manual 2027-01-08 16:30',jenis:'manual',masa:'2027-01-08 08:30'},
+   {id:'f5',nama:'Harian 2027-01-08 02:05',jenis:'harian',masa:'2027-01-07 18:05'}],
   sistem:[{kunci:'utama',label:'Pangkalan data utama'},{kunci:'kelas',label:'Kehadiran Kelas'},{kunci:'relief',label:'Jadual Relief'},{kunci:'aktiviti',label:'Aktiviti dan OPR'},{kunci:'karakter',label:'Pembentukan Karakter'}]}};
 })();
