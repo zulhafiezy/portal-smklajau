@@ -118,7 +118,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke
 <section class="pst krim" id="p2">
  <div class="atas"><div class="jen"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><div class="plat">Web<i></i>Telefon<i></i>Komputer</div></div>
  <h1 class="hd"><span class="l1">Clock in</span><span class="l2">satu tekan</span></h1>
- <p class="sub">Rekod waktu masuk dan keluar terus dari telefon cikgu.</p>
+ <p class="sub">Rekod waktu masuk dan keluar terus dari telefon.</p>
  <div class="bulat" style="width:300px;height:300px;left:-90px;top:760px;background:var(--kuning);opacity:.9"></div>
  <div class="fon" style="left:250px;top:620px">
   <div class="bz"><div class="scr"><div class="pulau"></div>
@@ -234,7 +234,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke
 <section class="pst krim" id="p6">
  <div class="atas"><div class="jen"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><div class="plat">Web<i></i>Telefon<i></i>Komputer</div></div>
  <h1 class="hd"><span class="l1">OPR terus ke</span><span class="l2">laman sekolah</span></h1>
- <p class="sub">Isi OPR dan muat naik gambar. Aktiviti dikongsi di laman sekolah selepas disemak.</p>
+ <p class="sub">Isi OPR dan gambar. Aktiviti dikongsi di laman sekolah selepas disemak.</p>
  <div class="fon" style="left:250px;top:640px">
   <div class="bz"><div class="scr"><div class="pulau"></div>
    <div class="sb"><span>9:41</span><span class="ik"><b style="height:10px"></b><b style="height:14px"></b><b style="height:18px"></b><span class="bat"></span></span></div>
@@ -260,7 +260,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke
 <section class="pst gelap" id="p7">
  <div class="atas"><div class="jen"><img src="../gambar/ikon-192-v2.png" alt="">Ruang Guru</div><div class="plat">Web<i></i>Telefon<i></i>Komputer</div></div>
  <h1 class="hd"><span class="l1">Karakter murid</span><span class="l2">setiap pagi</span></h1>
- <p class="sub">Isi laporan sesi pembentukan karakter dan skor pemerhatian murid dalam satu skrin.</p>
+ <p class="sub">Isi laporan sesi dan skor pemerhatian murid dalam satu skrin.</p>
  <div class="fon" style="left:250px;top:640px">
   <div class="bz"><div class="scr"><div class="pulau"></div>
    <div class="sb"><span>7:20</span><span class="ik"><b style="height:10px"></b><b style="height:14px"></b><b style="height:18px"></b><span class="bat"></span></span></div>
@@ -422,6 +422,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke
 (function(){var k=document.getElementById('kal');if(!k)return;var h=['Isn','Sel','Rab','Kha','Jum','Sab','Ahd'],s='';h.forEach(function(x){s+='<span style="color:#8a90a8;font-size:19px;font-weight:700;padding:4px 0">'+x+'</span>'});for(var i=0;i<4;i++)s+='<span></span>';for(var d=1;d<=31;d++){var st='padding:13px 0;border-radius:14px;';var dot='';if(d===1)st+='background:var(--merahbg);color:var(--merah);font-weight:800;';else if(d===11)st+='background:var(--navy);color:#fff;font-weight:800;';var w=(d+3)%7;if(w===5||w===6)st+='color:#a0a6bd;';if(d===14||d===22||d===27)dot='<i style="display:block;width:8px;height:8px;border-radius:50%;background:var(--biru);margin:4px auto 0"></i>';s+='<span style="'+st+'">'+d+dot+'</span>'}k.innerHTML=s})();
 var q=new URLSearchParams(location.search),n=q.get('p')||'1',y=+(q.get('y')||0);
 var el=document.getElementById('p'+n);if(el)el.classList.add('on');
+document.querySelectorAll('.pst.on .hd span').forEach(function(sp){sp.style.whiteSpace='nowrap';sp.style.display='inline-block';var f=128;while(sp.scrollWidth>980&&f>70){f-=2;sp.style.fontSize=f+'px'}sp.style.display='block'});
 document.getElementById('gerak').style.transform='translateY('+(-y)+'px)';
 </script>
 </body>
