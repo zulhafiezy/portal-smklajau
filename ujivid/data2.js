@@ -33,8 +33,8 @@
  function skorR(){var o={};MURID.forEach(function(m,i){o[m]={v3:i%4===0?4:3,v12:i%3===0?4:3}});return o}
  J['karakter:harian']={harian:{konfig:HK,hariIni:'2027-01-11',sekolah:true,jadual:true,waktu:{n:1,mula:'07:00',tamat:'07:30'},
   tugas:[{t:'2027-01-11',hari:'Isnin',kelas:'4 AMANAH',relief:false,r:null,lewat:false},
-   {t:'2027-01-07',hari:'Khamis',kelas:'4 AMANAH',relief:false,lewat:false,r:{status:'ya',nilai:['v3','v12'],aktiviti:'Perbincangan',sebab:'',catatan:'',skor:skorR(),th:[],nota:{},oleh:'Ustazah Aina',masa:'2027-01-07 07:14'}},
-   {t:'2027-01-06',hari:'Rabu',kelas:'4 AMANAH',relief:false,lewat:false,r:{status:'ya',nilai:['v6'],aktiviti:'Refleksi',sebab:'',catatan:'',skor:{},th:[],nota:{},oleh:'Ustazah Aina',masa:'2027-01-06 07:12'}}],
+   {t:'2027-01-07',hari:'Khamis',kelas:'4 AMANAH',relief:false,lewat:false,r:{status:'ya',nilai:['v3','v12'],aktiviti:'Perbincangan',sebab:'',catatan:'',skor:skorR(),th:[],nota:{},oleh:'Ustazah Aina',masa:'2027-01-07T07:14:00+08:00'}},
+   {t:'2027-01-06',hari:'Rabu',kelas:'4 AMANAH',relief:false,lewat:false,r:{status:'ya',nilai:['v6'],aktiviti:'Refleksi',sebab:'',catatan:'',skor:{},th:[],nota:{},oleh:'Ustazah Aina',masa:'2027-01-06T07:12:00+08:00'}}],
   urus:false,skala:SKALA,murid:{'4 AMANAH':MURID},teras:teras,
   sebab:['Perhimpunan','Program sekolah','Guru tidak hadir','Murid tiada di kelas','Lain-lain'],
   aktiviti:['Bacaan','Perbincangan','Main peranan','Refleksi','Aktiviti kumpulan','Lain-lain']}};
@@ -74,8 +74,8 @@
 
  /* ---- Tetapan (pentadbir) ---- */
  J.sandaran={sandaran:{masa:'2027-01-11T02:10:00+08:00',bil:13,gagal:[],
-  senarai:[{id:'f1',nama:'Harian 2027-01-11 02:10',jenis:'harian',masa:'2027-01-11 02:10'},{id:'f2',nama:'Harian 2027-01-10 02:08',jenis:'harian',masa:'2027-01-10 02:08'},
-   {id:'f3',nama:'Harian 2027-01-09 02:12',jenis:'harian',masa:'2027-01-09 02:12'},{id:'f4',nama:'Manual 2027-01-08 16:30',jenis:'manual',masa:'2027-01-08 16:30'},
-   {id:'f5',nama:'Harian 2027-01-08 02:05',jenis:'harian',masa:'2027-01-08 02:05'}],
+  senarai:[{id:'f1',nama:'Harian 2027-01-11 02:10',jenis:'harian',masa:'2027-01-11T02:10:00+08:00'},{id:'f2',nama:'Harian 2027-01-10 02:08',jenis:'harian',masa:'2027-01-10T02:08:00+08:00'},
+   {id:'f3',nama:'Harian 2027-01-09 02:12',jenis:'harian',masa:'2027-01-09T02:12:00+08:00'},{id:'f4',nama:'Manual 2027-01-08 16:30',jenis:'manual',masa:'2027-01-08T16:30:00+08:00'},
+   {id:'f5',nama:'Harian 2027-01-08 02:05',jenis:'harian',masa:'2027-01-08T02:05:00+08:00'}],
   sistem:[{kunci:'utama',label:'Pangkalan data utama'},{kunci:'kelas',label:'Kehadiran Kelas'},{kunci:'relief',label:'Jadual Relief'},{kunci:'aktiviti',label:'Aktiviti dan OPR'},{kunci:'karakter',label:'Pembentukan Karakter'}]}};
 })();
