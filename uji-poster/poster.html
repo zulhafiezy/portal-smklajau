@@ -34,7 +34,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--teks)}
 .gelap .l1{color:#fdfaf2}.gelap .l2{color:var(--kuning)}
 .krim .l1{color:var(--navy)}.krim .l2{color:var(--maroon)}
 .krim.biru .l2{color:var(--biru)}
-.sub{position:absolute;left:90px;right:90px;top:452px;text-align:center;font-size:37px;line-height:1.32;font-weight:500;z-index:3;margin:0}
+.sub{position:absolute;left:90px;right:90px;top:452px;text-align:center;font-size:37px;line-height:1.32;font-weight:500;z-index:3;margin:0;text-wrap:balance}
 .gelap .sub{color:#e6eaf8}.krim .sub{color:#26305a}
 /* telefon */
 .fon{position:absolute;width:580px;height:1180px;border-radius:86px;background:linear-gradient(145deg,#e9ebf0,#b9bdc8 40%,#f4f5f8 60%,#a9adb8);padding:12px;box-shadow:0 40px 90px rgba(5,10,30,.45),inset 0 0 0 2px rgba(255,255,255,.6);z-index:2}
@@ -66,7 +66,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--teks)}
 .av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:#e8edff;color:var(--biru);flex:none}
 /* kad terapung */
 .apung{position:absolute;z-index:4;background:#fff;color:var(--teks);border-radius:40px;padding:34px 40px;box-shadow:0 34px 80px rgba(5,10,30,.35),0 4px 14px rgba(5,10,30,.12)}
-.apung h3{margin:0;font-size:44px;font-weight:800;letter-spacing:-.02em}
+.apung h3{text-wrap:balance;margin:0;font-size:44px;font-weight:800;letter-spacing:-.02em}
 .apung p{margin:8px 0 0;font-size:28px;color:var(--lemah);font-weight:500}
 .tick{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:20px;background:var(--hijau);color:#fff;flex:none}
 .tick svg{width:38px;height:38px}
@@ -224,7 +224,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke
     <div class="btn">↻ Kemas kini</div>
    </div></div></div>
  </div>
- <div class="apung" style="left:90px;top:1080px;width:560px;transform:rotate(-2deg)">
+ <div class="apung" style="left:70px;top:1080px;width:660px;transform:rotate(-2deg)">
   <div style="display:flex;gap:16px;align-items:center"><span style="width:56px;height:56px;border-radius:16px;background:#e3f5ea;display:grid;place-items:center;color:var(--hijau)"><svg class="i" viewBox="0 0 24 24" style="width:32px;height:32px"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span><span style="font-size:26px;font-weight:700;color:var(--lemah)">Google Classroom</span></div>
   <h3 style="margin-top:16px">4 daripada 5 RPH dihantar</h3>
   <div style="height:16px;border-radius:9px;background:#eef0f6;margin-top:18px"><div style="width:80%;height:100%;border-radius:9px;background:var(--hijau)"></div></div>
