@@ -228,6 +228,7 @@ function htmlLihat(a) {
   if (a.opr && a.oprPortal) h += `<p><button class="btn b s" type="button" data-x="lihatOpr">Buka OPR</button>${a.oprOleh ? ` <span class="tolong">dihantar oleh ${esc(a.oprOleh)}${a.oprPada ? ', ' + esc(tkh(a.oprPada)) : ''}</span>` : ''}</p>`;
   else if (a.opr) h += `<p><a class="pautan-o" href="${esc(a.opr)}" target="_blank" rel="noopener noreferrer">Buka OPR</a>${a.oprOleh ? ` <span class="tolong">dihantar oleh ${esc(a.oprOleh)}${a.oprPada ? ', ' + esc(tkh(a.oprPada)) : ''}</span>` : ''}</p>`;
   else if (!a.boleh) h += `<p class="tolong">OPR belum dihantar.</p>`;
+  if (a.papar && !u) h += `<p class="aw-st">Aktiviti ini dipaparkan di laman utama sekolah.</p>`;
   if (a.semakNota || (a.status === 'disemak' && a.semakOleh)) {
     h += `<div class="nota-k ${a.status === 'dikembalikan' ? 'no' : 'ok'}"><b>${a.status === 'dikembalikan' ? 'Dikembalikan' : 'Disemak'} oleh ${esc(a.semakOleh || '')}${a.semakPada ? ', ' + esc(tkh(a.semakPada)) : ''}</b>${a.semakNota ? `<br>${esc(a.semakNota)}` : ''}</div>`;
   }
@@ -249,8 +250,14 @@ function htmlLihat(a) {
     if (a.status === 'dihantar') {
       h += S.semakBuka ? `<label class="f">Apa yang perlu dibetulkan?</label><textarea data-semak maxlength="400" placeholder="Contoh: tambah gambar aktiviti dan bilangan peserta."></textarea>
         <div class="alat" style="margin-top:8px"><button class="btn b" type="button" data-x="semakKembali">Kembalikan OPR</button><button class="btn" type="button" data-x="semakBatal">Batal</button></div>`
+        : a.awamMinta ? `<p class="tolong" style="margin:0 0 8px">Guru meminta aktiviti ini dipaparkan di laman utama sekolah. Semak gambar dan kapsyen dalam Buka OPR.</p>
+          <div class="alat"><button class="btn b" type="button" data-x="semakTerimaPapar">Terima dan papar</button><button class="btn" type="button" data-x="semakTerima">Terima sahaja</button><button class="btn" type="button" data-x="semakBukaK">Kembalikan untuk dibetulkan</button></div>`
         : `<div class="alat"><button class="btn b" type="button" data-x="semakTerima">Terima OPR</button><button class="btn" type="button" data-x="semakBukaK">Kembalikan untuk dibetulkan</button></div>`;
-    } else if (a.status === 'disemak' || a.status === 'dikembalikan') h += `<button class="btn" type="button" data-x="semakBukaSemula">Buka semula semakan</button>`;
+    } else if (a.status === 'disemak' || a.status === 'dikembalikan') {
+      if (a.status === 'disemak' && a.papar) h += `<p class="aw-st">Dipaparkan di laman utama sekolah.</p>`;
+      h += `<div class="alat">${a.status === 'disemak' && a.papar ? '<button class="btn" type="button" data-x="awSorok">Sorok dari laman awam</button>'
+        : a.status === 'disemak' && a.awamMinta ? '<button class="btn b" type="button" data-x="awPapar">Papar di laman awam</button>' : ''}<button class="btn" type="button" data-x="semakBukaSemula">Buka semula semakan</button></div>`;
+    }
     h += '</div>';
   }
   return h + '</div>';
@@ -562,6 +569,9 @@ async function klik(e) {
   }
   else if (x === 'tarikOpr' && a) { if (!confirm('Tarik balik OPR bagi "' + a.nama + '"?')) return; laku(b, 'opr', { id: a.id, pautan: '' }, 'OPR ditarik balik'); }
   else if (x === 'semakTerima' && a) laku(b, 'semak', { id: a.id, keputusan: 'terima' }, 'OPR diterima');
+  else if (x === 'semakTerimaPapar' && a) laku(b, 'semak', { id: a.id, keputusan: 'terimaPapar' }, 'OPR diterima dan dipaparkan di laman awam');
+  else if (x === 'awPapar' && a) laku(b, 'papar', { id: a.id, papar: true }, 'Dipaparkan di laman awam');
+  else if (x === 'awSorok' && a) { if (!confirm('Sorok "' + a.nama + '" dari laman utama sekolah?')) return; laku(b, 'papar', { id: a.id, papar: false }, 'Disorok dari laman awam'); }
   else if (x === 'semakBukaK') { S.semakBuka = true; lukis(); const t = $('[data-semak]'); if (t) t.focus(); }
   else if (x === 'semakBatal') { S.semakBuka = false; lukis(); }
   else if (x === 'semakKembali' && a) {
@@ -609,6 +619,7 @@ async function tukar(e) {
   if (t.dataset.ogambar !== undefined && S.opr) { tambahGambar(t); return; }
   if (t.dataset.surat !== undefined) { muatSurat(t); return; }
   if (t.dataset.openyemak !== undefined && S.opr) { oprTaip(t); return; }
+  if (t.dataset.awminta !== undefined && S.opr && S.opr.aw) { S.opr.aw.minta = t.checked; S.opr.ubah = true; lukisAwam(); const c = $('[data-awminta]'); if (c) c.focus(); return; }
   if (t.dataset.pilih === 'tahun') {
     const v = t.value; $('#view').innerHTML = muatHtml('Memuatkan aktiviti ' + v + '...');
     try { const j = await panggil('mula', { tahun: v }); S.lihat = ''; segar(j); } catch (er) { toast(er.message, 'no'); lukis(); }
@@ -639,7 +650,8 @@ async function bukaOpr(id, mode) {
     const o = j.oprBaca;
     S.bantuKunci = j.bantuKunci;
     Object.assign(S.opr, { muat: false, a: o.aktiviti, ada: o.ada, f: { objektif: o.opr.objektif, ringkasan: o.opr.ringkasan, peserta: o.opr.peserta, kekuatan: o.opr.kekuatan, kelemahan: o.opr.kelemahan, cadangan: o.opr.cadangan },
-      olehNama: o.opr.olehNama || '', dikemas: o.opr.dikemas || '', penyemak: o.opr.penyemak || '', penyemakNama: o.opr.penyemakNama || '', gambar: o.opr.gambar.filter(g => g.data) });
+      olehNama: o.opr.olehNama || '', dikemas: o.opr.dikemas || '', penyemak: o.opr.penyemak || '', penyemakNama: o.opr.penyemakNama || '', gambar: o.opr.gambar.filter(g => g.data),
+      aw: { minta: !!o.opr.awam, gambar: (o.opr.awamGambar || []).slice(), kapsyen: o.opr.awamKapsyen || '' }, papar: !!o.opr.papar, awamAda: o.opr.awam !== undefined });
     if (mode === 'borang' && !(o.aktiviti.boleh && (o.aktiviti.status !== 'disemak' || (S.d && S.d.saya.urus)))) S.opr.mode = 'lihat';
     lukis();
   } catch (e) {
@@ -737,6 +749,7 @@ function htmlOprLihat() {
   if (O.pratonton) h += `<div class="msg amb">Pratonton${O.ubah ? '. Perubahan belum disimpan.' : ''}</div>`;
   else if (!O.ada) h += `<div class="msg amb">OPR bagi aktiviti ini belum diisi dalam portal.</div>`;
   else if (a.status !== 'dihantar' && a.status !== 'disemak' && a.status !== 'dikembalikan') h += `<div class="msg amb">Draf OPR. Belum dihantar untuk semakan.</div>`;
+  h += htmlAwamLihat();
   return h + `<div class="msg amb" id="oLebih" hidden>Teks terlalu panjang untuk satu muka. Ringkaskan sedikit ringkasan atau senarai supaya semua teks kelihatan.</div><div class="od-luar">${htmlDocOpr()}</div>`;
 }
 /** PDF satu muka A4: laporan poster dirakam terus tanpa pengepala tambahan. */
@@ -793,7 +806,8 @@ function htmlOprBorang() {
       <textarea id="o_${k}" data-o="${k}" maxlength="${k === 'ringkasan' ? 2000 : 1200}"${k === 'ringkasan' ? ' style="min-height:120px"' : ''}>${esc(f[k])}</textarea>
       <details class="contoh"><summary>Contoh ayat</summary><div>${CONTOH[k].map((c, i) => `<button type="button" data-x="contoh" data-k="${k}" data-i="${i}">${esc(c)}</button>`).join('')}</div></details></div>`).join('')}
   </div></div>`;
-  h += `<div class="kad"><h3>Gambar (hingga 4)</h3><p class="tolong">Gambar dikecilkan dan disimpan terus. Hanya guru yang log masuk portal boleh melihatnya.</p><div id="oGal">${htmlGaleri()}</div></div>`;
+  h += `<div class="kad"><h3>Gambar (hingga 4)</h3><p class="tolong">Gambar dikecilkan dan disimpan terus. Hanya guru yang log masuk portal boleh melihatnya, kecuali gambar yang anda pilih untuk laman awam di bawah.</p><div id="oGal">${htmlGaleri()}</div></div>`;
+  if (O.awamAda) h += `<div class="kad aw-k" id="oAw">${htmlAwamBorang()}</div>`;
   h += `<div class="alat"><button class="btn" type="button" data-x="simpanOpr">Simpan draf</button><button class="btn" type="button" data-x="pratonton">Pratonton</button>
     <button class="btn b" type="button" data-x="hantarOprPortal"${bolehHantar ? '' : ' disabled'}>${dahHantar ? (a.status === 'dikembalikan' ? 'Simpan dan hantar semula' : 'Simpan perubahan') : 'Hantar OPR'}</button></div>`;
   if (!bolehHantar) h += `<p class="tolong">OPR boleh dihantar selepas aktiviti bermula pada ${esc(tkh(a.mula))}. Simpan draf dahulu.</p>`;
@@ -804,6 +818,43 @@ function htmlGaleri() {
   return `<div class="galeri">${O.gambar.map(g => `<div class="gm"><img src="${g.data}" alt=""><button type="button" data-x="buangGambar" data-f="${esc(g.id)}" aria-label="Buang gambar">&times;</button></div>`).join('')}
     ${O.gambarSibuk ? `<div class="gm sibuk-g"><span class="spin"></span></div>` : ''}</div>
     ${O.gambar.length + O.gambarSibuk < 4 ? `<label class="btn s" style="margin-top:10px">Tambah gambar<input type="file" accept="image/*" multiple data-ogambar hidden></label>` : ''}`;
+}
+/* ---------- Laman awam: permintaan guru dalam borang OPR ---------- */
+const AW_MAKS = 3, AW_KAPSYEN = 300;
+function htmlAwamBorang() {
+  const O = S.opr, w = O.aw;
+  w.gambar = w.gambar.filter(id => O.gambar.some(g => g.id === id));
+  let h = `<h3>Laman awam (pilihan)</h3>
+    <label class="ckL"><input type="checkbox" data-awminta${w.minta ? ' checked' : ''}> Papar aktiviti ini dalam Aktiviti terkini di laman utama sekolah</label>`;
+  if (O.papar) h += `<p class="aw-st">Sedang dipaparkan di laman utama sekolah.${w.minta ? '' : ' Simpan tanpa tanda ini untuk menyoroknya.'}</p>`;
+  if (!w.minta) return h + `<p class="tolong" style="margin:8px 0 0">PK akan menyemak sebelum aktiviti dipaparkan. Orang ramai hanya melihat nama aktiviti, tarikh, unit, kapsyen dan gambar yang anda pilih.</p>`;
+  h += `<p class="tolong" style="margin:10px 0 6px">Tekan gambar untuk dipilih, paling banyak ${AW_MAKS}. Gambar pertama menjadi gambar utama.</p>`;
+  h += O.gambar.length ? `<div class="aw-g">${O.gambar.map(gm => { const n = w.gambar.indexOf(gm.id);
+      return `<button type="button" class="aw-p${n >= 0 ? ' on' : ''}" data-x="awGambar" data-f="${esc(gm.id)}" aria-pressed="${n >= 0}" aria-label="${n >= 0 ? 'Gambar dipilih, nombor ' + (n + 1) : 'Pilih gambar ini'}"><img src="${gm.data}" alt="">${n >= 0 ? `<b>${n + 1}</b>` : ''}</button>`; }).join('')}</div>`
+    : `<p class="msg amb" style="margin:0">Tambah gambar aktiviti di atas dahulu.</p>`;
+  h += `<label class="f" for="o_awk" style="margin-top:12px">Kapsyen untuk orang ramai</label>
+    <textarea id="o_awk" data-awkap maxlength="${AW_KAPSYEN}" placeholder="Contoh: Murid Tingkatan 4 bertanding dalam acara balapan pada Hari Sukan Tahunan.">${esc(w.kapsyen)}</textarea>
+    <p class="tolong" style="margin:6px 0 0"><span id="awBil">${w.kapsyen.length}</span>/${AW_KAPSYEN} aksara. Jangan tulis nama murid atau maklumat peribadi.</p>
+    <p class="laNota">Dapatkan kebenaran pengetua atau jurugambar sebelum memaparkan gambar murid kepada umum.</p>`;
+  return h;
+}
+function lukisAwam() { const el = $('#oAw'); if (el) el.innerHTML = htmlAwamBorang(); }
+/** Ralat permintaan awam sebelum menyimpan, atau '' jika lengkap. */
+function semakAwam() {
+  const w = S.opr && S.opr.aw;
+  if (!w || !w.minta) return '';
+  if (!w.gambar.length) return 'Pilih sekurang-kurangnya satu gambar untuk laman awam, atau buang tanda Papar di laman awam.';
+  if (!w.kapsyen.trim()) return 'Tulis kapsyen ringkas untuk laman awam.';
+  return '';
+}
+function htmlAwamLihat() {
+  const O = S.opr, w = O.aw;
+  if (!O.awamAda || !w.minta || !O.a.boleh) return '';
+  const pilih = w.gambar.map(id => O.gambar.find(g => g.id === id)).filter(Boolean);
+  return `<div class="kad aw-k"><h3>Untuk laman awam${O.papar ? ' <span class="pill ok">Dipaparkan</span>' : ''}</h3>
+    <p style="margin:0 0 10px">${esc(w.kapsyen)}</p>
+    <div class="aw-g">${pilih.map((gm, i) => `<span class="aw-p on"><img src="${gm.data}" alt=""><b>${i + 1}</b></span>`).join('')}</div>
+    ${O.papar ? '' : '<p class="tolong" style="margin:8px 0 0">Belum dipaparkan. PK memaparkannya semasa menerima OPR.</p>'}</div>`;
 }
 function arahanOpr() {
   const O = S.opr, a = O.a, t = a.tamat && a.tamat !== a.mula ? a.mula + ' hingga ' + a.tamat : a.mula;
@@ -860,7 +911,7 @@ async function tambahGambar(inp) {
       if (S.opr !== O) return;
       O.gambar.push(j.gambar);
     } catch (e) { toast(e.message, 'no'); }
-    O.gambarSibuk--; const g = $('#oGal'); if (g) g.innerHTML = htmlGaleri();
+    O.gambarSibuk--; const g = $('#oGal'); if (g) g.innerHTML = htmlGaleri(); lukisAwam();
   }
 }
 function tambahContoh(k, i) {
@@ -874,12 +925,16 @@ async function simpanOpr(btn, hantar) {
   const O = S.opr, f = O.f;
   if (hantar && (!f.objektif.trim() || !f.ringkasan.trim())) { toast('Isi sekurang-kurangnya objektif dan ringkasan aktiviti.', 'no'); return; }
   if (O.gambarSibuk) { toast('Tunggu gambar selesai dimuat naik.', 'no'); return; }
+  const ra = semakAwam();
+  if (ra) { toast(ra, 'no'); const k = $('#oAw'); if (k) k.scrollIntoView({ block: 'center' }); return; }
   sibuk(btn, true);
   try {
-    const j = await panggil('oprSimpan', { id: O.id, hantar: !!hantar, opr: f, penyemak: O.penyemak });
+    const d = { id: O.id, hantar: !!hantar, opr: f, penyemak: O.penyemak };
+    if (O.awamAda) d.awam = { minta: O.aw.minta, gambar: O.aw.gambar, kapsyen: O.aw.kapsyen };
+    const j = await panggil('oprSimpan', d);
     O.ubah = false;
     if (hantar) { S.opr = null; S.lihat = O.id; terima(j); setHash(); lukis(); window.scrollTo(0, 0); toast('OPR dihantar untuk semakan'); }
-    else { terima(j); O.ada = true; const x = cariAk(O.id); if (x) O.a = Object.assign(O.a, { status: x.status, oprPortal: x.oprPortal, oprDraf: true }); sibuk(btn, false); toast('Draf OPR disimpan'); }
+    else { terima(j); O.ada = true; const x = cariAk(O.id); if (x) { O.a = Object.assign(O.a, { status: x.status, oprPortal: x.oprPortal, oprDraf: true }); if (x.papar !== undefined) O.papar = x.papar; } lukisAwam(); sibuk(btn, false); toast('Draf OPR disimpan'); }
   } catch (e) { toast(e.message, 'no'); sibuk(btn, false); }
 }
 function oprKlik(x, b) {
@@ -892,10 +947,18 @@ function oprKlik(x, b) {
   else if (x === 'pratonton') { O.mode = 'lihat'; O.pratonton = true; lukis(); window.scrollTo(0, 0); }
   else if (x === 'kembaliBorang') { O.mode = 'borang'; O.pratonton = false; lukis(); window.scrollTo(0, 0); }
   else if (x === 'contoh') tambahContoh(b.dataset.k, Number(b.dataset.i));
+  else if (x === 'awGambar' && O.aw) {
+    const id = b.dataset.f, L = O.aw.gambar, n = L.indexOf(id);
+    if (n >= 0) L.splice(n, 1);
+    else if (L.length >= AW_MAKS) { toast('Paling banyak ' + AW_MAKS + ' gambar untuk laman awam.', 'no'); return true; }
+    else L.push(id);
+    O.ubah = true; lukisAwam();
+    const nb = $('[data-x="awGambar"][data-f="' + id + '"]'); if (nb) nb.focus();
+  }
   else if (x === 'buangGambar') {
     if (!confirm('Buang gambar ini?')) return true;
     sibuk(b, true);
-    panggil('gambarBuang', { id: O.id, fail: b.dataset.f }).then(() => { O.gambar = O.gambar.filter(g => g.id !== b.dataset.f); $('#oGal').innerHTML = htmlGaleri(); })
+    panggil('gambarBuang', { id: O.id, fail: b.dataset.f }).then(() => { O.gambar = O.gambar.filter(g => g.id !== b.dataset.f); if (O.aw) O.aw.gambar = O.aw.gambar.filter(id => id !== b.dataset.f); $('#oGal').innerHTML = htmlGaleri(); lukisAwam(); })
       .catch(e => { toast(e.message, 'no'); sibuk(b, false); });
   }
   else if (x === 'salinGemini') {
@@ -926,6 +989,7 @@ function oprTaip(t) {
   if (t.dataset.o !== undefined) { O.f[t.dataset.o] = t.value; O.ubah = true; return true; }
   if (t.dataset.onota !== undefined) { O.nota = t.value; const d = $('[data-oarahan]'); if (d) d.value = arahanOpr(); return true; }
   if (t.dataset.otampal !== undefined) { O.tampal = t.value; return true; }
+  if (t.dataset.awkap !== undefined && O.aw) { O.aw.kapsyen = t.value; O.ubah = true; const c = $('#awBil'); if (c) c.textContent = t.value.length; return true; }
   if (t.dataset.openyemak !== undefined) { O.penyemak = t.value; const g = (S.d.guru || []).find(x => x.e === t.value); O.penyemakNama = g ? g.n : ''; O.ubah = true; return true; }
   return false;
 }
