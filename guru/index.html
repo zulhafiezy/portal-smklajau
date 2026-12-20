@@ -527,6 +527,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <div class="jamB"><button class="btn" id="jBtn" type="button" hidden></button><button class="btn s jp" id="jPeta" type="button"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Lihat peta</span></button></div>
      <div class="msg" id="jMsg" hidden></div></div>
     </div>
+    <div class="msg amb" id="versiAmaran" hidden style="margin:0 0 16px"></div>
     <section class="hiS" id="hiS" hidden aria-label="Hari ini anda"></section>
     <div class="msg amb" id="ingatIc" hidden style="margin:0 0 16px">No. IC anda belum diisi. <a href="#akaun">Isi di Akaun saya</a> supaya data guru untuk kerja rasmi lengkap.</div>
     <div class="kad pasangK" id="pasangK" hidden>
@@ -593,6 +594,8 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </form>
     <div class="kad" id="kLaju"><h3 class="kh">Kelajuan pelayan</h3><p>Purata masa pelayan menjawab setiap jenis permintaan dalam 7 hari terakhir, paling perlahan di atas. Masa ini tidak termasuk masa internet guru.</p>
      <div id="lajuT"></div><button class="btn s" type="button" id="bLaju">Muat semula</button></div>
+    <div class="kad" id="kSandaran"><h3 class="kh">Sandaran mingguan</h3><p>Setiap minggu, pada waktu malam, semua Sheet data portal disalin ke folder "Sandaran Portal SMK Lajau" dalam Drive akaun pemilik skrip. 8 minggu terakhir disimpan.</p>
+     <div id="sdT"></div><div class="alat2" style="margin:10px 0 0"><button class="btn s" type="button" id="bSandaran">Buat sandaran sekarang</button></div></div>
     <div class="kad" id="kPelawat"><h3 class="kh">Pelawat portal</h3><p>Setiap pelayar dikira sekali sehari, sama ada ia membuka laman utama sekolah atau Ruang Guru. Hanya bilangan disimpan, tanpa nama atau lokasi.</p>
      <div id="plT"></div><button class="btn s" type="button" id="bPelawat">Muat semula</button></div>
     <div class="kad" id="kFoto"><h3 class="kh">Gambar laman awam</h3><p>Gambar pada laman utama sekolah yang dibuka oleh orang ramai. Pilih gambar asal yang jelas. Tekan pada gambar untuk menanda kedudukan wajah supaya tidak terpotong, kemudian tekan Simpan kedudukan.</p>
@@ -1169,8 +1172,10 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.20.2',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.20.2',t:'20 Disember 2026',l:[
+const VERSI='2026.12.20.3',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.20.3',t:'20 Disember 2026',l:[
+ 'Sandaran mingguan automatik bagi semua data portal (super admin boleh melihatnya dalam Tetapan).',
+ 'Kiraan pelawat kini lebih ringan dan tidak melambatkan clock in.']},{v:'2026.12.20.2',t:'20 Disember 2026',l:[
  'Pasang Ruang Guru sebagai aplikasi di komputer atau telefon. Tekan Pasang pada kad di laman utama, atau dari Akaun saya.',
  'Pautan Laman utama sekolah dalam menu.']},{v:'2026.12.20.1',t:'20 Disember 2026',l:[
  'Panduan ringkas dalam setiap sistem. Panduan dipapar kali pertama anda membuka sistem itu, dan butang ? membukanya semula. Tandakan Jangan tunjuk lagi atau tekan Langkau.',
@@ -1903,6 +1908,32 @@ async function muatLaju(){
   el.innerHTML=`<table><thead><tr><th>Permintaan</th><th class="n">Bilangan</th><th class="n">Purata</th><th class="n">Paling lama</th></tr></thead><tbody>${L.baris.slice(0,25).map(r=>`<tr><td>${esc(lajuLabel(r.k))}</td><td class="n">${r.n}</td><td class="n${r.purata>=4000?' lambat':''}">${saat(r.purata)}</td><td class="n">${saat(r.maks)}</td></tr>`).join('')}</tbody></table>`;
  }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Rekod kelajuan perlukan Kod.gs baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
 }
+/* Sandaran mingguan (super admin) */
+function lukisSandaran(o){
+ const el=$('sdT');if(!el)return;const s=o&&o.sandaran;
+ if(!s||!s.masa){el.innerHTML='<p class="kosong">Belum ada sandaran. Sandaran pertama dibuat pada malam selepas Code baharu dideploy, atau tekan Buat sandaran sekarang.</p>';return}
+ const t=new Date(s.masa).toLocaleString('ms-MY',{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
+ el.innerHTML=`<p style="margin:0">Sandaran terakhir: <b>${esc(t)}</b>, ${s.bil} Sheet disalin.${s.gagal&&s.gagal.length?` <span style="color:var(--no,#b42318)">${s.gagal.length} Sheet tidak dapat disalin (${esc(s.gagal.join(', '))}).</span>`:''}</p>${s.pautan?`<p class="hint" style="margin:6px 0 0"><a href="${esc(s.pautan)}" target="_blank" rel="noopener">Buka folder sandaran</a> (dengan akaun pemilik skrip)</p>`:''}`;
+}
+async function muatSandaran(){
+ const el=$('sdT');el.innerHTML='<p class="kosong">Memuatkan...</p>';
+ try{lukisSandaran(await api('sandaran',{token:tok()}))}
+ catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Sandaran perlukan Code baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
+}
+$('bSandaran').onclick=async()=>{const b=$('bSandaran');sibuk(b,'Menyalin...');
+ try{lukisSandaran(await api('sandaran',{token:tok(),aksi:'sekarang'}));toast('Sandaran siap','ok')}
+ catch(e){toast(e.kod==='tiada_tindakan'?'Sandaran perlukan Code baharu.':(e.message||'Sandaran gagal'),'no')}siap(b)};
+/* Versi fail pelayan: amaran kepada super admin jika fail di pelayan lebih lama daripada halaman ini */
+const PERLU_PELAYAN={Code:'2026.12.20.3'};
+function versiKurang(a,b){const x=String(a||'').split('.').map(Number),y=String(b||'').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p<q}return false}
+function semakPelayan(j){
+ const el=$('versiAmaran');if(!el)return;
+ if(!j||!j.pengguna||j.pengguna.peranan!=='admin'){el.hidden=true;return}
+ const v=j.versiPelayan||{},L=Object.keys(PERLU_PELAYAN).filter(f=>!v[f]||versiKurang(v[f],PERLU_PELAYAN[f]));
+ if(!L.length){el.hidden=true;return}
+ el.innerHTML=`<b>Fail pelayan perlu dikemas kini.</b> ${L.map(f=>`${esc(f)} di pelayan ${v[f]?'versi '+esc(v[f]):'belum ada versi'}, perlu ${esc(PERLU_PELAYAN[f])}`).join('; ')}. Tampal fail terbaharu dalam Apps Script, kemudian deploy versi baharu. Hanya super admin melihat makluman ini.`;
+ el.hidden=false;
+}
 /* Pelawat portal (super admin): bilangan sehari, laman utama dan Ruang Guru */
 async function muatPelawat(){
  const el=$('plT');el.innerHTML='<p class="kosong">Memuatkan...</p>';
@@ -1917,7 +1948,7 @@ async function muatPelawat(){
 }
 $('bPelawat').onclick=()=>muatPelawat();
 async function muatTetapan(){
- $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();muatPelawat();muatFotoLaman();
+ $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();muatSandaran();muatPelawat();muatFotoLaman();
  const simpan=C.get('tetapan');if(simpan)isiBorang(simpan);
  try{const t=(await api('tetapan',{token:tok()})).tetapan;C.set('tetapan',t);if(!$('tNota').textContent)isiBorang(t)}
  catch(e){
@@ -2037,6 +2068,7 @@ function mulaLatar(){
   try{j=await api('mula',{token:tok()})}
   catch(e){if(e.kod!=='tiada_tindakan')throw e;j=await api('saya',{token:tok()})}   // pelayan versi lama
   if(j.hadir)setHadir(j.hadir);
+  try{semakPelayan(j)}catch(x){}
   return j;
  })().finally(()=>{janjiMula=null});
 }
