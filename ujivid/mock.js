@@ -19,7 +19,7 @@
  var awal=Object.assign({rg_token:'demo',rg_versi:'2026.12.20.5',rg_pasang:'tidak','smklajau-tema':'light'},window.__AWAL||{});
  if(Q.get('keluar'))delete awal.rg_token;
  if(Q.get('pasang'))delete awal.rg_pasang;
- window.__Q=Q;
+ window.__Q=Q;var mm=/\/ujivid\/([a-z]+)\/(index\.html)?$/.exec(location.pathname);if(mm&&!window.TUR_MODUL)window.TUR_MODUL=mm[1];
  var L=kedai(awal),S=kedai({rg_turm_s:'[]'});
  function proksi(k){return new Proxy(k,{ownKeys:function(){return Array.from(k._m.keys())},getOwnPropertyDescriptor:function(t,p){return k._m.has(p)?{value:k._m.get(p),enumerable:true,configurable:true}:undefined},get:function(t,p){if(p in t)return typeof t[p]==='function'?t[p].bind(t):t[p];return k._m.has(p)?k._m.get(p):undefined}})}
  try{Object.defineProperty(window,'localStorage',{value:proksi(L),configurable:true})}catch(e){}
