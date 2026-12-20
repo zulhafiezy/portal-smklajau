@@ -16,6 +16,7 @@
  try{Object.defineProperty(window,'sessionStorage',{value:proksi(S),configurable:true})}catch(e){}
  if(navigator.serviceWorker){try{navigator.serviceWorker.register=function(){return new Promise(function(){})}}catch(e){}}
  window.lawatPortal=function(){};
+ var Y=Q.get('y');if(Y)addEventListener('load',function(){setTimeout(function(){scrollTo(0,+Y)},1800)});
  var Z=Q.get('z');if(Z)document.addEventListener('DOMContentLoaded',function(){document.documentElement.style.zoom=Z});
  var gaya=document.createElement('style');gaya.textContent='.rgt{display:none!important}#vbL{display:none!important}';document.documentElement.appendChild(gaya);
  /* jawapan pelayan rekaan */
