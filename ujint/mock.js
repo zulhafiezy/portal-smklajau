@@ -33,6 +33,11 @@
  var Y=Q.get('y');if(Y)addEventListener('load',function(){setTimeout(function(){scrollTo(0,+Y)},1800)});
  var Z=Q.get('z');if(Z)document.addEventListener('DOMContentLoaded',function(){document.documentElement.style.zoom=Z});
  var gaya=document.createElement('style');gaya.textContent=(Q.get('tur')?'':'.rgt{display:none!important}')+'#vbL{display:none!important}';document.documentElement.appendChild(gaya);
+ /* paparan nyahpepijat ujian */
+ if(Q.get('dbg'))setInterval(function(){var x=document.getElementById('dbgX');if(!x&&document.body){x=document.createElement('pre');x.id='dbgX';x.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;margin:0;padding:4px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(x)}
+  if(!x)return;var t='perm='+(window.Notification?Notification.permission:'-')+' subs='+(window.__SUBS||[]).length+' uji='+(window.__UJI||0)+' last='+(window.__LAST?JSON.stringify(window.__LAST.sub||{}).slice(0,400):'')+' err='+(window.__ERR||'');
+  if(navigator.serviceWorker)navigator.serviceWorker.getRegistration('../').then(function(r){x.textContent=t+' sw='+(r?(r.active?'aktif':'pasang')+' '+r.scope:'tiada');if(r&&r.getNotifications)r.getNotifications().then(function(n){x.textContent+=' notis='+n.map(function(k){return k.title+'|'+k.body}).join(' ; ')})})},1000);
+ addEventListener('error',function(e){window.__ERR=(window.__ERR||'')+e.message+';'});addEventListener('unhandledrejection',function(e){window.__ERR=(window.__ERR||'')+(e.reason&&e.reason.message)+';'});
  /* jawapan pelayan rekaan */
  window.__TAK=[];
  var asal=window.fetch;

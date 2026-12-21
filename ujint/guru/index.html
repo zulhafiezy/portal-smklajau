@@ -815,7 +815,8 @@ let ntSt=null,ntSibuk=false,ntKunciTunggu='',ntAwamTunggu='',ntSemakK=false;
 const ntSokong=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 function ntU8(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function ntB64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
-async function ntReg(){await navigator.serviceWorker.register('../sw.js',{scope:'../'});return navigator.serviceWorker.ready}
+function ntHad(p,ms,m){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Object.assign(new Error(m),{kod:'masa'})),ms))])}
+async function ntReg(){await navigator.serviceWorker.register('../sw.js',{scope:'../'});return ntHad(navigator.serviceWorker.ready,20000,'Ruang Guru belum siap untuk notifikasi pada peranti ini. Muat semula halaman, kemudian cuba lagi.')}
 async function ntLangSemasa(){try{if(!ntSokong())return null;const r=await navigator.serviceWorker.getRegistration('../');return r?await r.pushManager.getSubscription():null}catch(e){return null}}
 /** Minta kebenaran dan langgan peranti ini dengan kunci awam pelayan. */
 async function ntLanggan(kunci){
@@ -823,7 +824,7 @@ async function ntLanggan(kunci){
  if(p!=='granted')throw Object.assign(new Error(p==='denied'?'Notifikasi disekat untuk Ruang Guru pada peranti ini. Benarkan dalam tetapan pelayar atau telefon, kemudian cuba lagi.':'Notifikasi belum dibenarkan.'),{kod:'izin'});
  const r=await ntReg();let s=await r.pushManager.getSubscription();
  if(s){const k=s.options&&s.options.applicationServerKey;if(k&&ntB64(k)!==kunci){await s.unsubscribe().catch(()=>{});s=null}}
- if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntU8(kunci)});
+ if(!s)s=await ntHad(r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntU8(kunci)}),30000,'Peranti ini tidak dapat menghubungi perkhidmatan notifikasi. Semak sambungan internet, kemudian cuba lagi.');
  return s.toJSON();
 }
 async function ntHidupkan(){
