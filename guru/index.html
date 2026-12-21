@@ -1125,12 +1125,14 @@ async function muatUtama(){
  if(Date.now()-utamaMasa<5*60e3)return;utamaMasa=Date.now();
  try{
   const b=(await api('utama',{token:tok(),namaJadual:LS.get('rg_namaJadual')||''})).bahagian||{},ok=x=>x&&x.ok;
-  if(ok(b.hari)){C.set('hari',b.hari);lukisHari(b.hari)}
+  // kemas kini senyap: lukis semula hanya bahagian yang datanya berubah daripada salinan tersimpan
+  const ubah=(k,v)=>{const s=JSON.stringify(v);if(LS.get('rg_c_'+k)!==null&&JSON.stringify(C.get(k))===s)return false;C.set(k,v);return true};
+  if(ok(b.hari)&&ubah('hari',b.hari))lukisHari(b.hari)
   if(ok(b.dalam)){const d=Object.assign({},b.dalam,{t:Date.now()});dtkMasa=Date.now();C.set('dalam',d);lukisDalam(d)}
-  if(ok(b.suapan)){C.set('suapan',b.suapan);lukisSuapan(b.suapan);lukisSuapanTetapan()}
-  if(ok(b.rph)){C.set('rph',b.rph);lukisRph(b.rph)}
-  [['kc',lukisKc],['kt',lukisKt],['ak',lukisAk],['pp',lukisPp],['kr',lukisKr],['tk',lukisTk],['mb',lukisMb]].forEach(([k,f])=>{if(ok(b[k])){C.set(k,b[k].peringatan||[]);f(b[k].peringatan)}});
-  if(urusG&&ok(b.guru)){guru=Array.from({length:b.guru.menunggu||0},()=>({status:'menunggu'}));C.set('guru',guru);lencana()}
+  if(ok(b.suapan)&&ubah('suapan',b.suapan)){lukisSuapan(b.suapan);lukisSuapanTetapan()}
+  if(ok(b.rph)&&ubah('rph',b.rph))lukisRph(b.rph);
+  [['kc',lukisKc],['kt',lukisKt],['ak',lukisAk],['pp',lukisPp],['kr',lukisKr],['tk',lukisTk],['mb',lukisMb]].forEach(([k,f])=>{if(ok(b[k])&&ubah(k,b[k].peringatan||[]))f(b[k].peringatan)});
+  if(urusG&&ok(b.guru)){const g2=Array.from({length:b.guru.menunggu||0},()=>({status:'menunggu'}));if(ubah('guru',g2)){guru=g2;lencana()}}
   // modul yang ada peringatan: ambil data pembukaannya di latar supaya halaman itu terus terbuka
   [['pp','peperiksaan'],['kr','karakter'],['kc','keceriaan'],['kt','kantin'],['ak','aktiviti']].forEach(([k,t])=>{if(ok(b[k])&&(b[k].peringatan||[]).length)pratambil(t)});
  }catch(e){if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;muatUtama()}else utamaMasa=0}
@@ -1271,8 +1273,10 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.21.3',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.21.3',t:'21 Disember 2026',l:[
+const VERSI='2026.12.21.4',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.21.4',t:'21 Disember 2026',l:[
+ 'Ruang Guru dibuka serta-merta daripada salinan dalam peranti, kemudian dikemas kini secara senyap. Hanya kad yang berubah dilukis semula.',
+ 'Notifikasi dipapar serta-merta di telefon, kemudian teks penuh menggantikannya.']},{v:'2026.12.21.3',t:'21 Disember 2026',l:[
  'Guru yang mendaftar semula selepas pendaftarannya dibuang atau ditolak kini dimaklumkan semula kepada PK Pentadbiran.',
  'Super admin: kad Notifikasi terkini dalam Tetapan menunjukkan notifikasi yang dicipta dan dihantar.']},{v:'2026.12.21.2',t:'21 Disember 2026',l:[
  'Notifikasi pendaftaran, kelulusan, relief, OPR dan maklum balas kini sampai dalam beberapa saat.']},{v:'2026.12.21.1',t:'21 Disember 2026',l:[
@@ -2064,7 +2068,7 @@ $('sdT').addEventListener('click',async e=>{
  }
 });
 /* Versi fail pelayan: amaran kepada super admin jika fail di pelayan lebih lama daripada halaman ini */
-const PERLU_PELAYAN={Code:'2026.12.21.1',Notifikasi:'2026.12.21.3'};
+const PERLU_PELAYAN={Code:'2026.12.21.1',Notifikasi:'2026.12.21.4'};
 function versiKurang(a,b){const x=String(a||'').split('.').map(Number),y=String(b||'').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p<q}return false}
 function semakPelayan(j){
  const el=$('versiAmaran');if(!el)return;
@@ -2089,6 +2093,7 @@ async function muatPelawat(){
 $('bPelawat').onclick=()=>muatPelawat();
 /* Notifikasi terkini (super admin): log ringkas daripada pelayan */
 function nlButir(x){
+ if(x.j==='ambil')return (x.d?`${x.d} mesej diambil`:'Tiada mesej baharu')+(x.pr?' oleh '+x.pr:'');
  if(x.n==='ulang')return 'Dilangkau: pendaftaran ini sudah dimaklumkan';
  if(x.n==='lama')return 'Dilangkau: guru yang masih menunggu log masuk semula';
  if(x.j==='salur'){
@@ -2109,7 +2114,7 @@ async function muatNotisLog(){
   const L=(await api('notis',{aksi:'log',token:tok()})).log||[];
   if(!L.length){el.innerHTML='<p class="kosong">Belum ada notifikasi.</p>';return}
   el.innerHTML=`<table><thead><tr><th>Masa</th><th>Notifikasi</th><th>Butiran</th></tr></thead><tbody>${L.slice(0,20).map(x=>{const d=new Date(x.m);
-   return `<tr><td style="white-space:nowrap">${esc(d.toLocaleDateString('ms-MY',{day:'numeric',month:'short'}))} ${esc(d.toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit'}))}</td><td>${esc(x.j==='salur'?x.nama:(x.t||x.nama))}</td><td>${esc(nlButir(x))}</td></tr>`}).join('')}</tbody></table>`;
+   return `<tr><td style="white-space:nowrap">${esc(d.toLocaleDateString('ms-MY',{day:'numeric',month:'short'}))} ${esc(d.toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit',second:'2-digit'}))}</td><td>${esc(x.j==='salur'||x.j==='ambil'?x.nama:(x.t||x.nama))}</td><td>${esc(nlButir(x))}</td></tr>`}).join('')}</tbody></table>`;
  }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'||e.kod==='tiada_notis'?'Log notifikasi perlukan fail Notifikasi terbaharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
 }
 $('bNotisLog').onclick=()=>muatNotisLog();
