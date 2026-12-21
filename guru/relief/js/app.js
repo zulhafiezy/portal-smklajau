@@ -936,7 +936,7 @@ function buildPrintHtml() {
   const absSorted = A.ctx.absent.slice().sort((a, b) => a.name.localeCompare(b.name));
   const cuti = '<div class="abl">' + absSorted.map(a => '<div class="ai"><b>' + esc(a.name) + '</b><i>' + esc(a.reason) + '</i></div>').join('') + '</div>';
   const pd = pdList();
-  let h = '<div class="ph"><img src="https://i.imgur.com/6RGFP81.png" alt="" onerror="this.remove()"><div><h1>JADUAL RELIEF GURU</h1><p><b>' + SCHOOL + '</b></p></div></div>' +
+  let h = '<div class="ph"><img src="' + location.origin + '/portal-smklajau/gambar/logo-sekolah.png' + '" alt="" onerror="this.remove()"><div><h1>JADUAL RELIEF GURU</h1><p><b>' + SCHOOL + '</b></p></div></div>' +
     '<div class="datebar">' + esc(dateLabel(A.date)) + '</div>' +
     (A.ctx.absent.length ? '<p class="abs abh"><b>Guru tidak hadir</b> <span>' + A.ctx.absent.length + ' orang</span></p>' + cuti : '<p class="abs"><b>Guru tidak hadir:</b> -</p>') + (A.achieved && A.stats.perTeacher.length ? '<p class="abs"><b>Beban maksimum guru ganti:</b> ' + A.achieved.maxTotal + ' waktu sehari (mengajar + relief), berturut-turut paling banyak ' + A.achieved.maxRun + ' waktu.</p>' : '') + (pd.length ? '<p class="abs"><b>Kelas dibatalkan (tiada relief):</b> ' + esc(pd.join(', ')) + '</p>' : '');
   // A. ikut masa

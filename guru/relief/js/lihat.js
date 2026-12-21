@@ -54,7 +54,7 @@ function bersihHtml(html) {
       if (!TAG_BOLEH[c.tagName]) { c.remove(); return; }
       [...c.attributes].forEach(a => {
         const n = a.name.toLowerCase();
-        const ok = n === 'class' || n === 'colspan' || n === 'rowspan' || (c.tagName === 'IMG' && (n === 'alt' || (n === 'src' && /^https:\/\/i\.imgur\.com\/[\w.-]+$/.test(a.value))));
+        const ok = n === 'class' || n === 'colspan' || n === 'rowspan' || (c.tagName === 'IMG' && (n === 'alt' || (n === 'src' && (/^https:\/\/i\.imgur\.com\/[\w.-]+$/.test(a.value) || a.value === location.origin + '/portal-smklajau/gambar/logo-sekolah.png'))));
         if (!ok) c.removeAttribute(a.name);
       });
       if (c.tagName === 'IMG' && !c.getAttribute('src')) { c.remove(); return; }
