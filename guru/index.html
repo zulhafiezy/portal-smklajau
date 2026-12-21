@@ -613,6 +613,8 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <div id="sdT"></div><div class="alat2" style="margin:10px 0 0"><button class="btn s" type="button" id="bSandaran">Buat sandaran sekarang</button></div></div>
     <div class="kad" id="kPelawat"><h3 class="kh">Pelawat portal</h3><p>Setiap pelayar dikira sekali sehari, sama ada ia membuka laman utama sekolah atau Ruang Guru. Hanya bilangan disimpan, tanpa nama atau lokasi.</p>
      <div id="plT"></div><button class="btn s" type="button" id="bPelawat">Muat semula</button></div>
+    <div class="kad" id="kNotisLog"><h3 class="kh">Notifikasi terkini</h3><p>Notifikasi yang dicipta dan dihantar oleh portal, terbaharu di atas. Tiada nama guru disimpan, hanya bilangan.</p>
+     <div id="nlT"></div><button class="btn s" type="button" id="bNotisLog">Muat semula</button></div>
     <div class="kad" id="kFoto"><h3 class="kh">Gambar laman awam</h3><p>Gambar pada laman utama sekolah yang dibuka oleh orang ramai. Pilih gambar asal yang jelas. Tekan pada gambar untuk menanda kedudukan wajah supaya tidak terpotong, kemudian tekan Simpan kedudukan.</p>
      <p class="laNota">Dapatkan kebenaran pengetua atau jurugambar sebelum memaparkan gambar murid kepada umum.</p>
      <div id="laRalat"></div><div class="laG" id="laG"></div></div>
@@ -1269,8 +1271,10 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.21.2',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.21.2',t:'21 Disember 2026',l:[
+const VERSI='2026.12.21.3',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.21.3',t:'21 Disember 2026',l:[
+ 'Guru yang mendaftar semula selepas pendaftarannya dibuang atau ditolak kini dimaklumkan semula kepada PK Pentadbiran.',
+ 'Super admin: kad Notifikasi terkini dalam Tetapan menunjukkan notifikasi yang dicipta dan dihantar.']},{v:'2026.12.21.2',t:'21 Disember 2026',l:[
  'Notifikasi pendaftaran, kelulusan, relief, OPR dan maklum balas kini sampai dalam beberapa saat.']},{v:'2026.12.21.1',t:'21 Disember 2026',l:[
  'Notifikasi: hidupkan di Akaun saya untuk menerima makluman relief, peringatan clock in, Pembentukan Karakter dan pengumuman, walaupun Ruang Guru ditutup. Di iPhone, pasang Ruang Guru ke Skrin Utama dahulu.',
  'PK Pentadbiran dan super admin: pendaftaran guru baharu kini dipapar dalam Perlu tindakan, dengan nombor merah pada butang menu dan notifikasi.',
@@ -2060,7 +2064,7 @@ $('sdT').addEventListener('click',async e=>{
  }
 });
 /* Versi fail pelayan: amaran kepada super admin jika fail di pelayan lebih lama daripada halaman ini */
-const PERLU_PELAYAN={Code:'2026.12.21.1',Notifikasi:'2026.12.21.2'};
+const PERLU_PELAYAN={Code:'2026.12.21.1',Notifikasi:'2026.12.21.3'};
 function versiKurang(a,b){const x=String(a||'').split('.').map(Number),y=String(b||'').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p<q}return false}
 function semakPelayan(j){
  const el=$('versiAmaran');if(!el)return;
@@ -2083,8 +2087,34 @@ async function muatPelawat(){
  }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Kiraan pelawat perlukan Code baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
 }
 $('bPelawat').onclick=()=>muatPelawat();
+/* Notifikasi terkini (super admin): log ringkas daripada pelayan */
+function nlButir(x){
+ if(x.n==='ulang')return 'Dilangkau: pendaftaran ini sudah dimaklumkan';
+ if(x.n==='lama')return 'Dilangkau: guru yang masih menunggu log masuk semula';
+ if(x.j==='salur'){
+  if(x.ralat)return 'Gagal dihantar terus ('+x.ralat+'), cuba semula melalui pemasa';
+  const cara=x.c==='pencetus'?' · melalui pemasa':'';
+  if(!x.d)return 'Tiada isyarat baharu untuk dihantar'+cara;
+  let t=`${x.ok||0} daripada ${x.d} peranti berjaya`;
+  if(x.tamat)t+=`, ${x.tamat} peranti tidak lagi aktif`;
+  if(x.gagal)t+=`, ${x.gagal} gagal${x.kod?' (kod '+x.kod+')':''}`;
+  return t+cara;
+ }
+ if(x.p!=null)return x.s?`${x.s} guru, ${x.d} peranti`:`Tiada penerima yang menghidupkan notifikasi (${x.p} layak)`;
+ return '';
+}
+async function muatNotisLog(){
+ const el=$('nlT');el.innerHTML='<p class="kosong">Memuatkan...</p>';
+ try{
+  const L=(await api('notis',{aksi:'log',token:tok()})).log||[];
+  if(!L.length){el.innerHTML='<p class="kosong">Belum ada notifikasi.</p>';return}
+  el.innerHTML=`<table><thead><tr><th>Masa</th><th>Notifikasi</th><th>Butiran</th></tr></thead><tbody>${L.slice(0,20).map(x=>{const d=new Date(x.m);
+   return `<tr><td style="white-space:nowrap">${esc(d.toLocaleDateString('ms-MY',{day:'numeric',month:'short'}))} ${esc(d.toLocaleTimeString('ms-MY',{hour:'numeric',minute:'2-digit'}))}</td><td>${esc(x.j==='salur'?x.nama:(x.t||x.nama))}</td><td>${esc(nlButir(x))}</td></tr>`}).join('')}</tbody></table>`;
+ }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'||e.kod==='tiada_notis'?'Log notifikasi perlukan fail Notifikasi terbaharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
+}
+$('bNotisLog').onclick=()=>muatNotisLog();
 async function muatTetapan(){
- $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();muatSandaran();muatPelawat();muatFotoLaman();
+ $('tRalat').innerHTML='';$('fTetapan').hidden=false;muatLaju();muatSandaran();muatPelawat();muatNotisLog();muatFotoLaman();
  const simpan=C.get('tetapan');if(simpan)isiBorang(simpan);
  try{const t=(await api('tetapan',{token:tok()})).tetapan;C.set('tetapan',t);if(!$('tNota').textContent)isiBorang(t)}
  catch(e){
