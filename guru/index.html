@@ -183,6 +183,9 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .pasangK img{width:52px;height:52px;border-radius:14px;background:#fff;border:1px solid var(--garis);flex:none;object-fit:contain;padding:4px}
 .pasangK .pT{flex:1;min-width:220px}.pasangK h3{margin:0 0 4px;font-size:16px}.pasangK p{margin:0;font-size:14px;color:var(--lemah);line-height:1.5}
 .pasangK .pB{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bMenu{position:relative}#bMenu .mnB{position:absolute;top:-5px;right:-7px;min-width:18px;height:18px;border-radius:9px;background:var(--maroon);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;line-height:1;box-shadow:0 0 0 2px var(--kad)}#bMenu .mnB[hidden]{display:none}
+.ntL{display:grid;gap:4px;margin:12px 0 0}.ntL .ckL{align-items:flex-start;margin:6px 0 0}.ntL .ckL input{margin-top:2px}.ntL .ckL small{display:block;font-weight:400;color:var(--lemah)}
+.ntSt{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;margin:8px 0 0}.ntSt i{width:10px;height:10px;border-radius:50%;background:var(--lemah);flex:none}.ntSt.on i{background:#20b14a}
 .pasangK .ios{display:none}.pasangK.ios .ios{display:block}.pasangK.ios .bukanIos{display:none}
 .pasangK .linkb{background:none;border:0;color:var(--lemah);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 4px}
 #plT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#plT th,#plT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left}#plT td.n,#plT th.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -489,6 +492,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
   <div id="pStatus" hidden>
    <h1 id="sTajuk"></h1><div class="msg amb" id="sMesej"></div>
    <div style="display:flex;gap:8px;margin-top:18px"><button class="btn b" type="button" id="sCuba">Cuba semula</button><button class="btn" type="button" data-batal>Kembali</button></div>
+   <div id="sNotisB" hidden style="margin-top:16px"><button class="btn" type="button" id="sNotis">Beritahu saya apabila diluluskan</button><p class="hint" id="sNotisH" style="margin:8px 0 0;font-size:13px"></p></div>
   </div>
   <div class="msg no" id="gRalat" hidden></div>
   <p style="margin:20px 0 0;font-size:13px"><a href="../">Kembali ke laman utama</a></p>
@@ -500,7 +504,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
 <div class="vbL" id="vbL" hidden><div class="vbK" role="dialog" aria-modal="true" aria-labelledby="vbT"><h3 id="vbT">Apa yang baharu</h3><div id="vbIsi"></div><div class="vbB"><button class="btn b" type="button" id="vbOk">Faham</button></div></div></div>
 <!-- aplikasi -->
 <div id="vApp" hidden>
- <div class="mob"><button class="ikon" id="bMenu" aria-label="Menu" aria-expanded="false"><svg class="i g" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b>Ruang Guru</b><span class="mono lg" style="width:34px;height:34px;border-radius:10px;font-size:12px"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span></div>
+ <div class="mob"><button class="ikon" id="bMenu" aria-label="Menu" aria-expanded="false"><svg class="i g" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg><svg class="i x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="mnB" id="bilMenu" hidden></span></button><b>Ruang Guru</b><span class="mono lg" style="width:34px;height:34px;border-radius:10px;font-size:12px"><img class="lgI" src="https://i.imgur.com/6RGFP81.png" alt="Logo SMK Lajau"></span></div>
  <div class="tirai" id="tirai"></div>
  <div class="shell">
   <aside class="side" id="side">
@@ -542,6 +546,12 @@ body.dt-on main{padding-bottom:0;max-width:none}
       <p class="ios">Di iPhone atau iPad: tekan butang Kongsi pada pelayar, kemudian pilih Tambah ke Skrin Utama. Aplikasi ini dikira sebagai satu peranti, jadi anda perlu log masuk sekali lagi di dalamnya.</p></div>
      <div class="pB"><button class="btn b bukanIos" type="button" id="pasangYa">Pasang</button><button class="btn" type="button" id="pasangNanti">Bukan sekarang</button><button class="linkb" type="button" id="pasangTidak">Jangan tanya lagi</button></div>
     </div>
+    <div class="kad pasangK" id="notisK" hidden>
+     <img src="../gambar/ikon-192-v2.png" alt="" width="52" height="52">
+     <div class="pT"><h3>Terima notifikasi Ruang Guru</h3>
+      <p>Relief anda, peringatan clock in dan pengumuman sekolah terus ke peranti ini, walaupun Ruang Guru ditutup. Pilih jenisnya di Akaun saya.</p></div>
+     <div class="pB"><button class="btn b" type="button" id="notisYa">Hidupkan</button><button class="btn" type="button" id="notisNanti">Bukan sekarang</button></div>
+    </div>
     <div class="kad petaK" id="petaK" hidden>
      <div class="petaH"><b>Kawasan sekolah dan lokasi anda</b><button class="btn s" type="button" data-fly="sek">Sekolah</button><button class="btn s" type="button" data-fly="saya">Saya</button><button class="btn s" type="button" data-fly="semua">Kedua-dua</button></div>
      <div id="peta" role="application" aria-label="Peta lokasi"></div>
@@ -550,7 +560,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
     <section class="pnS" id="pnS" hidden aria-label="Pintasan"></section>
     <section class="ilS" id="alat" aria-label="Sistem Ruang Guru"></section>
     <section class="ptS" id="ptS" hidden aria-label="Perlu tindakan"><div class="ptH"><h3>Perlu tindakan</h3><span id="ptBil"></span></div>
-     <div class="pt" id="pt"><a class="rphL" id="rphL" href="erph/" hidden></a><div id="kcL"></div><div id="ktL"></div><div id="ppL"></div><div id="krL"></div><div id="akL"></div><div id="tkL"></div><div id="mbL"></div></div>
+     <div class="pt" id="pt"><div id="dgL"></div><a class="rphL" id="rphL" href="erph/" hidden></a><div id="kcL"></div><div id="ktL"></div><div id="ppL"></div><div id="krL"></div><div id="akL"></div><div id="tkL"></div><div id="mbL"></div></div>
     </section>
     <section class="prS" id="prS" hidden aria-label="Prestasi saya"></section>
     <section class="suS" id="suS" hidden aria-label="Aktiviti terkini"></section>
@@ -636,6 +646,10 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <h3 class="kh">Aktiviti terkini</h3><p>Laman utama Ruang Guru menunjukkan tindakan yang selesai, seperti OPR dan laporan yang dihantar, bersama nama guru. Markah, nama murid dan prestasi tidak dipapar.</p>
      <label class="ckL"><input type="checkbox" id="aSuapan"> Papar nama saya dalam Aktiviti terkini</label>
      <label class="ckL" id="aSuapanSkL" hidden><input type="checkbox" id="aSuapanSk"> Hidupkan Aktiviti terkini untuk semua guru <small>(PK Pentadbiran)</small></label>
+    </div>
+    <div class="kad" id="kNotis">
+     <h3 class="kh">Notifikasi</h3><p>Makluman ke peranti ini walaupun Ruang Guru ditutup. Hidupkan pada setiap peranti yang anda mahu, kemudian pilih jenisnya.</p>
+     <div id="ntIsi"><p class="hint" style="margin:0">Memuatkan...</p></div>
     </div>
     <div class="kad" id="kTur">
      <h3 class="kh">Lawatan dan panduan</h3><p>Lihat semula pengenalan ringkas bahagian-bahagian Ruang Guru.</p>
@@ -766,6 +780,8 @@ function selesai(j){
  if(j.token){LS.set('rg_token',j.token);C.kosong();saya=j.pengguna;C.set('saya',saya);if(kembaliKeAlat())return;masukApp();return}
  const T={menunggu:'Menunggu kelulusan',ditolak:'Pendaftaran tidak diluluskan',digantung:'Akaun digantung'};
  panel('pStatus');$('sTajuk').textContent=T[j.status]||'Status akaun';$('sMesej').textContent=j.mesej||'';
+ ntKunciTunggu=j.notisKunci||'';ntAwamTunggu=j.notisAwam||'';$('sNotisH').textContent='';$('sNotis').hidden=false;
+ $('sNotisB').hidden=!(j.status==='menunggu'&&ntKunciTunggu&&ntAwamTunggu&&ntSokong()&&Notification.permission!=='denied');
 }
 $('sCuba').onclick=()=>{pintu();toast('Tekan butang Google sekali lagi')};
 document.querySelectorAll('[data-batal]').forEach(b=>b.onclick=()=>pintu());
@@ -781,6 +797,7 @@ function lukisPasang(){
  if(a)a.hidden=app||!pasangE;
  const boleh=!!saya&&!app&&st!=='tidak'&&st!=='dipasang'&&Date.now()>tunda&&(!!pasangE||iosPeranti());
  k.hidden=!boleh;if(boleh)k.classList.toggle('ios',!pasangE);
+ if(typeof lukisNotisK==='function')lukisNotisK();
 }
 async function pasangSekarang(){
  if(!pasangE)return;const e=pasangE;pasangE=null;
@@ -793,6 +810,76 @@ $('pasangYa').onclick=pasangSekarang;
 $('aPasang').onclick=pasangSekarang;
 $('pasangNanti').onclick=()=>{LS.set('rg_pasang_tunda',String(Date.now()+7*864e5));lukisPasang()};
 $('pasangTidak').onclick=()=>{LS.set('rg_pasang','tidak');lukisPasang();toast('Baik. Anda boleh memasangnya kemudian dari Akaun saya.')};
+/* ===== Notifikasi (Web Push): Akaun saya, kad di laman utama, dan guru yang menunggu kelulusan ===== */
+let ntSt=null,ntSibuk=false,ntKunciTunggu='',ntAwamTunggu='',ntSemakK=false;
+const ntSokong=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function ntU8(s){s=String(s).replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function ntB64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function ntHad(p,ms,m){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Object.assign(new Error(m),{kod:'masa'})),ms))])}
+async function ntReg(){await navigator.serviceWorker.register('../sw.js',{scope:'../'});return ntHad(navigator.serviceWorker.ready,20000,'Ruang Guru belum siap untuk notifikasi pada peranti ini. Muat semula halaman, kemudian cuba lagi.')}
+async function ntLangSemasa(){try{if(!ntSokong())return null;const r=await navigator.serviceWorker.getRegistration('../');return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+/** Minta kebenaran dan langgan peranti ini dengan kunci awam pelayan. */
+async function ntLanggan(kunci){
+ const p=await Notification.requestPermission();
+ if(p!=='granted')throw Object.assign(new Error(p==='denied'?'Notifikasi disekat untuk Ruang Guru pada peranti ini. Benarkan dalam tetapan pelayar atau telefon, kemudian cuba lagi.':'Notifikasi belum dibenarkan.'),{kod:'izin'});
+ const r=await ntReg();let s=await r.pushManager.getSubscription();
+ if(s){const k=s.options&&s.options.applicationServerKey;if(k&&ntB64(k)!==kunci){await s.unsubscribe().catch(()=>{});s=null}}
+ if(!s)s=await ntHad(r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:ntU8(kunci)}),30000,'Peranti ini tidak dapat menghubungi perkhidmatan notifikasi. Semak sambungan internet, kemudian cuba lagi.');
+ return s.toJSON();
+}
+async function ntHidupkan(){
+ if(!ntSt)ntSt=await api('notis',{aksi:'status',token:tok()});
+ const sub=await ntLanggan(ntSt.kunci);
+ ntSt=await api('notis',{aksi:'langgan',token:tok(),sub,peranti:namaPeranti()});
+ LS.set('rg_notis','ya');lukisNotis(true);lukisNotisK();
+}
+async function muatNotis(){
+ const el=$('ntIsi');if(!el)return;
+ if(!ntSokong()){el.innerHTML=`<p class="hint" style="margin:0">${iosPeranti()&&!dlmApp()?'Di iPhone atau iPad, pasang Ruang Guru ke Skrin Utama dahulu (iOS 16.4 atau lebih baharu), kemudian buka Ruang Guru dari ikon itu untuk menghidupkan notifikasi.':'Pelayar ini tidak menyokong notifikasi. Cuba Chrome atau Edge.'}</p>`;return}
+ const s=await ntLangSemasa();
+ try{ntSt=await api('notis',{aksi:'status',token:tok(),endpoint:s?s.endpoint:''})}
+ catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_notis'||e.kod==='tiada_tindakan'?'Notifikasi perlukan fail Notifikasi dan Code baharu dalam Apps Script. Tampal kedua-duanya dan deploy versi baharu.':e.message)}</p>`;return}
+ lukisNotis(!!s&&ntSt.ini);
+}
+function lukisNotis(hidup){
+ const el=$('ntIsi');if(!el||!ntSt)return;
+ let h=`<div class="ntSt${hidup?' on':''}"><i></i><b>${hidup?'Hidup di peranti ini':'Belum dihidupkan di peranti ini'}</b>${ntSt.peranti?`<small style="color:var(--lemah)">${ntSt.peranti} peranti anda menerima notifikasi</small>`:''}</div>`;
+ if(!hidup&&Notification.permission==='denied')h+=`<p class="hint" style="margin:8px 0 0">Notifikasi disekat untuk Ruang Guru pada peranti ini. Benarkan dalam tetapan pelayar atau telefon, kemudian tekan Hidupkan.</p>`;
+ h+=`<div class="alat2" style="margin:10px 0 0">${hidup?'<button class="btn" type="button" data-nt="uji">Hantar notifikasi ujian</button><button class="btn" type="button" data-nt="henti">Matikan di peranti ini</button>':'<button class="btn b" type="button" data-nt="hidup">Hidupkan notifikasi</button>'}</div>`;
+ h+=`<div class="ntL">${(ntSt.jenis||[]).map(j=>`<label class="ckL"><input type="checkbox" data-ntj="${esc(j.id)}"${j.hidup?' checked':''}><span>${esc(j.nama)}<small>${esc(j.huraian)}</small></span></label>`).join('')}</div>`;
+ if(ntSt.statistik)h+=`<p class="hint" style="margin:12px 0 0">Super admin: ${ntSt.statistik.guru} guru dan ${ntSt.statistik.peranti} peranti sudah menghidupkan notifikasi.</p>`;
+ el.innerHTML=h;
+}
+$('ntIsi').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-nt]');if(!b||ntSibuk)return;ntSibuk=true;sibuk(b,'Sebentar...');
+ try{
+  if(b.dataset.nt==='hidup'){await ntHidupkan();toast('Notifikasi dihidupkan di peranti ini.','ok')}
+  else if(b.dataset.nt==='henti'){const s=await ntLangSemasa();if(s){ntSt=await api('notis',{aksi:'henti',token:tok(),endpoint:s.endpoint});await s.unsubscribe().catch(()=>{})}lukisNotis(false);toast('Notifikasi dimatikan di peranti ini.')}
+  else if(b.dataset.nt==='uji'){await api('notis',{aksi:'uji',token:tok()});toast('Notifikasi ujian dihantar. Ia sepatutnya muncul dalam beberapa saat.','ok')}
+ }catch(x){toast(x.message,'no')}
+ finally{ntSibuk=false;if(b.isConnected)siap(b)}
+});
+$('ntIsi').addEventListener('change',async e=>{
+ const c=e.target.closest('[data-ntj]');if(!c)return;
+ try{const j=await api('notis',{aksi:'pilihan',token:tok(),jenis:c.dataset.ntj,hidup:c.checked});if(ntSt)ntSt.jenis=j.jenis}
+ catch(x){c.checked=!c.checked;toast(x.message,'no')}
+});
+/** Kad di laman utama: sekali, selepas pelayan disahkan menyokong notifikasi. */
+async function lukisNotisK(){
+ const k=$('notisK');if(!k)return;
+ const boleh=!!saya&&ntSokong()&&Notification.permission==='default'&&LS.get('rg_notis')!=='ya'&&Date.now()>Number(LS.get('rg_notis_tunda')||0)&&$('pasangK').hidden&&(!iosPeranti()||dlmApp());
+ if(!boleh){k.hidden=true;return}
+ if(!ntSt){if(ntSemakK)return;ntSemakK=true;try{ntSt=await api('notis',{aksi:'status',token:tok()})}catch(e){return}}
+ k.hidden=false;
+}
+$('notisYa').onclick=async()=>{const b=$('notisYa');sibuk(b,'Sebentar...');
+ try{await ntHidupkan();toast('Notifikasi dihidupkan. Pilih jenisnya di Akaun saya.','ok')}
+ catch(x){toast(x.message,'no');if(x.kod==='izin')LS.set('rg_notis_tunda',String(Date.now()+30*864e5))}
+ finally{siap(b);lukisNotisK()}};
+$('notisNanti').onclick=()=>{LS.set('rg_notis_tunda',String(Date.now()+14*864e5));lukisNotisK()};
+$('sNotis').onclick=async()=>{const b=$('sNotis');sibuk(b,'Sebentar...');
+ try{const sub=await ntLanggan(ntAwamTunggu);await api('notis',{aksi:'langganMenunggu',kunci:ntKunciTunggu,sub,peranti:namaPeranti()});LS.set('rg_notis','ya');$('sNotisH').textContent='Baik. Anda akan menerima notifikasi di peranti ini apabila akaun anda diluluskan.';b.hidden=true}
+ catch(x){$('sNotisH').textContent=x.message}finally{siap(b)}};
 if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})});
 if(window.lawatPortal)lawatPortal('guru');
 
@@ -965,6 +1052,7 @@ function ilButiran(){
 function ilPeringatan(){
  const vis=[...document.querySelectorAll('#pt .rphL')].filter(a=>!a.hidden).length;
  if($('ptS')){$('ptS').hidden=!vis;$('ptBil').textContent=vis?vis+' perkara':''}
+ try{if(navigator.setAppBadge){(vis?navigator.setAppBadge(vis):navigator.clearAppBadge()).catch(()=>{})}}catch(e){}
  if(!$('ilSt'))return;
  ilKad().forEach((t,k)=>{const n=ilBil(t),b=document.querySelector(`[data-b="${k}"]`),l=document.querySelector(`[data-l="${k}"]`),p=document.querySelector(`[data-ilt="${k}"] i`);
   if(b){b.hidden=!n;b.textContent=n}if(p)p.hidden=!n;
@@ -1000,7 +1088,7 @@ function laluan(){
  if(hal!=='data')document.querySelectorAll('.nav[data-dt]').forEach(n=>n.setAttribute('aria-current','false'));
  document.body.classList.toggle('il-on',hal==='utama');document.body.classList.toggle('dt-on',hal==='data');
  menu(false);
- if(hal==='akaun')muatAkaun();if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();if(hal==='tetapan')muatTetapan();if(dt)bukaData(dt[1]);
+ if(hal==='akaun'){muatAkaun();muatNotis()}if(hal==='utama')muatJam();if(hal==='hadir')muatSejarah();if(hal==='hadirguru')muatHG();if(hal==='tetapan')muatTetapan();if(dt)bukaData(dt[1]);
  if(hal==='takwim')muatTakwim();if(hal==='maklum'){mbBuka=null;muatMaklum(mbId?decodeURIComponent(mbId[1]):'')}
  if(window.Tur){Tur.tutup();if(TUR_HAL.indexOf(hal)>=0)Tur.mula(hal,{halaman:()=>halKini===hal&&$('tur').hidden})}
 }
@@ -1020,12 +1108,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 $('bKeluar').onclick=async()=>{const b=$('bKeluar');sibuk(b,'Log keluar...');try{await api('keluar',{token:tok()})}catch(e){}siap(b);LS.del('rg_token');LS.del('rg_prSaya');C.kosong();saya=null;hadir=null;try{google.accounts.id.disableAutoSelect()}catch(e){}location.hash='';pintu()};
 
 /* senarai guru: pengurusan guru kini di Pangkalan data > Senarai guru. Di sini hanya kiraan guru menunggu kelulusan. */
-function lencana(){const n=guru.filter(g=>g.status==='menunggu').length;$('bilMenunggu').textContent=n;$('bilMenunggu').hidden=!n}
+function lencana(){const n=guru.filter(g=>g.status==='menunggu').length;$('bilMenunggu').textContent=n;$('bilMenunggu').hidden=!n;
+ const el=$('dgL');if(el)el.innerHTML=n?`<a class="rphL L" href="#data-guru"><span class="rd"></span><span><b>Pendaftaran</b> ${n} guru menunggu kelulusan</span><span class="rb">Semak</span></a>`:'';
+ lencanaMenu()}
+/* nombor merah pada butang menu (telefon): jumlah nombor dalam menu sisi */
+function lencanaMenu(){const b=$('bilMenu');if(!b)return;let n=0;document.querySelectorAll('#side .nav .bil').forEach(x=>{if(!x.hidden)n+=Number(x.textContent)||0});b.textContent=n>99?'99+':n;b.hidden=!n}
 /* laman utama: semua peringatan dalam satu permintaan ('utama'); pelayan lama: satu permintaan bagi setiap modul */
 let utamaMasa=0,utamaLama=false;
 async function muatUtama(){
  const urusG=[...LULUS,...TUKAR].includes(saya.peranan);
- if(urusG)lencana();else $('bilMenunggu').hidden=true;
+ if(urusG)lencana();else{$('bilMenunggu').hidden=true;if($('dgL'))$('dgL').innerHTML='';lencanaMenu()}
  if(utamaLama){if(urusG)muatGuru();muatRph();muatKc();muatKt();muatAk();muatPp();muatKr();return}
  lukisDalam(C.get('dalam'));lukisSuapan(C.get('suapan'));lukisHari(C.get('hari'));lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));lukisTk(C.get('tk'));lukisMb(C.get('mb'));
  if(Date.now()-utamaMasa<5*60e3)return;utamaMasa=Date.now();
@@ -1177,8 +1269,11 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.20.5',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.20.5',t:'20 Disember 2026',l:[
+const VERSI='2026.12.21.1',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.21.1',t:'21 Disember 2026',l:[
+ 'Notifikasi: hidupkan di Akaun saya untuk menerima makluman relief, peringatan clock in, Pembentukan Karakter dan pengumuman, walaupun Ruang Guru ditutup. Di iPhone, pasang Ruang Guru ke Skrin Utama dahulu.',
+ 'PK Pentadbiran dan super admin: pendaftaran guru baharu kini dipapar dalam Perlu tindakan, dengan nombor merah pada butang menu dan notifikasi.',
+ 'Pengurus menerima notifikasi OPR yang perlu disemak dan maklum balas baharu. Super admin dimaklumkan jika sandaran malam gagal.']},{v:'2026.12.20.5',t:'20 Disember 2026',l:[
  'Panduan mula untuk guru baharu: satu halaman dengan kod QR, boleh dicetak. Pautan di skrin log masuk dan di Akaun saya.']},{v:'2026.12.20.4',t:'20 Disember 2026',l:[
  'Sandaran harian: semua data portal disalin setiap malam. Super admin boleh memulihkan satu sistem atau semua dari Tetapan.']},{v:'2026.12.20.3',t:'20 Disember 2026',l:[
  'Sandaran mingguan automatik bagi semua data portal (super admin boleh melihatnya dalam Tetapan).',
@@ -1447,7 +1542,7 @@ function kecilGambar(file,M,q){
 }
 /* peringatan maklum balas */
 function lukisMb(L){
- const bm=$('bilMb');if(bm){const n=Array.isArray(L)?L.length:0;bm.hidden=!n;bm.textContent=n}
+ const bm=$('bilMb');if(bm){const n=Array.isArray(L)?L.length:0;bm.hidden=!n;bm.textContent=n;lencanaMenu()}
  const el=$('mbL');if(!el)return;
  if(!Array.isArray(L)||!L.length){el.innerHTML='';return}
  el.innerHTML=L.slice(0,2).map(p=>`<a class="rphL L" href="#maklum${p.id?'-'+encodeURIComponent(p.id):''}"><span class="rd"></span><span><b>Maklum balas</b> ${esc(p.teks)}</span><span class="rb">${p.jenis==='jawapan'?'Baca':'Buka'}</span></a>`).join('');
@@ -1964,7 +2059,7 @@ $('sdT').addEventListener('click',async e=>{
  }
 });
 /* Versi fail pelayan: amaran kepada super admin jika fail di pelayan lebih lama daripada halaman ini */
-const PERLU_PELAYAN={Code:'2026.12.20.4'};
+const PERLU_PELAYAN={Code:'2026.12.21.1',Notifikasi:'2026.12.21.1'};
 function versiKurang(a,b){const x=String(a||'').split('.').map(Number),y=String(b||'').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p<q}return false}
 function semakPelayan(j){
  const el=$('versiAmaran');if(!el)return;
