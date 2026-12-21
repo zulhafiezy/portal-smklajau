@@ -1269,8 +1269,9 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.21.1',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.21.1',t:'21 Disember 2026',l:[
+const VERSI='2026.12.21.2',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.21.2',t:'21 Disember 2026',l:[
+ 'Notifikasi pendaftaran, kelulusan, relief, OPR dan maklum balas kini sampai dalam beberapa saat.']},{v:'2026.12.21.1',t:'21 Disember 2026',l:[
  'Notifikasi: hidupkan di Akaun saya untuk menerima makluman relief, peringatan clock in, Pembentukan Karakter dan pengumuman, walaupun Ruang Guru ditutup. Di iPhone, pasang Ruang Guru ke Skrin Utama dahulu.',
  'PK Pentadbiran dan super admin: pendaftaran guru baharu kini dipapar dalam Perlu tindakan, dengan nombor merah pada butang menu dan notifikasi.',
  'Pengurus menerima notifikasi OPR yang perlu disemak dan maklum balas baharu. Super admin dimaklumkan jika sandaran malam gagal.']},{v:'2026.12.20.5',t:'20 Disember 2026',l:[
@@ -2059,7 +2060,7 @@ $('sdT').addEventListener('click',async e=>{
  }
 });
 /* Versi fail pelayan: amaran kepada super admin jika fail di pelayan lebih lama daripada halaman ini */
-const PERLU_PELAYAN={Code:'2026.12.21.1',Notifikasi:'2026.12.21.1'};
+const PERLU_PELAYAN={Code:'2026.12.21.1',Notifikasi:'2026.12.21.2'};
 function versiKurang(a,b){const x=String(a||'').split('.').map(Number),y=String(b||'').split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p<q}return false}
 function semakPelayan(j){
  const el=$('versiAmaran');if(!el)return;
