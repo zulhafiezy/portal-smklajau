@@ -52,3 +52,4 @@
   return new Promise(function(r){setTimeout(function(){r(new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}}))},(a==='bantu'&&Q.get('tunda'))?+Q.get('tunda'):40)});
  };
 })();
+;(function(){var L=[];function k(m){L.push(m);var d=document.getElementById('ujiRalat');if(!d&&document.body){d=document.createElement('pre');d.id='ujiRalat';d.style.cssText='position:fixed;left:0;bottom:0;z-index:9999;background:#fee;color:#900;font:11px monospace;max-height:30vh;overflow:auto;margin:0;padding:4px;max-width:100vw;white-space:pre-wrap';document.body.appendChild(d)}if(d)d.textContent=L.join('\n')}addEventListener('error',function(e){k('ERR '+e.message+' @'+(e.lineno||'')+':'+(e.colno||''))});addEventListener('unhandledrejection',function(e){k('REJ '+(e.reason&&e.reason.message||e.reason))})})();
