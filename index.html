@@ -609,7 +609,7 @@ function baris(x){
  return `<li><span class="tkT"><b>${d.getUTCDate()}</b><small>${BLP[d.getUTCMonth()]} ${d.getUTCFullYear()}</small></span><span class="tkI"><b>${esc(x.tajuk)}</b><small>${esc(julat(x.mula,x.tamat))}${n>1?' · '+n+' hari':''}${x.catatan?' · '+esc(x.catatan):''}</small></span><span class="jn j-${esc(x.jenis)}">${esc(JENIS[x.jenis]||'')}</span></li>`;
 }
 function panel(){
- const T=D.takwim||[],U=D.umum||[],hari=D.hari,papar=T.filter(x=>x.jenis!=='penggal');let h='';
+ const T=D.takwim||[],U=D.umum||[],hari=hariKL(),papar=T.filter(x=>x.jenis!=='penggal');let h='';
  if(tab==='umum')h='<div class="um">'+U.map(u=>`<article><small>${esc(tgl(u.mula))}</small><h3>${esc(u.tajuk)}</h3>${u.teks?`<p>${esc(u.teks)}</p>`:''}</article>`).join('')+'</div>';
  else if(tab==='akan'){const L=papar.filter(x=>x.tamat>=hari).slice(0,8);
   h=L.length?'<ul class="tkL">'+L.map(baris).join('')+'</ul>':'<p class="kos">Tiada cuti, peperiksaan atau acara yang akan datang dalam takwim.</p>'}
@@ -619,14 +619,27 @@ function panel(){
  if(tab!=='umum')h+='<p class="ctt">Tarikh boleh berubah mengikut makluman Kementerian Pendidikan.</p>';
  const el=$('pnl');el.innerHTML='<div class="pnl">'+h+'</div>';el.setAttribute('aria-labelledby','tb-'+tab);
 }
-function lukis(){
- if(!D)return;
- const hari=D.hari,hi=D.hariIni||{},T=D.takwim||[],U=D.umum||[];
- // hari ini
- const d=tD(hari),kotak=`<b>${d.getUTCDate()}</b>${BLP[d.getUTCMonth()]}`,k=HARI[d.getUTCDay()]+', hari ini';let t='';
- if(hi.cuti)t=hi.cuti;else if(hi.sekolah===false)t='Hari minggu';
+/* Hari ini: tarikh dan hari sentiasa daripada jam (waktu Malaysia), bukan daripada salinan tersimpan.
+ * Maklumat pelayan (cuti, minggu persekolahan) hanya dipakai jika untuk tarikh yang sama. */
+const hariKL=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){const x=new Date(Date.now()+8*36e5);return x.toISOString().slice(0,10)}};
+function lukisHariIni(){
+ const kini=hariKL(),d=tD(kini),hu=d.getUTCDay(),kotak=`<b>${d.getUTCDate()}</b>${BLP[d.getUTCMonth()]}`,k=HARI[hu]+', hari ini';
+ const sama=!!D&&D.hari===kini,hi=sama?(D.hariIni||{}):{},T=(D&&D.takwim)||[],pendek=s=>{const x=tD(s);return x.getUTCDate()+' '+BLP[x.getUTCMonth()]};
+ let t='';
+ const cuti=T.find(x=>(x.jenis==='cuti_sekolah'||x.jenis==='cuti_umum')&&x.mula<=kini&&(x.tamat||x.mula)>=kini);
+ const P=T.filter(x=>x.jenis==='penggal').sort((a,c)=>a.mula<c.mula?-1:1),dlm=P.find(x=>x.mula<=kini&&(x.tamat||x.mula)>=kini),lepas=P.find(x=>x.mula>kini);
+ if(hi.cuti)t=hi.cuti;
+ else if(cuti)t=cuti.tajuk;
+ else if(P.length&&!dlm)t='Cuti sekolah'+(lepas?' · sekolah dibuka '+pendek(lepas.mula):'');
+ else if(hu===0||hu===6||hi.sekolah===false)t='Hari minggu';
  else if(hi.minggu)t='Minggu persekolahan '+hi.minggu+((hi.ujian||[]).length?' · '+hi.ujian[0]:'');
- if(t){for(const [a,b,c,e] of [['hkD','hkK','hkT','hk'],['hiD','hiK','hiT','hiN']]){$(a).innerHTML=kotak;$(b).textContent=k;$(c).textContent=t;$(e).hidden=false}}
+ else if(dlm)t=dlm.tajuk;
+ for(const [a,b,c,e] of [['hkD','hkK','hkT','hk'],['hiD','hiK','hiT','hiN']]){$(a).innerHTML=kotak;$(b).textContent=k;$(c).textContent=t;$(c).hidden=!t;$(e).hidden=false}
+}
+function lukis(){
+ lukisHariIni();
+ if(!D)return;
+ const T=D.takwim||[],U=D.umum||[];
  // tab
  const tabs=[];if(U.length)tabs.push(['umum','Pengumuman']);if(T.length){tabs.push(['akan','Akan datang']);tabs.push(['tahun','Setahun'])}
  const ada=tabs.length>0;$('makluman').hidden=!ada;document.querySelectorAll('[data-mk-nav]').forEach(a=>a.hidden=!ada);
@@ -648,6 +661,7 @@ jalur();
 const UKUR=/[?&]ukur=1(&|$)/.test(location.search);   // Ruang Guru > Tetapan mengukur bentuk ruang gambar; tiada data dimuat
 /* kiraan pelawat portal (lawat.js): bilangan sahaja */
 function lukisPelawat(p){const el=$('pelawat');if(!el||!p||!(Number(p.jumlah)>0))return;const f=n=>Number(n||0).toLocaleString('ms-MY');$('plJ').textContent=f(p.jumlah);$('plH').textContent=f(p.hari);el.hidden=false}
+lukisHariIni();
 if(!UKUR)try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis();fotoPelayan(D.foto);lukisAk(D.aktiviti);lukisPelawat(D.pelawat)}}catch(e){}
 let PL=null;
 if(!UKUR&&window.lawatPortal)lawatPortal('awam',p=>{PL=p;lukisPelawat(p);if(D){D.pelawat=p;try{LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}))}catch(e){}}});

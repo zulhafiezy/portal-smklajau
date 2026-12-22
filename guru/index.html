@@ -109,7 +109,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .alat2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.alat2 input{width:auto}
 .laG{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}
 .laI{border:1px solid var(--garis);border-radius:14px;padding:12px;background:var(--kad2);display:flex;flex-direction:column;gap:10px}
-.laI .alat2{margin:0}.laT b{display:block;font-size:14px}.laT small{color:var(--lemah);font-size:12px}
+.laI .alat2{margin:0}.laI>.alat2:last-child{margin-top:auto}.laT b{display:block;font-size:14px}.laT small{color:var(--lemah);font-size:12px}
 .laP{position:relative;width:fit-content;max-width:100%;margin:0 auto;border-radius:10px;overflow:hidden;cursor:crosshair;line-height:0;outline-offset:2px}
 .laP img{max-width:100%;max-height:260px;width:auto;height:auto;display:block}
 .laP .laD{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #0a1438,0 2px 8px #0008;pointer-events:none}
@@ -119,10 +119,9 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .laC figure i{display:block;border-radius:8px;background-size:cover;background-repeat:no-repeat;border:1px solid var(--garis);max-width:100%}
 .laC figcaption{font-size:11px;color:var(--lemah)}
 @media (min-width:1200px){
- #fTetapan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
- #fTetapan>.petaK{grid-column:2;grid-row:1/span 2;margin-top:0}#fTetapan>.simpanBar{grid-column:1/-1}
- #hAkaun:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
- #hAkaun>h2,#hAkaun>.sub,#hAkaun>h3,#hAkaun>#peranti{grid-column:1/-1}
+ /* dua lajur bebas (tiada baris yang menyelaraskan tinggi kad, jadi tiada ruang kosong di antara kad) */
+ #fTetapan,.kol2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}
+ #fTetapan>.petaK{margin-top:0}#fTetapan>.simpanBar{grid-column:1/-1}
 }
 .laNota{font-size:13px;background:var(--ambbg);color:var(--amb);border-radius:10px;padding:10px 12px;margin:8px 0 0}
 @media (max-width:560px){.jam{grid-template-columns:1fr}.jam .btn{justify-content:center}}
@@ -170,7 +169,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .petaS .dot{margin:0;background:var(--lemah)}.petaS.ok{color:var(--ok)}.petaS.ok .dot{background:var(--hijau);animation:denyut 2s infinite}.petaS.no{color:var(--no)}.petaS.no .dot{background:#ff5d7d}.petaS.amb{color:var(--amb)}.petaS.amb .dot{background:#f4b400}
 .pinU span{display:block;width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;animation:denyutB 2s infinite}
 .pinS span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fef102;color:#121833;font-weight:800;font-size:12px;border:2px solid #21409a;box-shadow:0 5px 14px #0005}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px 18px}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px}.tgrid>:only-child{grid-column:1/-1}@media (max-width:520px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 .kad h3.kh{margin:0 0 2px;font-size:16px}.kad .kh+p{margin:0 0 6px;color:var(--lemah);font-size:13px}
 .hint{display:block;font-size:12px;color:var(--lemah);margin-top:5px;line-height:1.4}
 #petaT{height:min(50vh,360px);background:var(--kad2);z-index:0}#petaT.leaflet-container{font:inherit}#petaT.gelap .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9)}
@@ -188,6 +187,7 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .ntSt{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;margin:8px 0 0}.ntSt i{width:10px;height:10px;border-radius:50%;background:var(--lemah);flex:none}.ntSt.on i{background:#20b14a}
 .pasangK .ios{display:none}.pasangK.ios .ios{display:block}.pasangK.ios .bukanIos{display:none}
 .pasangK .linkb{background:none;border:0;color:var(--lemah);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 4px}
+#nlT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#nlT th,#nlT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}
 #plT table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 10px}#plT th,#plT td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left}#plT td.n,#plT th.n{text-align:right;font-variant-numeric:tabular-nums}
 .sdL{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 4px}.sdL th,.sdL td{padding:7px 8px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:middle}.sdL td:last-child{text-align:right}
 .sdJ{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--latar,#eef1f8)}.sdJ.harian{color:#1d6b3a}.sdJ.manual{color:#21409a}.sdJ.pulih{color:#9a5b00}
@@ -452,9 +452,11 @@ body.il-on .suB{background:var(--gl);border-color:var(--glb);backdrop-filter:blu
 body.il-on .prT{background:var(--gl);border-color:var(--glb);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .vbL{position:fixed;inset:0;z-index:60;background:rgba(15,20,40,.45);display:grid;place-items:center;padding:18px}
 .vbL[hidden]{display:none}
-.vbK{width:min(460px,100%);max-height:85vh;overflow:auto;background:var(--kad);color:var(--teks);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+.vbK{width:min(460px,100%);max-height:85vh;display:flex;flex-direction:column;overflow:hidden;background:var(--kad);color:var(--teks);border-radius:22px;padding:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}
+#vbIsi{overflow:auto;flex:1 1 auto;min-height:0;margin:0 -6px;padding:0 6px}
+.vbLama{margin-top:14px;border-top:1px solid var(--garis);padding-top:10px}.vbLama summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--lemah);list-style:revert;padding:4px 0}.vbLama[open] summary{margin-bottom:4px}
 .vbK h3{margin:0 0 8px;font-size:19px}.vbV{margin:12px 0 4px;color:var(--lemah);font-size:13px}.vbV b{color:var(--teks)}
-.vbK ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}.vbB{display:flex;justify-content:flex-end;margin-top:16px}
+.vbK ul{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14.5px}.vbB{display:flex;justify-content:flex-end;margin-top:14px;padding-top:12px;border-top:1px solid var(--garis);flex:0 0 auto}
 /* Pangkalan data dalam Ruang Guru */
 .dtK{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px;flex-wrap:wrap}.dtK h2{margin:0}
 .dtF{display:block;width:100%;height:70vh;border:0;background:transparent}
@@ -588,6 +590,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
     <h2>Tetapan</h2><p class="sub">Hanya super admin boleh mengubah tetapan ini. Perubahan berkuat kuasa serta-merta untuk semua guru.</p>
     <div id="tRalat"></div>
     <form id="fTetapan" novalidate>
+     <div class="kolS">
      <div class="kad"><h3 class="kh">Kehadiran guru</h3><p>Peraturan clock in dan clock out.</p>
       <div class="tgrid">
        <div><label for="tLewat">Dikira lewat selepas</label><input type="time" id="tLewat" required><span class="hint">Clock in selepas masa ini ditanda lewat.</span></div>
@@ -596,14 +599,15 @@ body.dt-on main{padding-bottom:0;max-width:none}
        <div><label for="tKet">Ketepatan GPS paling lemah (meter)</label><input type="number" id="tKet" min="20" max="1000" step="1" inputmode="numeric" required><span class="hint">Lokasi yang kurang tepat daripada ini ditolak.</span></div>
       </div>
      </div>
+     <div class="kad"><h3 class="kh">Akaun guru</h3><p>Had peranti bagi setiap akaun (super admin tidak terhad).</p>
+      <div class="tgrid"><div><label for="tPeranti">Bilangan peranti</label><input type="number" id="tPeranti" min="1" max="10" step="1" inputmode="numeric" required></div></div>
+     </div>
+     </div>
      <div class="kad petaK">
       <div class="petaH"><b>Lokasi sekolah</b><button class="btn s" type="button" id="tLokasiSaya">Guna lokasi saya sekarang</button></div>
       <div id="petaT" role="application" aria-label="Peta lokasi sekolah"></div>
       <p class="hint" style="padding:10px 14px 0;margin:0">Seret penanda SL atau klik pada peta untuk alih pusat sekolah. Garis putus-putus ialah had sebenar (radius + kelonggaran GPS).</p>
       <div class="koord"><div><label for="tLat">Latitud</label><input type="number" id="tLat" step="0.0000001" min="-90" max="90" inputmode="decimal" required></div><div><label for="tLng">Longitud</label><input type="number" id="tLng" step="0.0000001" min="-180" max="180" inputmode="decimal" required></div></div>
-     </div>
-     <div class="kad"><h3 class="kh">Akaun guru</h3><p>Had peranti bagi setiap akaun (super admin tidak terhad).</p>
-      <div class="tgrid"><div><label for="tPeranti">Bilangan peranti</label><input type="number" id="tPeranti" min="1" max="10" step="1" inputmode="numeric" required></div></div>
      </div>
      <div class="simpanBar"><button class="btn b" id="tSimpan">Simpan tetapan</button><button class="btn" type="button" id="tBatal">Batal perubahan</button><span id="tNota"></span></div>
     </form>
@@ -625,6 +629,8 @@ body.dt-on main{padding-bottom:0;max-width:none}
    </section>
    <section id="hAkaun" hidden>
     <h2>Akaun saya</h2><p class="sub">Satu akaun boleh digunakan pada <span id="maxP">2</span> peranti.</p>
+    <div class="kol2">
+    <div class="kolS">
     <div class="kad" id="profil"></div>
     <div class="kad" id="kGaya">
      <h3 class="kh">Gambar dan paparan</h3><p>Gambar ini dipaparkan pada Profil saya dan menu. Jika anda tidak memuat naik gambar, gambar akaun Google anda digunakan.</p>
@@ -644,19 +650,23 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <h3 class="kh">No. IC</h3><p>Untuk kerja rasmi sekolah. No. IC penuh hanya kelihatan kepada anda dan PK Pentadbiran; guru lain melihat 4 digit terakhir.</p>
      <div class="alat2" style="margin:8px 0 0"><input id="aIc" maxlength="14" inputmode="numeric" autocomplete="off" placeholder="cth. 850101-12-5678" aria-label="No. IC" style="flex:1;min-width:200px"><button class="btn b" type="button" id="aIcSimpan">Simpan</button></div>
     </div>
+    </div>
+    <div class="kolS">
+    <div class="kad" id="kNotis">
+     <h3 class="kh">Notifikasi</h3><p>Makluman ke peranti ini walaupun Ruang Guru ditutup. Hidupkan pada setiap peranti yang anda mahu, kemudian pilih jenisnya.</p>
+     <div id="ntIsi"><p class="hint" style="margin:0">Memuatkan...</p></div>
+    </div>
     <div class="kad" id="kSuapan">
      <h3 class="kh">Aktiviti terkini</h3><p>Laman utama Ruang Guru menunjukkan tindakan yang selesai, seperti OPR dan laporan yang dihantar, bersama nama guru. Markah, nama murid dan prestasi tidak dipapar.</p>
      <label class="ckL"><input type="checkbox" id="aSuapan"> Papar nama saya dalam Aktiviti terkini</label>
      <label class="ckL" id="aSuapanSkL" hidden><input type="checkbox" id="aSuapanSk"> Hidupkan Aktiviti terkini untuk semua guru <small>(PK Pentadbiran)</small></label>
     </div>
-    <div class="kad" id="kNotis">
-     <h3 class="kh">Notifikasi</h3><p>Makluman ke peranti ini walaupun Ruang Guru ditutup. Hidupkan pada setiap peranti yang anda mahu, kemudian pilih jenisnya.</p>
-     <div id="ntIsi"><p class="hint" style="margin:0">Memuatkan...</p></div>
-    </div>
     <div class="kad" id="kTur">
      <h3 class="kh">Lawatan dan panduan</h3><p>Lihat semula pengenalan ringkas bahagian-bahagian Ruang Guru.</p>
      <div class="alat2" style="margin:8px 0 0"><button class="btn" type="button" id="aTur">Mulakan lawatan</button><button class="btn" type="button" id="aTurSemula">Tunjuk semula semua panduan sistem</button><button class="btn" type="button" id="aPasang" hidden>Pasang Ruang Guru di peranti ini</button><a class="btn" href="panduan.html" target="_blank" rel="noopener">Panduan mula (boleh dicetak)</a></div>
      <p class="hint" id="aTurNota" style="margin:8px 0 0">Setiap sistem ada panduan ringkas yang dipapar kali pertama anda membukanya. Butang ? dalam sistem membuka panduan itu semula.</p>
+    </div>
+    </div>
     </div>
     <h3 style="margin:22px 0 10px">Peranti yang sedang log masuk</h3>
     <div id="peranti"></div>
@@ -1273,8 +1283,10 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.21.4',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.21.4',t:'21 Disember 2026',l:[
+const VERSI='2026.12.22.1',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.22.1',t:'22 Disember 2026',l:[
+ 'Akaun saya dan Tetapan disusun semula dalam dua lajur yang kemas di iPad dan komputer.',
+ 'Kotak Apa yang baharu kini hanya membuka versi terbaharu. Versi terdahulu boleh dibuka dengan sekali tekan.']},{v:'2026.12.21.4',t:'21 Disember 2026',l:[
  'Ruang Guru dibuka serta-merta daripada salinan dalam peranti, kemudian dikemas kini secara senyap. Hanya kad yang berubah dilukis semula.',
  'Notifikasi dipapar serta-merta di telefon, kemudian teks penuh menggantikannya.']},{v:'2026.12.21.3',t:'21 Disember 2026',l:[
  'Guru yang mendaftar semula selepas pendaftarannya dibuang atau ditolak kini dimaklumkan semula kepada PK Pentadbiran.',
@@ -1314,7 +1326,9 @@ const PERUBAHAN=[{v:'2026.12.21.4',t:'21 Disember 2026',l:[
  'Gambar profil, nama panggilan dan warna profil boleh ditukar di Akaun saya.',
  'Laporan Karakter kini dinamakan Pembentukan Karakter.']}];
 function bukaBaharu(){
- $('vbIsi').innerHTML=PERUBAHAN.map(x=>`<p class="vbV"><b>Versi ${esc(x.v)}</b> · ${esc(x.t)}</p><ul>${x.l.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('');
+ const vb=x=>`<p class="vbV"><b>Versi ${esc(x.v)}</b> · ${esc(x.t)}</p><ul>${x.l.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`,lama=PERUBAHAN.slice(1);
+ // hanya versi terbaharu dibuka; versi terdahulu dilipat (tekan untuk buka)
+ $('vbIsi').innerHTML=vb(PERUBAHAN[0])+(lama.length?`<details class="vbLama"><summary>Versi terdahulu (${lama.length})</summary>${lama.map(vb).join('')}</details>`:'');$('vbIsi').scrollTop=0;
  $('vbL').hidden=false;LS.set('rg_versi',VERSI);$('vbOk').focus();
 }
 function tutupBaharu(){$('vbL').hidden=true}
