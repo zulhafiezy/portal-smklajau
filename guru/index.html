@@ -140,7 +140,18 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .sk.t2{background-image:linear-gradient(90deg,#ffffff14 30%,#ffffff33 50%,#ffffff14 70%)}
 .skrow{pointer-events:none}
 #prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:100;overflow:hidden;opacity:0;transition:opacity .25s;pointer-events:none}
-#prog.on{opacity:1}#prog::before{content:"";position:absolute;top:0;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--kuning),var(--maroon));animation:jalur 1.1s ease-in-out infinite}
+#prog.on{opacity:1}#prog::before{content:"";position:absolute;top:0;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--kuning),var(--maroon))} #prog.on::before{animation:jalur 1.1s ease-in-out infinite}
+#gMasukStatus{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0;color:var(--lemah);font-size:13px;font-weight:600}
+#gMasukStatus[hidden]{display:none}
+#gMasukStatus::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:putar .7s linear infinite}
+#gbtn[aria-busy="true"]{opacity:.55;pointer-events:none}
+.rangka-kad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}
+.rangka-kad>div{background:var(--kad);border:1px solid var(--garis);border-radius:14px;padding:15px;min-width:0}
+.rangka-kad .sk{height:14px;margin-bottom:10px}
+.rangka-kad .sk:last-child{margin-bottom:0}
+.sr-muat{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
+@media(max-width:600px){.rangka-kad{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rangka-kad>div{padding:12px}}
+@media(prefers-reduced-motion:reduce){.sk,#prog.on::before,#gMasukStatus::before{animation:none} #prog::before{width:45%;left:27.5%}}
 .btn{transition:transform .15s,background-color .2s,box-shadow .2s,opacity .2s}
 .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px #0a143822}.btn:active:not(:disabled){transform:scale(.97);box-shadow:none}
 .btn.sibuk::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:putar .7s linear infinite;flex:none}
@@ -475,7 +486,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
   <div id="pMasuk">
    <h1>Ruang Guru</h1>
    <p>Untuk guru SMK Lajau. Log masuk dengan akaun DELIMa anda (@moe-dl.edu.my).</p>
-   <div id="gbtn"></div>
+   <div id="gbtn"></div><div id="gMasukStatus" role="status" hidden>Mengesahkan akaun...</div>
    <button class="lain" id="bLain" type="button">Log masuk dengan akaun Google lain (pentadbir)</button>
    <p style="margin:14px 0 0"><a class="lain" href="panduan.html">Guru baharu? Baca panduan mula</a></p>
   </div>
@@ -612,7 +623,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <div class="simpanBar"><button class="btn b" id="tSimpan">Simpan tetapan</button><button class="btn" type="button" id="tBatal">Batal perubahan</button><span id="tNota"></span></div>
     </form>
     <div class="kad" id="kLaju"><h3 class="kh">Kelajuan pelayan</h3><p>Purata masa pelayan menjawab setiap jenis permintaan dalam 7 hari terakhir, paling perlahan di atas. Masa ini tidak termasuk masa internet guru.</p>
-     <div id="lajuT"></div><button class="btn s" type="button" id="bLaju">Muat semula</button></div>
+     <div id="lajuT"></div><div id="lajuPeranti" style="margin:16px 0"></div><button class="btn s" type="button" id="bLaju">Muat semula</button></div>
     <div class="kad" id="kSandaran"><h3 class="kh">Sandaran dan pemulihan</h3><p>Setiap malam (1 hingga 5 pagi) semua Sheet data portal disalin penuh ke folder "Sandaran Portal SMK Lajau" dalam Drive akaun pemilik skrip. Setiap sandaran mengandungi semua data sejak mula. Disimpan: 14 hari terakhir, dan satu sandaran bagi setiap bulan untuk 12 bulan. Sandaran manual disimpan berasingan (5 terbaharu).</p>
      <div id="sdT"></div><div class="alat2" style="margin:10px 0 0"><button class="btn s" type="button" id="bSandaran">Buat sandaran sekarang</button></div></div>
     <div class="kad" id="kPelawat"><h3 class="kh">Pelawat portal</h3><p>Setiap pelayar dikira sekali sehari, sama ada ia membuka laman utama sekolah atau Ruang Guru. Hanya bilangan disimpan, tanpa nama atau lokasi.</p>
@@ -734,18 +745,30 @@ function tunggu(el,n){el._html='';el.dataset.sk='1';el.classList.remove('stag');
 function sibuk(b,teks){if(!b._asal)b._asal=b.innerHTML;b.disabled=true;b.classList.add('sibuk');if(teks)b.textContent=teks}
 function siap(b){b.disabled=false;b.classList.remove('sibuk');if(b._asal){b.innerHTML=b._asal;b._asal=null}}
 
-/* panggilan pelayan, dengan jalur kemajuan di atas skrin */
-let sedang=0;const prog=d=>{sedang=Math.max(0,sedang+d);$('prog').classList.toggle('on',sedang>0)};
-async function api(tindakan,data){
+/* Permintaan latar tidak menyalakan jalur global; tindakan pengguna yang lambat masih diberi maklum balas. */
+let sedang=0,progMasa=null;
+function prog(d){
+ sedang=Math.max(0,sedang+d);
+ if(sedang===0){clearTimeout(progMasa);progMasa=null;$('prog').classList.remove('on');return}
+ if(progMasa===null&&!$('prog').classList.contains('on'))progMasa=setTimeout(()=>{progMasa=null;if(sedang>0)$('prog').classList.add('on')},400);
+}
+/* Masa API dari peranti ini: memori sahaja, tanpa token, data atau identiti. */
+const lajuPeranti=[];
+function rekodLaju(tindakan,data,mula,berjaya){
+ const a=data&&data.aksi,k=tindakan+(typeof a==='string'&&/^[\w-]{1,40}$/.test(a)?'.'+a:'');
+ lajuPeranti.push({k,ms:performance.now()-mula,berjaya});
+ if(lajuPeranti.length>200)lajuPeranti.shift();
+}
+async function api(tindakan,data,senyap=false){
  if(!API_URL)throw Object.assign(new Error('API_URL belum ditetapkan dalam halaman ini.'),{kod:'tiada_api'});
- prog(1);const ab=new AbortController(),masa=setTimeout(()=>ab.abort(),30000);
+ if(!senyap)prog(1);const ab=new AbortController(),masa=setTimeout(()=>ab.abort(),30000),mula=performance.now();let berjaya=false;
  try{
   let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tindakan},data||{})),signal:ab.signal})}
   catch(e){throw Object.assign(new Error(e.name==='AbortError'?'Pelayan lambat menjawab. Cuba lagi sebentar.':'Tidak dapat menghubungi pelayan. Semak sambungan internet.'),{kod:'rangkaian'})}
   const j=await r.json();
   if(!j.ok){if(j.kod==='perlu_masuk'||j.kod==='tidak_aktif'){LS.del('rg_token');C.kosong();saya=null;pintu()}throw Object.assign(new Error(j.mesej||'Ralat'),{kod:j.kod})}
-  return j;
- }finally{clearTimeout(masa);prog(-1)}
+  berjaya=true;return j;
+ }finally{clearTimeout(masa);if(!senyap)prog(-1);rekodLaju(tindakan,data,mula,berjaya)}
 }
 const tok=()=>LS.get('rg_token');
 
@@ -774,17 +797,19 @@ function kembaliKeAlat(){
  try{const u=new URL(b,location.href),asas=location.pathname.replace(/[^/]*$/,'');if(u.origin===location.origin&&u.pathname.startsWith(asas)&&u.pathname!==location.pathname){location.replace(u.href);return true}}catch(e){}
  return false;
 }
+let googleSibuk=false;
 async function dariGoogle(r){
- cred=r.credential;$('gRalat').hidden=true;$('gbtn').style.opacity='.5';
+ if(googleSibuk)return;googleSibuk=true;
+ cred=r.credential;$('gRalat').hidden=true;$('gbtn').setAttribute('aria-busy','true');$('gMasukStatus').hidden=false;$('bLain').disabled=true;
  try{
-  const j=await api('google',{credential:cred,perantiId:perantiId(),peranti:namaPeranti()});
+  const j=await api('google',{credential:cred,perantiId:perantiId(),peranti:namaPeranti()},true);
   if(j.status==='baru'){panel('pDaftar');$('dEmel').textContent=j.email;isiSenaraiNama(j.namaRasmi);$('dNama').value=j.nama||'';if(j.jantina)$('dJan').value=j.jantina;$('dIc').value='';$('dIcNota').textContent=j.icAda?`PK Pentadbiran sudah mengisi No. IC anda (${j.ic4||''}). Biarkan kosong untuk mengekalkannya.`:'Untuk kerja rasmi sekolah. Guru lain hanya melihat 4 digit terakhir. Boleh diisi kemudian di Akaun saya.';$('dNama').focus();return}
   selesai(j);
- }catch(e){ralat(e.message)}finally{$('gbtn').style.opacity=''}
+ }catch(e){ralat(e.message)}finally{googleSibuk=false;$('gbtn').removeAttribute('aria-busy');$('gMasukStatus').hidden=true;$('bLain').disabled=false}
 }
 $('pDaftar').onsubmit=async ev=>{
  ev.preventDefault();const b=$('dHantar');sibuk(b,'Menghantar...');
- try{selesai(await api('google',{credential:cred,nama:$('dNama').value.trim(),jantina:$('dJan').value,ic:$('dIc').value.trim(),perantiId:perantiId(),peranti:namaPeranti()}))}
+ try{selesai(await api('google',{credential:cred,nama:$('dNama').value.trim(),jantina:$('dJan').value,ic:$('dIc').value.trim(),perantiId:perantiId(),peranti:namaPeranti()},true))}
  catch(e){ralat(e.kod==='token_luput'||e.kod==='token_tidak_sah'?'Sesi Google tamat. Tekan Batal dan log masuk semula.':e.message)}
  finally{siap(b)}
 };
@@ -803,13 +828,16 @@ document.querySelectorAll('[data-batal]').forEach(b=>b.onclick=()=>pintu());
 let pasangE=null;
 const dlmApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const iosPeranti=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function lukisPasang(){
+function lukisPasang(jUtama){
  const k=$('pasangK'),a=$('aPasang');if(!k)return;
  const st=LS.get('rg_pasang'),tunda=Number(LS.get('rg_pasang_tunda')||0),app=dlmApp();
  if(a)a.hidden=app||!pasangE;
  const boleh=!!saya&&!app&&st!=='tidak'&&st!=='dipasang'&&Date.now()>tunda&&(!!pasangE||iosPeranti());
  k.hidden=!boleh;if(boleh)k.classList.toggle('ios',!pasangE);
- if(typeof lukisNotisK==='function')lukisNotisK();
+ if(typeof lukisNotisK==='function'){
+  if(jUtama){const sesi=tok();Promise.resolve(jUtama).then(()=>{if(sesi&&tok()===sesi&&saya)lukisNotisK()})}
+  else lukisNotisK();
+ }
 }
 async function pasangSekarang(){
  if(!pasangE)return;const e=pasangE;pasangE=null;
@@ -881,7 +909,7 @@ async function lukisNotisK(){
  const k=$('notisK');if(!k)return;
  const boleh=!!saya&&ntSokong()&&Notification.permission==='default'&&LS.get('rg_notis')!=='ya'&&Date.now()>Number(LS.get('rg_notis_tunda')||0)&&$('pasangK').hidden&&(!iosPeranti()||dlmApp());
  if(!boleh){k.hidden=true;return}
- if(!ntSt){if(ntSemakK)return;ntSemakK=true;try{ntSt=await api('notis',{aksi:'status',token:tok()})}catch(e){return}}
+ if(!ntSt){if(ntSemakK)return;ntSemakK=true;try{ntSt=await api('notis',{aksi:'status',token:tok()},true)}catch(e){return}finally{ntSemakK=false}}
  k.hidden=false;
 }
 $('notisYa').onclick=async()=>{const b=$('notisYa');sibuk(b,'Sebentar...');
@@ -905,7 +933,7 @@ function masukApp(){
  lukisAlat();lukisPintas();
  ingatIc();
  if(perluTur())jadualTur();else semakVersi();
- muatUtama();muatPrSaya();lukisPasang();
+ const jUtama=muatUtama();muatPrSaya(jUtama);lukisPasang(jUtama);
  halKini='';laluan();
 }
 
@@ -1126,15 +1154,43 @@ function lencana(){const n=guru.filter(g=>g.status==='menunggu').length;$('bilMe
 /* nombor merah pada butang menu (telefon): jumlah nombor dalam menu sisi */
 function lencanaMenu(){const b=$('bilMenu');if(!b)return;let n=0;document.querySelectorAll('#side .nav .bil').forEach(x=>{if(!x.hidden)n+=Number(x.textContent)||0});b.textContent=n>99?'99+':n;b.hidden=!n}
 /* laman utama: semua peringatan dalam satu permintaan ('utama'); pelayan lama: satu permintaan bagi setiap modul */
-let utamaMasa=0,utamaLama=false;
-async function muatUtama(){
+let utamaMasa=0,utamaLama=false,utamaSesi=null,utamaJanji=null;
+const kadRangka=Array.from({length:3},()=>'<div><span class="sk" style="width:72%;height:15px"></span><span class="sk" style="width:45%;height:24px"></span><span class="sk" style="width:86%"></span></div>').join('');
+function rangkaKad(id,tajuk){
+ const el=$(id);el.hidden=false;el.setAttribute('aria-busy','true');el.dataset.rangka='1';
+ el.innerHTML='<h3>'+esc(tajuk)+'</h3><span class="sr-muat" role="status">Memuatkan '+esc(tajuk)+'...</span><div class="rangka-kad" aria-hidden="true">'+kadRangka+'</div>';
+}
+function tamatRangka(id,gagal=false){
+ const el=$(id);if(!el||el.dataset.rangka!=='1')return;
+ delete el.dataset.rangka;el.removeAttribute('aria-busy');
+ if(el.querySelector('.rangka-kad')){
+  if(gagal){el.innerHTML='<p class="hint" style="margin:0">Maklumat belum dapat dimuatkan. Cuba muat semula halaman.</p>';el.hidden=false}
+  else{el.innerHTML='';el.hidden=true}
+ }
+}
+function muatUtama(){
+ const sesi=tok();if(!sesi||!saya)return Promise.resolve();
+ if(utamaSesi!==sesi){utamaSesi=sesi;utamaMasa=0;utamaLama=false;utamaJanji=null}
+ if(utamaJanji)return utamaJanji;
+ const j=ambilUtama(sesi).finally(()=>{if(utamaJanji===j)utamaJanji=null});
+ utamaJanji=j;return j;
+}
+async function ambilUtama(sesi){
  const urusG=[...LULUS,...TUKAR].includes(saya.peranan);
  if(urusG)lencana();else{$('bilMenunggu').hidden=true;if($('dgL'))$('dgL').innerHTML='';lencanaMenu()}
- if(utamaLama){if(urusG)muatGuru();muatRph();muatKc();muatKt();muatAk();muatPp();muatKr();return}
- lukisDalam(C.get('dalam'));lukisSuapan(C.get('suapan'));lukisHari(C.get('hari'));lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));lukisTk(C.get('tk'));lukisMb(C.get('mb'));
+ if(utamaLama){await muatUtamaLama(urusG,sesi);return}
+ const lamaHari=C.get('hari'),lamaSuapan=C.get('suapan');
+ lukisDalam(C.get('dalam'));lukisSuapan(lamaSuapan);lukisHari(lamaHari);lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));lukisTk(C.get('tk'));lukisMb(C.get('mb'));
  if(Date.now()-utamaMasa<5*60e3)return;utamaMasa=Date.now();
+ if(!lamaHari)rangkaKad('hiS','Hari ini anda');
+ if(!lamaSuapan)rangkaKad('suS','Aktiviti terkini');
+ let gagal=false,gagalHari=false,gagalSuapan=false;
  try{
-  const b=(await api('utama',{token:tok(),namaJadual:LS.get('rg_namaJadual')||''})).bahagian||{},ok=x=>x&&x.ok;
+  if(janjiMula)await janjiMula;
+  if(sesi!==tok()||!saya)return;
+  const b=(await api('utama',{token:sesi,namaJadual:LS.get('rg_namaJadual')||''},true)).bahagian||{},ok=x=>x&&x.ok;
+  if(sesi!==tok()||!saya)return;
+  gagalHari=!ok(b.hari);gagalSuapan=!ok(b.suapan);
   // kemas kini senyap: lukis semula hanya bahagian yang datanya berubah daripada salinan tersimpan
   const ubah=(k,v)=>{const s=JSON.stringify(v);if(LS.get('rg_c_'+k)!==null&&JSON.stringify(C.get(k))===s)return false;C.set(k,v);return true};
   if(ok(b.hari)&&ubah('hari',b.hari))lukisHari(b.hari)
@@ -1143,9 +1199,20 @@ async function muatUtama(){
   if(ok(b.rph)&&ubah('rph',b.rph))lukisRph(b.rph);
   [['kc',lukisKc],['kt',lukisKt],['ak',lukisAk],['pp',lukisPp],['kr',lukisKr],['tk',lukisTk],['mb',lukisMb]].forEach(([k,f])=>{if(ok(b[k])&&ubah(k,b[k].peringatan||[]))f(b[k].peringatan)});
   if(urusG&&ok(b.guru)){const g2=Array.from({length:b.guru.menunggu||0},()=>({status:'menunggu'}));if(ubah('guru',g2)){guru=g2;lencana()}}
-  // modul yang ada peringatan: ambil data pembukaannya di latar supaya halaman itu terus terbuka
-  [['pp','peperiksaan'],['kr','karakter'],['kc','keceriaan'],['kt','kantin'],['ak','aktiviti']].forEach(([k,t])=>{if(ok(b[k])&&(b[k].peringatan||[]).length)pratambil(t)});
- }catch(e){if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;muatUtama()}else utamaMasa=0}
+  // Utamakan paparan sebenar; pratambil secara berperingkat jika guru masih di dashboard.
+  const modul=[['pp','peperiksaan'],['kr','karakter'],['kc','keceriaan'],['kt','kantin'],['ak','aktiviti']].filter(([k])=>ok(b[k])&&(b[k].peringatan||[]).length).map(([,t])=>t);
+  jadualPratambil(modul,sesi);
+ }catch(e){
+  if(sesi!==tok())return;
+  if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;await muatUtamaLama(urusG,sesi)}
+  else{utamaMasa=0;gagal=true}
+ }finally{
+  if(sesi===tok()){tamatRangka('hiS',gagal||gagalHari);tamatRangka('suS',gagal||gagalSuapan)}
+ }
+}
+async function muatUtamaLama(urusG,sesi){
+ const tugas=[muatRph,muatKc,muatKt,muatAk,muatPp,muatKr];if(urusG)tugas.unshift(muatGuru);
+ for(const f of tugas){if(!saya||sesi!==tok())break;await f()}
 }
 
 /* ===== Dalam talian (bilangan sahaja) dan Aktiviti terkini ===== */
@@ -1158,7 +1225,7 @@ function lukisDalam(d){
 async function detak(){
  if(dtkMati||!saya||!tok()||document.hidden)return;
  if(Date.now()-dtkMasa<4.5*60e3)return;dtkMasa=Date.now();
- try{const r=await api('detak',{token:tok()});if(r.dalam){const d=Object.assign({},r.dalam,{t:Date.now()});C.set('dalam',d);lukisDalam(d)}}
+ try{const r=await api('detak',{token:tok()},true);if(r.dalam){const d=Object.assign({},r.dalam,{t:Date.now()});C.set('dalam',d);lukisDalam(d)}}
  catch(e){if(e.kod==='tiada_tindakan')dtkMati=true}
 }
 setInterval(detak,60e3);
@@ -1283,8 +1350,11 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.22.1',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.22.1',t:'22 Disember 2026',l:[
+const VERSI='2026.12.25.1',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.25.1',t:'25 Disember 2026',l:[
+ 'Laman utama lebih tenang: kemas kini latar tidak menyalakan jalur loading; kad yang belum ada data menggunakan rangka sementara.',
+ 'Maklum balas log masuk dan tindakan penting kekal jelas. Data modul tambahan diambil selepas paparan utama selesai.',
+ 'Tetapan Super Admin membezakan masa pelayan dengan masa permintaan dari peranti.']},{v:'2026.12.22.1',t:'22 Disember 2026',l:[
  'Akaun saya dan Tetapan disusun semula dalam dua lajur yang kemas di iPad dan komputer.',
  'Kotak Apa yang baharu kini hanya membuka versi terbaharu. Versi terdahulu boleh dibuka dengan sekali tekan.']},{v:'2026.12.21.4',t:'21 Disember 2026',l:[
  'Ruang Guru dibuka serta-merta daripada salinan dalam peranti, kemudian dikemas kini secara senyap. Hanya kad yang berubah dilukis semula.',
@@ -1630,7 +1700,7 @@ function turSaiz(){const x=turL[turI];if(x&&turKecil())menu(!!x.side);turLetak()
 function tamatTur(){
  $('tur').hidden=true;document.removeEventListener('keydown',turKekunci);removeEventListener('resize',turSaiz);
  if(turKecil())menu(false);
- if($('turJ').checked){if(saya){LS.set('rg_tur_'+saya.email,'1');if(saya.tur==='')saya.tur='ya';C.set('saya',saya)}api('turSaya',{token:tok()}).catch(()=>{})}
+ if($('turJ').checked){if(saya){LS.set('rg_tur_'+saya.email,'1');if(saya.tur==='')saya.tur='ya';C.set('saya',saya)}api('turSaya',{token:tok()},true).catch(()=>{})}
  else{try{sessionStorage.setItem('rg_tur_kali','1')}catch(e){}}
  const f=turSelepas;turSelepas=null;if(f)f();
 }
@@ -1660,21 +1730,45 @@ function lukisPrSaya(o){
  el.innerHTML=`<div class="prH"><h3>Prestasi saya</h3><small>${esc(bln)}, hingga semalam. Hanya anda yang melihat ini.</small></div><div class="prG">${T.join('')}</div><a class="prL" href="prestasi/#saya">Lihat Prestasi saya</a>`;
  el.hidden=false;
 }
-async function muatPrSaya(){
- if(!saya)return;const k='rg_prSaya',tp=prTempoh();let c=null;
- try{c=JSON.parse(LS.get(k)||'null')}catch(e){}
- const sah=c&&c.e===saya.email&&c.tempoh===tp;
+let prMuatSesi=null;
+async function muatPrSaya(jUtama){
+ if(!saya||!tok())return;const sesi=tok(),emel=saya.email,k='rg_prSaya',tp=prTempoh();
+ if(prMuatSesi===sesi)return;
+ let c=null;try{c=JSON.parse(LS.get(k)||'null')}catch(e){}
+ const sah=c&&c.e===emel&&c.tempoh===tp;
  lukisPrSaya(sah?c:null);
  if(sah&&Date.now()-c.t<3*3600e3)return;
- try{const r=await api('prestasi',{aksi:'saya',token:tok(),tempoh:tp});const o={e:saya.email,tempoh:tp,t:Date.now(),butiran:r.butiran?{jumlah:r.butiran.jumlah}:null};LS.set(k,JSON.stringify(o));lukisPrSaya(o)}catch(e){}
+ if(!sah)rangkaKad('prS','Prestasi saya');
+ prMuatSesi=sesi;let gagal=false;
+ try{
+  await jUtama;
+  await new Promise(r=>setTimeout(r,450));
+  if(sesi!==tok()||!saya)return;
+  const r=await api('prestasi',{aksi:'saya',token:sesi,tempoh:tp},true);
+  if(sesi!==tok())return;
+  const o={e:emel,tempoh:tp,t:Date.now(),butiran:r.butiran?{jumlah:r.butiran.jumlah}:null};LS.set(k,JSON.stringify(o));lukisPrSaya(o)
+ }catch(e){gagal=true}
+ finally{if(prMuatSesi===sesi)prMuatSesi=null;if(sesi===tok())tamatRangka('prS',gagal)}
 }
 function semakVersi(){const lalu=LS.get('rg_versi');if(lalu===VERSI)return;if(!lalu&&!PERNAH_MASUK){LS.set('rg_versi',VERSI);return}setTimeout(bukaBaharu,900)}
-function pratambil(t){
- if(typeof Pantas==='undefined')return;
- const kk='rg_c_pf_'+t,lalu=Number(LS.get(kk)||0);if(Date.now()-lalu<30*60e3)return;LS.set(kk,String(Date.now()));
- api(t,{aksi:'mula',token:tok()}).then(j=>Pantas.kemas(t,j)).catch(()=>{});
+let pratambilMasa=null;
+function jadualPratambil(modul,sesi){
+ clearTimeout(pratambilMasa);if(!modul.length||typeof Pantas==='undefined')return;
+ pratambilMasa=setTimeout(async()=>{
+  const n=navigator.connection;if(n&&(n.saveData||/^(slow-)?2g$/.test(n.effectiveType||'')))return;
+  for(const t of modul){
+   if(sesi!==tok()||!saya||document.hidden||halKini!=='utama'||sedang>0)break;
+   await pratambil(t,sesi);
+   await new Promise(r=>setTimeout(r,900));
+  }
+ },5000);
 }
-async function muatGuru(){try{const r=await api('senaraiGuru',{token:tok()});guru=(r.guru||[]).map(g=>({status:g.status}));C.set('guru',guru);lencana()}catch(e){}}
+async function pratambil(t,sesi){
+ if(typeof Pantas==='undefined'||sesi!==tok())return;
+ const kk='rg_c_pf_'+t,lalu=Number(LS.get(kk)||0);if(Date.now()-lalu<30*60e3)return;
+ try{const j=await api(t,{aksi:'mula',token:sesi},true);if(sesi===tok()){Pantas.kemas(t,j);LS.set(kk,String(Date.now()))}}catch(e){}
+}
+async function muatGuru(){try{const r=await api('senaraiGuru',{token:tok()},true);guru=(r.guru||[]).map(g=>({status:g.status}));C.set('guru',guru);lencana()}catch(e){}}
 
 /* kehadiran: clock in / out */
 const hariIniKL=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
@@ -1687,7 +1781,7 @@ const hariIniSah=()=>hadir&&hadir.hariIni&&hadir.hariIni.tarikh===hariIniKL()?ha
 async function segarHadir(paksa){
  if(janjiMula){try{await janjiMula}catch(e){}}
  if(!paksa&&hadir&&Date.now()-hadirMasa<20000)return hadir;
- setHadir(await api('kehadiranSaya',{token:tok()}));return hadir;
+ setHadir(await api('kehadiranSaya',{token:tok()},true));return hadir;
 }
 function lukisJam(h){
  const b=$('jBtn');b.hidden=false;siap(b);b.classList.toggle('out',!!(h&&h.masuk));
@@ -1721,7 +1815,7 @@ let kcMasa=0;
 async function muatKc(){
  lukisKc(C.get('kc'));
  if(Date.now()-kcMasa<5*60e3)return;kcMasa=Date.now();
- try{const j=await api('keceriaan',{aksi:'peringatan',token:tok()});C.set('kc',j.peringatan||[]);lukisKc(j.peringatan)}catch(e){}
+ try{const j=await api('keceriaan',{aksi:'peringatan',token:tok()},true);C.set('kc',j.peringatan||[]);lukisKc(j.peringatan)}catch(e){}
 }
 /* peringatan Kantin (tiada pemeriksaan, susulan lewat, sijil hampir tamat, aduan); senyap jika gagal */
 function lukisKt(L){
@@ -1734,7 +1828,7 @@ let ktMasa=0;
 async function muatKt(){
  lukisKt(C.get('kt'));
  if(Date.now()-ktMasa<5*60e3)return;ktMasa=Date.now();
- try{const j=await api('kantin',{aksi:'peringatan',token:tok()});C.set('kt',j.peringatan||[]);lukisKt(j.peringatan)}catch(e){}
+ try{const j=await api('kantin',{aksi:'peringatan',token:tok()},true);C.set('kt',j.peringatan||[]);lukisKt(j.peringatan)}catch(e){}
 }
 /* peringatan Peperiksaan (isi markah, kemajuan SU, ulasan guru kelas); senyap jika gagal */
 function lukisPp(L){
@@ -1748,7 +1842,7 @@ let ppMasa=0;
 async function muatPp(){
  lukisPp(C.get('pp'));
  if(Date.now()-ppMasa<5*60e3)return;ppMasa=Date.now();
- try{const j=await api('peperiksaan',{aksi:'peringatan',token:tok()});C.set('pp',j.peringatan||[]);lukisPp(j.peringatan)}catch(e){}
+ try{const j=await api('peperiksaan',{aksi:'peringatan',token:tok()},true);C.set('pp',j.peringatan||[]);lukisPp(j.peringatan)}catch(e){}
 }
 /* peringatan Pembentukan Karakter (guru kelas belum lengkap, kemajuan penyelaras); senyap jika gagal */
 function lukisKr(L){
@@ -1761,7 +1855,7 @@ let krMasa=0;
 async function muatKr(){
  lukisKr(C.get('kr'));
  if(Date.now()-krMasa<5*60e3)return;krMasa=Date.now();
- try{const j=await api('karakter',{aksi:'peringatan',token:tok()});C.set('kr',j.peringatan||[]);lukisKr(j.peringatan)}catch(e){}
+ try{const j=await api('karakter',{aksi:'peringatan',token:tok()},true);C.set('kr',j.peringatan||[]);lukisKr(j.peringatan)}catch(e){}
 }
 /* peringatan Aktiviti (OPR hampir, lewat, dikembalikan; OPR menunggu semakan; surat; HRMIS); senyap jika gagal */
 function lukisAk(L){
@@ -1794,12 +1888,12 @@ let akMasa=0;
 async function muatAk(){
  lukisAk(C.get('ak'));
  if(Date.now()-akMasa<5*60e3)return;akMasa=Date.now();
- try{const j=await api('aktiviti',{aksi:'peringatan',token:tok()});C.set('ak',j.peringatan||[]);lukisAk(j.peringatan)}catch(e){}
+ try{const j=await api('aktiviti',{aksi:'peringatan',token:tok()},true);C.set('ak',j.peringatan||[]);lukisAk(j.peringatan)}catch(e){}
 }
 async function muatRph(){
  lukisRph(C.get('rph'));
  if(Date.now()-rphMasa<5*60e3)return;rphMasa=Date.now();
- try{const j=await api('erph',{aksi:'kini',token:tok()});C.set('rph',j);lukisRph(j)}catch(e){}
+ try{const j=await api('erph',{aksi:'kini',token:tok()},true);C.set('rph',j);lukisRph(j)}catch(e){}
 }
 async function muatJam(){
  if(hadir)lukisJam(hariIniSah());
@@ -2025,13 +2119,19 @@ const LAJU_NAMA={utama:'Laman utama Ruang Guru',mula:'Buka Ruang Guru',headcount
  keceriaan:'Keceriaan Kelas',kantin:'Kantin',aktiviti:'Aktiviti',erph:'e-RPH',data:'Pangkalan data',prestasi:'Prestasi Guru',kelas:'Kehadiran Kelas',relief:'Jadual Relief',google:'Log masuk Google'};
 function lajuLabel(k){const [t,a]=String(k).split('.');return (LAJU_NAMA[t]||t)+(a?(a==='mula'||a==='bootstrap'?': buka halaman':': '+a):'')}
 const saat=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
+function lukisLajuPeranti(){
+ const el=$('lajuPeranti'),data=new Map();if(!el)return;
+ for(const {k,ms,berjaya} of lajuPeranti){const r=data.get(k)||{n:0,jumlah:0,maks:0,gagal:0};r.n++;r.jumlah+=ms;r.maks=Math.max(r.maks,ms);if(!berjaya)r.gagal++;data.set(k,r)}
+ const baris=[...data].sort((a,b)=>b[1].jumlah/b[1].n-a[1].jumlah/a[1].n).slice(0,25);
+ el.innerHTML='<h4>Masa permintaan dari peranti ini</h4><p class="hint">Termasuk rangkaian dan respons aplikasi. Sampel sehingga 200 permintaan dalam sesi tab ini; tiada data peribadi direkod.</p>'+(baris.length?'<table><thead><tr><th>Permintaan</th><th class="n">Bilangan</th><th class="n">Purata</th><th class="n">Paling lama</th><th class="n">Gagal</th></tr></thead><tbody>'+baris.map(([k,r])=>'<tr><td>'+esc(lajuLabel(k))+'</td><td class="n">'+r.n+'</td><td class="n">'+saat(r.jumlah/r.n)+'</td><td class="n">'+saat(r.maks)+'</td><td class="n">'+r.gagal+'</td></tr>').join('')+'</tbody></table>':'<p class="kosong">Belum ada sampel.</p>');
+}
 async function muatLaju(){
- const el=$('lajuT');el.innerHTML='<p class="kosong">Memuatkan...</p>';
+ const el=$('lajuT');el.innerHTML='<p class="kosong">Memuatkan...</p>';lukisLajuPeranti();
  try{
   const L=(await api('laju',{token:tok()})).laju;
   if(!L.baris.length){el.innerHTML='<p class="kosong">Belum ada rekod. Rekod bermula selepas Kod.gs baharu dideploy.</p>';return}
   el.innerHTML=`<table><thead><tr><th>Permintaan</th><th class="n">Bilangan</th><th class="n">Purata</th><th class="n">Paling lama</th></tr></thead><tbody>${L.baris.slice(0,25).map(r=>`<tr><td>${esc(lajuLabel(r.k))}</td><td class="n">${r.n}</td><td class="n${r.purata>=4000?' lambat':''}">${saat(r.purata)}</td><td class="n">${saat(r.maks)}</td></tr>`).join('')}</tbody></table>`;
- }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Rekod kelajuan perlukan Kod.gs baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}
+ }catch(e){el.innerHTML=`<p class="kosong">${esc(e.kod==='tiada_tindakan'?'Rekod kelajuan perlukan Kod.gs baharu. Tampal dan deploy versi baharu.':e.message)}</p>`}finally{lukisLajuPeranti()}
 }
 /* Sandaran dan pemulihan (super admin) */
 let SD=null,sdBuka='';
@@ -2250,8 +2350,8 @@ $('peranti').addEventListener('click',async e=>{const b=e.target.closest('[data-
 function mulaLatar(){
  return janjiMula=(async()=>{
   let j;
-  try{j=await api('mula',{token:tok()})}
-  catch(e){if(e.kod!=='tiada_tindakan')throw e;j=await api('saya',{token:tok()})}   // pelayan versi lama
+  try{j=await api('mula',{token:tok()},true)}
+  catch(e){if(e.kod!=='tiada_tindakan')throw e;j=await api('saya',{token:tok()},true)}   // pelayan versi lama
   if(j.hadir)setHadir(j.hadir);
   try{semakPelayan(j)}catch(x){}
   return j;
