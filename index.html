@@ -2,6 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
+<meta name="portal-version" content="2026.12.26.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMK Lajau · W.P. Labuan</title>
 <meta name="description" content="Laman rasmi Sekolah Menengah Kebangsaan Lajau (SEMELA), Wilayah Persekutuan Labuan: takwim sekolah, pengumuman, perutusan pengetua dan maklumat hubungan.">
@@ -219,6 +220,8 @@ button{font:inherit;color:inherit}
 .hiN .d{width:46px;height:50px;border-radius:12px;background:#fff;display:grid;place-content:center;text-align:center;font:600 11px/1.1 "Plus Jakarta Sans";text-transform:uppercase}
 .hiN .d b{font:700 21px/1 var(--dsp)}
 .hiN small{display:block;font-size:12px;color:var(--ink2)}.hiN strong{font-size:15px}
+.awam-status{padding:12px 16px;margin:0 0 18px;background:var(--p5);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:14px;line-height:1.5}
+.awam-status[hidden]{display:none}
 .pnl{animation:muncul .5s ease}
 .um{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .um article{border-radius:22px;padding:22px;background:var(--p5)}
@@ -413,6 +416,7 @@ button{font:inherit;color:inherit}
     <div class="tb" role="tablist" aria-label="Makluman sekolah" id="tb"></div>
     <div class="hiN" id="hiN" hidden><span class="d" id="hiD"></span><span><small id="hiK"></small><strong id="hiT"></strong></span></div>
    </div>
+   <p class="awam-status" id="awamStatus" role="status" hidden></p>
    <div id="pnl" role="tabpanel"></div>
   </div>
  </div></section>
@@ -476,7 +480,9 @@ const BLN=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','Septem
 const BLP=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
 const JENIS={penggal:'Penggal',cuti_sekolah:'Cuti sekolah',cuti_umum:'Cuti umum',peperiksaan:'Peperiksaan',acara:'Acara',tiada_sesi:'Tiada sesi'};
-let D=null,tab=null;
+let D=null,tab=null,awamMasa=0,awamSegar=false,awamGagal=false;
+// Kunci baharu: cap masa versi lama mungkin diperbaharui oleh kiraan pelawat.
+const AWAM_KUNCI='smklajau-awam-v2',AWAM_HAD=7*864e5;
 const kurang=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* logo sekolah (teks SL jika gambar gagal dimuat) */
@@ -589,7 +595,7 @@ addEventListener('resize',tatal);tatal();
 
 /* jalur bergerak: tajuk pengumuman, atau moto */
 function jalur(){
- const U=(D&&D.umum||[]).map(u=>u.tajuk).filter(Boolean).slice(0,6);
+ const U=(D&&D.umum||[]).map(u=>u.tajuk).filter(Boolean).slice(0,6).map(t=>!awamSegar?'Salinan: '+t:t);
  const L=U.length?U:['Berdisiplin','Berilmu','Berwawasan','SEMELA','W.P. Labuan','Sejak 1997'];
  let a=L;while(a.length<8)a=a.concat(L);
  const h=a.map(t=>`<span>${esc(t)}</span>`).join('');$('mqT').innerHTML=h+h;
@@ -630,11 +636,23 @@ function lukisHariIni(){
  const P=T.filter(x=>x.jenis==='penggal').sort((a,c)=>a.mula<c.mula?-1:1),dlm=P.find(x=>x.mula<=kini&&(x.tamat||x.mula)>=kini),lepas=P.find(x=>x.mula>kini);
  if(hi.cuti)t=hi.cuti;
  else if(cuti)t=cuti.tajuk;
- else if(P.length&&!dlm)t='Cuti sekolah'+(lepas?' · sekolah dibuka '+pendek(lepas.mula):'');
- else if(hu===0||hu===6||hi.sekolah===false)t='Hari minggu';
  else if(hi.minggu)t='Minggu persekolahan '+hi.minggu+((hi.ujian||[]).length?' · '+hi.ujian[0]:'');
+ // Hanya simpulkan cuti jika hari ini benar-benar di antara dua penggal yang diketahui.
+ else if(!dlm&&lepas&&P.some(x=>(x.tamat||x.mula)<kini))t='Cuti sekolah · sekolah dibuka '+pendek(lepas.mula);
+ else if(hu===0||hu===6||hi.sekolah===false)t='Hari minggu';
  else if(dlm)t=dlm.tajuk;
- for(const [a,b,c,e] of [['hkD','hkK','hkT','hk'],['hiD','hiK','hiT','hiN']]){$(a).innerHTML=kotak;$(b).textContent=k;$(c).textContent=t;$(c).hidden=!t;$(e).hidden=false}
+ else if(D||awamGagal)t='Status persekolahan belum dapat disahkan';
+ for(const [a,b,c,e] of [['hkD','hkK','hkT','hk'],['hiD','hiK','hiT','hiN']]){$(a).innerHTML=kotak;$(b).textContent=k+(D&&!awamSegar?' · salinan':'');$(c).textContent=t;$(c).hidden=!t;$(e).hidden=false}
+}
+function statusAwam(){
+ const el=$('awamStatus');if(!el)return;
+ let mesej='';
+ if(D&&!awamSegar){
+  const masa=new Intl.DateTimeFormat('ms-MY',{timeZone:'Asia/Kuala_Lumpur',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(awamMasa));
+  mesej='Maklumat tersimpan · terakhir dikemas kini '+masa+'. '+(awamGagal?'Kemas kini belum berjaya. Sila semak semula atau hubungi pihak sekolah untuk maklumat terkini.':'Sedang menyemak maklumat terkini.');
+ }else if(awamGagal)mesej='Maklumat sekolah belum dapat dimuatkan. Sila muat semula halaman atau hubungi pihak sekolah.';
+ el.textContent=mesej;el.hidden=!mesej;
+ if(mesej){$('makluman').hidden=false;document.querySelectorAll('[data-mk-nav]').forEach(a=>a.hidden=false)}
 }
 function lukis(){
  lukisHariIni();
@@ -644,12 +662,13 @@ function lukis(){
  const tabs=[];if(U.length)tabs.push(['umum','Pengumuman']);if(T.length){tabs.push(['akan','Akan datang']);tabs.push(['tahun','Setahun'])}
  const ada=tabs.length>0;$('makluman').hidden=!ada;document.querySelectorAll('[data-mk-nav]').forEach(a=>a.hidden=!ada);
  $('ctaTk').hidden=!T.length;
+ $('tb').hidden=!ada;$('pnl').hidden=!ada;
  if(ada){
   if(!tabs.some(x=>x[0]===tab))tab=tabs[0][0];
   $('tb').innerHTML=tabs.map((x,n)=>`<button type="button" role="tab" id="tb-${x[0]}" data-tab="${x[0]}" aria-selected="${x[0]===tab}" tabindex="${x[0]===tab?0:-1}"><span>0${n+1}</span>${x[1]}</button>`).join('');
   panel();
  }
- jalur();
+ statusAwam();jalur();
  document.querySelectorAll('#makluman [data-r]').forEach(el=>{if(!el.classList.contains('in'))io.observe(el)});
 }
 $('tb').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===tab)return;tab=b.dataset.tab;
@@ -662,17 +681,32 @@ const UKUR=/[?&]ukur=1(&|$)/.test(location.search);   // Ruang Guru > Tetapan me
 /* kiraan pelawat portal (lawat.js): bilangan sahaja */
 function lukisPelawat(p){const el=$('pelawat');if(!el||!p||!(Number(p.jumlah)>0))return;const f=n=>Number(n||0).toLocaleString('ms-MY');$('plJ').textContent=f(p.jumlah);$('plH').textContent=f(p.hari);el.hidden=false}
 lukisHariIni();
-if(!UKUR)try{const c=JSON.parse(LS.get('smklajau-awam')||'null');if(c&&c.d&&Date.now()-c.t<7*864e5){D=c.d;lukis();fotoPelayan(D.foto);lukisAk(D.aktiviti);lukisPelawat(D.pelawat)}}catch(e){}
+if(!UKUR)try{
+ const c=JSON.parse(LS.get(AWAM_KUNCI)||'null'),umur=c?Date.now()-c.t:Infinity;
+ if(c&&c.d&&Number.isFinite(c.t)&&c.t>0&&umur>=0&&umur<AWAM_HAD){D=c.d;awamMasa=c.t;lukis();fotoPelayan(D.foto);lukisAk(D.aktiviti);lukisPelawat(D.pelawat)}
+}catch(e){}
 let PL=null;
-if(!UKUR&&window.lawatPortal)lawatPortal('awam',p=>{PL=p;lukisPelawat(p);if(D){D.pelawat=p;try{LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}))}catch(e){}}});
+// Kiraan pelawat boleh dikemas kini walaupun data sekolah tidak dapat dimuatkan.
+// Jangan tulis semula salinan atau cap masa pengumuman daripada panggilan pelawat.
+if(!UKUR&&window.lawatPortal)lawatPortal('awam',p=>{PL=p;lukisPelawat(p);if(D)D.pelawat=p});
 if(!UKUR)(async()=>{
+ let m;
  try{
-  const ab=new AbortController(),m=setTimeout(()=>ab.abort(),20000);
+  const ab=new AbortController();m=setTimeout(()=>ab.abort(),20000);
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'awam'}),signal:ab.signal});
-  clearTimeout(m);const j=await r.json();
-  if(j&&j.ok){const pl=PL&&(!j.pelawat||Number(PL.jumlah)>=Number(j.pelawat.jumlah))?PL:j.pelawat;
-   D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto,aktiviti:j.aktiviti,pelawat:pl};LS.set('smklajau-awam',JSON.stringify({t:Date.now(),d:D}));lukis();fotoPelayan(j.foto||{});lukisAk(Array.isArray(j.aktiviti)?j.aktiviti:[]);lukisPelawat(pl)}
- }catch(e){}
+  const j=await r.json();
+  if(!j||!j.ok)throw new Error('Maklumat awam belum tersedia');
+  const pl=PL&&(!j.pelawat||Number(PL.jumlah)>=Number(j.pelawat.jumlah))?PL:j.pelawat;
+  D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto,aktiviti:j.aktiviti,pelawat:pl};
+  awamMasa=Date.now();awamSegar=true;awamGagal=false;
+  LS.set(AWAM_KUNCI,JSON.stringify({t:awamMasa,d:D}));lukis();fotoPelayan(j.foto||{});lukisAk(Array.isArray(j.aktiviti)?j.aktiviti:[]);lukisPelawat(pl);
+ }catch(e){
+  if(!awamSegar){awamGagal=true;lukisHariIni();
+   if(!D){$('tb').hidden=true;$('pnl').hidden=true}
+   statusAwam();
+   document.querySelectorAll('#makluman [data-r]').forEach(el=>{if(!el.classList.contains('in'))io.observe(el)});
+  }
+ }finally{clearTimeout(m)}
 })();
 })();
 </script>

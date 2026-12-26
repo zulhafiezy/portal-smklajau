@@ -149,6 +149,8 @@ h2{font-size:clamp(22px,2.6vw,30px);margin:0 0 4px}.sub{color:var(--lemah);margi
 .rangka-kad>div{background:var(--kad);border:1px solid var(--garis);border-radius:14px;padding:15px;min-width:0}
 .rangka-kad .sk{height:14px;margin-bottom:10px}
 .rangka-kad .sk:last-child{margin-bottom:0}
+.pulih-kad{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 14px;padding:12px 14px;border:1px solid var(--garis);border-radius:14px;background:var(--kad2);color:var(--teks,var(--ink));font-size:13px}
+.pulih-kad[hidden]{display:none}.pulih-kad strong{display:block;font-size:13px;margin-bottom:3px}.pulih-kad span{display:block;color:var(--lemah);line-height:1.5}.pulih-kad button{white-space:nowrap;min-height:36px}.pulih-kad button:disabled{opacity:.65;cursor:wait}
 .sr-muat{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip:rect(0,0,0,0);overflow:hidden;white-space:nowrap}
 @media(max-width:600px){.rangka-kad{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rangka-kad>div{padding:12px}}
 @media(prefers-reduced-motion:reduce){.sk,#prog.on::before,#gMasukStatus::before{animation:none} #prog::before{width:45%;left:27.5%}}
@@ -551,6 +553,7 @@ body.dt-on main{padding-bottom:0;max-width:none}
     </div>
     <div class="msg amb" id="versiAmaran" hidden style="margin:0 0 16px"></div>
     <section class="hiS" id="hiS" hidden aria-label="Hari ini anda"></section>
+    <div class="pulih-kad" id="hiSPulih" hidden><div><strong>Hari ini anda</strong><span role="status"></span></div><button class="btn s" type="button" aria-label="Cuba lagi Hari ini anda">Cuba lagi</button></div>
     <div class="msg amb" id="ingatIc" hidden style="margin:0 0 16px">No. IC anda belum diisi. <a href="#akaun">Isi di Akaun saya</a> supaya data guru untuk kerja rasmi lengkap.</div>
     <div class="kad pasangK" id="pasangK" hidden>
      <img src="../gambar/ikon-192-v2.png" alt="" width="52" height="52">
@@ -576,7 +579,9 @@ body.dt-on main{padding-bottom:0;max-width:none}
      <div class="pt" id="pt"><div id="dgL"></div><a class="rphL" id="rphL" href="erph/" hidden></a><div id="kcL"></div><div id="ktL"></div><div id="ppL"></div><div id="krL"></div><div id="akL"></div><div id="tkL"></div><div id="mbL"></div></div>
     </section>
     <section class="prS" id="prS" hidden aria-label="Prestasi saya"></section>
+    <div class="pulih-kad" id="prSPulih" hidden><div><strong>Prestasi saya</strong><span role="status"></span></div><button class="btn s" type="button" aria-label="Cuba lagi Prestasi saya">Cuba lagi</button></div>
     <section class="suS" id="suS" hidden aria-label="Aktiviti terkini"></section>
+    <div class="pulih-kad" id="suSPulih" hidden><div><strong>Aktiviti terkini</strong><span role="status"></span></div><button class="btn s" type="button" aria-label="Cuba lagi Aktiviti terkini">Cuba lagi</button></div>
    </section>
    <section id="hTakwim" hidden>
     <h2>Takwim Sekolah</h2><p class="sub">Minggu persekolahan, cuti, peperiksaan dan acara sekolah. Kehadiran Kelas, Hari ini anda, Jadual Relief, Keceriaan Kelas dan Pembentukan Karakter mengikut takwim ini.</p>
@@ -715,7 +720,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 /* simpanan data terakhir: halaman dibuka serta-merta, kemudian dikemas kini di latar */
-const C={get(k){try{const v=JSON.parse(LS.get('rg_c_'+k));return v?v.d:null}catch(e){return null}},set(k,d){LS.set('rg_c_'+k,JSON.stringify({t:Date.now(),d}))},
+const C={get(k){try{const v=JSON.parse(LS.get('rg_c_'+k));return v?v.d:null}catch(e){return null}},masa(k){try{const v=JSON.parse(LS.get('rg_c_'+k));return v&&Number.isFinite(v.t)&&v.t>0?v.t:0}catch(e){return 0}},set(k,d){LS.set('rg_c_'+k,JSON.stringify({t:Date.now(),d}))},
  kosong(){try{Object.keys(localStorage).filter(k=>k.startsWith('rg_c_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}};
 const PERANAN={guru:'Guru',penyemak_rph:'Penyemak e-RPH',pk:'Penolong Kanan',pk_hem:'PK HEM',pk_koku:'PK Kokurikulum',pk_ppki:'PK PPKI',pk_pentadbiran:'PK Pentadbiran',pengetua:'Pengetua',admin:'Super admin'};
 const LULUS=['pk_pentadbiran','admin'],TUKAR=['pengetua','admin'],LIHAT_HADIR=['pk','pk_hem','pk_koku','pk_ppki','pk_pentadbiran','pengetua','admin'];
@@ -1160,30 +1165,42 @@ function rangkaKad(id,tajuk){
  const el=$(id);el.hidden=false;el.setAttribute('aria-busy','true');el.dataset.rangka='1';
  el.innerHTML='<h3>'+esc(tajuk)+'</h3><span class="sr-muat" role="status">Memuatkan '+esc(tajuk)+'...</span><div class="rangka-kad" aria-hidden="true">'+kadRangka+'</div>';
 }
-function tamatRangka(id,gagal=false){
+function tamatRangka(id){
  const el=$(id);if(!el||el.dataset.rangka!=='1')return;
  delete el.dataset.rangka;el.removeAttribute('aria-busy');
- if(el.querySelector('.rangka-kad')){
-  if(gagal){el.innerHTML='<p class="hint" style="margin:0">Maklumat belum dapat dimuatkan. Cuba muat semula halaman.</p>';el.hidden=false}
-  else{el.innerHTML='';el.hidden=true}
- }
+ if(el.querySelector('.rangka-kad')){el.innerHTML='';el.hidden=true}
 }
-function muatUtama(){
+function masaPulih(t){
+ return Number.isFinite(t)&&t>0?new Intl.DateTimeFormat('ms-MY',{timeZone:'Asia/Kuala_Lumpur',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(t)):'masa kemas kini tidak diketahui';
+}
+function pulihKad(id,gagal=false,tersimpan=false,t=0){
+ const el=$(id+'Pulih');if(!el)return;const b=el.querySelector('button'),s=el.querySelector('span');
+ b.disabled=false;b.textContent='Cuba lagi';el.hidden=!gagal;
+ s.textContent=gagal?(tersimpan?'Maklumat tersimpan · '+(t?'terakhir dikemas kini '+masaPulih(t):masaPulih(0))+'. Kemas kini belum berjaya.':'Maklumat belum dapat dimuatkan. Cuba lagi tanpa memuat semula halaman.'):'';
+}
+function sibukPulih(id){
+ const el=$(id+'Pulih');if(!el||el.hidden)return;const b=el.querySelector('button');b.disabled=true;b.textContent='Mencuba...';
+}
+$('hiSPulih').querySelector('button').onclick=()=>muatUtama(true);
+$('suSPulih').querySelector('button').onclick=()=>muatUtama(true);
+$('prSPulih').querySelector('button').onclick=()=>muatPrSaya(Promise.resolve(),true);
+function muatUtama(paksa=false){
  const sesi=tok();if(!sesi||!saya)return Promise.resolve();
- if(utamaSesi!==sesi){utamaSesi=sesi;utamaMasa=0;utamaLama=false;utamaJanji=null}
+ if(utamaSesi!==sesi){utamaSesi=sesi;utamaMasa=0;utamaLama=false;utamaJanji=null;['hiS','suS','prS'].forEach(id=>pulihKad(id))}
  if(utamaJanji)return utamaJanji;
- const j=ambilUtama(sesi).finally(()=>{if(utamaJanji===j)utamaJanji=null});
+ const j=ambilUtama(sesi,paksa).finally(()=>{if(utamaJanji===j)utamaJanji=null});
  utamaJanji=j;return j;
 }
-async function ambilUtama(sesi){
+async function ambilUtama(sesi,paksa=false){
  const urusG=[...LULUS,...TUKAR].includes(saya.peranan);
  if(urusG)lencana();else{$('bilMenunggu').hidden=true;if($('dgL'))$('dgL').innerHTML='';lencanaMenu()}
  if(utamaLama){await muatUtamaLama(urusG,sesi);return}
  const lamaHari=C.get('hari'),lamaSuapan=C.get('suapan');
- lukisDalam(C.get('dalam'));lukisSuapan(lamaSuapan);lukisHari(lamaHari);lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));lukisTk(C.get('tk'));lukisMb(C.get('mb'));
- if(Date.now()-utamaMasa<5*60e3)return;utamaMasa=Date.now();
- if(!lamaHari)rangkaKad('hiS','Hari ini anda');
- if(!lamaSuapan)rangkaKad('suS','Aktiviti terkini');
+ if(!paksa){lukisDalam(C.get('dalam'));lukisSuapan(lamaSuapan);lukisHari(lamaHari);lukisRph(C.get('rph'));lukisKc(C.get('kc'));lukisKt(C.get('kt'));lukisAk(C.get('ak'));lukisPp(C.get('pp'));lukisKr(C.get('kr'));lukisTk(C.get('tk'));lukisMb(C.get('mb'))}
+ if(!paksa&&Date.now()-utamaMasa<5*60e3)return;utamaMasa=Date.now();
+ if(!lamaHari&&$('hiSPulih').hidden)rangkaKad('hiS','Hari ini anda');
+ if(!lamaSuapan&&$('suSPulih').hidden)rangkaKad('suS','Aktiviti terkini');
+ sibukPulih('hiS');sibukPulih('suS');
  let gagal=false,gagalHari=false,gagalSuapan=false;
  try{
   if(janjiMula)await janjiMula;
@@ -1192,7 +1209,7 @@ async function ambilUtama(sesi){
   if(sesi!==tok()||!saya)return;
   gagalHari=!ok(b.hari);gagalSuapan=!ok(b.suapan);
   // kemas kini senyap: lukis semula hanya bahagian yang datanya berubah daripada salinan tersimpan
-  const ubah=(k,v)=>{const s=JSON.stringify(v);if(LS.get('rg_c_'+k)!==null&&JSON.stringify(C.get(k))===s)return false;C.set(k,v);return true};
+  const ubah=(k,v)=>{const s=JSON.stringify(v),sama=LS.get('rg_c_'+k)!==null&&JSON.stringify(C.get(k))===s;if(!sama||k==='hari'||k==='suapan')C.set(k,v);return !sama};
   if(ok(b.hari)&&ubah('hari',b.hari))lukisHari(b.hari)
   if(ok(b.dalam)){const d=Object.assign({},b.dalam,{t:Date.now()});dtkMasa=Date.now();C.set('dalam',d);lukisDalam(d)}
   if(ok(b.suapan)&&ubah('suapan',b.suapan)){lukisSuapan(b.suapan);lukisSuapanTetapan()}
@@ -1207,7 +1224,12 @@ async function ambilUtama(sesi){
   if(e.kod==='tiada_tindakan'){utamaLama=true;utamaMasa=0;await muatUtamaLama(urusG,sesi)}
   else{utamaMasa=0;gagal=true}
  }finally{
-  if(sesi===tok()){tamatRangka('hiS',gagal||gagalHari);tamatRangka('suS',gagal||gagalSuapan)}
+  if(sesi===tok()){
+   tamatRangka('hiS');tamatRangka('suS');
+   // Status ralat berasingan daripada kandungan kad: kekal semasa lukisan semula dan cubaan sengaja.
+   pulihKad('hiS',gagal||gagalHari,!!C.get('hari')&&!$('hiS').hidden,C.masa('hari'));
+   pulihKad('suS',gagal||gagalSuapan,!!C.get('suapan')&&!$('suS').hidden,C.masa('suapan'));
+  }
  }
 }
 async function muatUtamaLama(urusG,sesi){
@@ -1259,7 +1281,7 @@ $('aSuapan').addEventListener('change',async e=>{const t=e.target;t.disabled=tru
  catch(err){t.checked=!t.checked;toast(err.kod==='tiada_tindakan'?'Pelayan portal belum dikemas kini untuk tetapan ini.':err.message,'no')}
  finally{t.disabled=false}});
 $('aSuapanSk').addEventListener('change',async e=>{const t=e.target;t.disabled=true;
- try{const r=await api('suapanSekolah',{token:tok(),mati:!t.checked});C.set('suapan',r.suapan);lukisSuapan(r.suapan);toast(t.checked?'Aktiviti terkini dihidupkan untuk semua guru':'Aktiviti terkini dimatikan untuk semua guru','ok')}
+ try{const r=await api('suapanSekolah',{token:tok(),mati:!t.checked});C.set('suapan',r.suapan);lukisSuapan(r.suapan);pulihKad('suS');toast(t.checked?'Aktiviti terkini dihidupkan untuk semua guru':'Aktiviti terkini dimatikan untuk semua guru','ok')}
  catch(err){t.checked=!t.checked;toast(err.kod==='tiada_tindakan'?'Pelayan portal belum dikemas kini untuk tetapan ini.':err.message,'no')}
  finally{t.disabled=false}});
 
@@ -1350,8 +1372,10 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.25.1',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.25.1',t:'25 Disember 2026',l:[
+const VERSI='2026.12.26.1',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.26.1',t:'26 Disember 2026',l:[
+ 'Kad dashboard yang gagal dimuatkan kini mempunyai butang Cuba lagi; data tersimpan dilabel dengan masa kemas kini terakhir.',
+ 'Makluman awam membezakan salinan tersimpan daripada data yang disahkan. Kiraan pelawat tidak lagi memperbaharui tarikh simpanan pengumuman.']},{v:'2026.12.25.1',t:'25 Disember 2026',l:[
  'Laman utama lebih tenang: kemas kini latar tidak menyalakan jalur loading; kad yang belum ada data menggunakan rangka sementara.',
  'Maklum balas log masuk dan tindakan penting kekal jelas. Data modul tambahan diambil selepas paparan utama selesai.',
  'Tetapan Super Admin membezakan masa pelayan dengan masa permintaan dari peranti.']},{v:'2026.12.22.1',t:'22 Disember 2026',l:[
@@ -1731,14 +1755,15 @@ function lukisPrSaya(o){
  el.hidden=false;
 }
 let prMuatSesi=null;
-async function muatPrSaya(jUtama){
+async function muatPrSaya(jUtama,paksa=false){
  if(!saya||!tok())return;const sesi=tok(),emel=saya.email,k='rg_prSaya',tp=prTempoh();
  if(prMuatSesi===sesi)return;
  let c=null;try{c=JSON.parse(LS.get(k)||'null')}catch(e){}
  const sah=c&&c.e===emel&&c.tempoh===tp;
- lukisPrSaya(sah?c:null);
- if(sah&&Date.now()-c.t<3*3600e3)return;
- if(!sah)rangkaKad('prS','Prestasi saya');
+ if(!paksa)lukisPrSaya(sah?c:null);
+ if(!paksa&&sah&&Date.now()-c.t<3*3600e3)return;
+ if(!sah&&$('prSPulih').hidden)rangkaKad('prS','Prestasi saya');
+ sibukPulih('prS');
  prMuatSesi=sesi;let gagal=false;
  try{
   await jUtama;
@@ -1748,7 +1773,7 @@ async function muatPrSaya(jUtama){
   if(sesi!==tok())return;
   const o={e:emel,tempoh:tp,t:Date.now(),butiran:r.butiran?{jumlah:r.butiran.jumlah}:null};LS.set(k,JSON.stringify(o));lukisPrSaya(o)
  }catch(e){gagal=true}
- finally{if(prMuatSesi===sesi)prMuatSesi=null;if(sesi===tok())tamatRangka('prS',gagal)}
+ finally{if(prMuatSesi===sesi)prMuatSesi=null;if(sesi===tok()){tamatRangka('prS');pulihKad('prS',gagal,!!sah&&!$('prS').hidden,sah?c.t:0)}}
 }
 function semakVersi(){const lalu=LS.get('rg_versi');if(lalu===VERSI)return;if(!lalu&&!PERNAH_MASUK){LS.set('rg_versi',VERSI);return}setTimeout(bukaBaharu,900)}
 let pratambilMasa=null;
