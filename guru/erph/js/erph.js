@@ -67,7 +67,20 @@ function julat(a, b) {
   if (y1 === y2) return d1 + ' ' + BLN[m1 - 1] + ' \u2013 ' + d2 + ' ' + BLN[m2 - 1] + ' ' + y2;
   return d1 + ' ' + BLN[m1 - 1] + ' ' + y1 + ' \u2013 ' + d2 + ' ' + BLN[m2 - 1] + ' ' + y2;
 }
-const jam = iso => { const [d, t] = String(iso || '').split('T'); return d ? Date.parse(d + 'T' + (t || '00:00') + ':00Z') : NaN; };
+// Cap masa tanpa zon daripada pelayan ialah waktu Malaysia, bukan waktu peranti.
+const jam = iso => {
+  const t = String(iso || '');
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(t)) return NaN;
+  return Date.parse(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(t) ? t : t + '+08:00');
+};
+function masaStatus(iso) {
+  const t = jam(iso);
+  if (!Number.isFinite(t)) return 'Belum diketahui';
+  return masaLabel(new Date(t + 8 * 3600e3).toISOString().slice(0, 16));
+}
+const keadaan = new WeakMap();
+const tandaData = (d, status) => { if (d) keadaan.set(d, status); };
+let versiSaya = 0, versiSem = 0, versiRek = 0, tungguSaya = null;
 /** Hanya pautan Google Classroom yang dipaparkan sebagai butang. */
 const gcUrl = u => /^https:\/\/classroom\.google\.com\//.test(String(u || '')) ? String(u) : '';
 const tajukPendek = t => { const m = String(t.tajuk || '').match(/^M\s*0*(\d{1,2})/i); return m ? 'M' + String(m[1]).padStart(2, '0') : t.tajuk; };
@@ -82,12 +95,42 @@ function btnSegerak() {
   const seg = S.mula && S.mula.saya.segera;
   return `<button class="btn s" type="button" data-x="segerak" title="${seg ? 'Baca status terkini terus dari Google Classroom' : 'Muat semula data dari Sheet jambatan'}">${seg ? 'Kemas kini dari Classroom' : 'Muat semula'}</button>`;
 }
-function sumber(d) {
-  let h = `<p class="sumber">Data dari Google Classroom${d.dikemas ? ', dikemas kini ' + esc(masaLabel(d.dikemas)) : ''}. Hantar RPH seperti biasa di Google Classroom; halaman ini hanya membaca status.</p>`;
-  const lama = jam(d.kini) - jam(d.dikemas);
-  if (d.dikemas && lama > 3 * 3600e3) h += `<div class="msg amb">Data belum dikemas kini sejak ${esc(masaLabel(d.dikemas))}. Biasanya data dikemas kini setiap jam. ${S.mula && S.mula.saya.urus ? 'Semak skrip Jambatan e-RPH dalam akaun admin sekolah.' : 'Maklumkan pentadbir portal jika status anda nampak tidak betul.'}</div>`;
-  if (d.amaran) h += `<div class="msg amb">Kemas kini terakhir dari Classroom ada masalah: ${esc(d.amaran)}</div>`;
+// Nilai masa pada saat paparan/PDF, bukan hanya ketika salinan asal dibuat.
+function statusData(d, sekarang = Date.now()) {
+  const isu = [], status = keadaan.get(d);
+  if (status === 'semak') isu.push('Salinan status: sedang menyemak semula dengan portal.');
+  if (status === 'gagal') isu.push('Salinan status, belum dapat disahkan. Semakan dengan portal tidak berjaya.');
+  if (status === 'kemasGagal') isu.push('Permintaan kemas kini tidak dapat disahkan; status ini ialah salinan terdahulu.');
+  if (status === 'perlu') isu.push('Salinan status: semak semula selepas kemas kini Classroom.');
+  if (status === 'tunggu') isu.push('Salinan status: data baharu diterima, paparan menunggu pilihan anda selesai.');
+  const sync = jam(d.dikemas), snap = jam(d.kini);
+  if (d.ada !== false) {
+    if (!Number.isFinite(sync)) isu.push('Masa kemas kini terakhir dari Classroom belum diketahui.');
+    else if (sekarang - sync > 3 * 3600e3) isu.push('Data Classroom melebihi 3 jam; biasanya dikemas kini setiap jam.');
+    if (d.amaran) isu.push('Kemas kini terakhir dari Classroom ada masalah: ' + d.amaran);
+    if (!Number.isFinite(snap)) isu.push('Masa status portal tidak diketahui.');
+    else if (sekarang - snap > 3 * 3600e3) isu.push('Salinan status portal melebihi 3 jam.');
+    else if ([...(d.rph || []), ...(d.lain || []), ...(d.tugasan || []), ...(d.minggu || [])].some(t => {
+      const akhir = jam(t.tarikhAkhir);
+      return Number.isFinite(akhir) && snap <= akhir && sekarang > akhir;
+    })) isu.push('Tarikh akhir tugasan telah berlalu sejak status ini diambil.');
+  }
+  return { isu, status, masa: masaStatus(d.dikemas), salinan: masaStatus(d.kini) };
+}
+function htmlSumber(d) {
+  const a = statusData(d);
+  let h = `<p class="sumber">Kemas kini terakhir dari Google Classroom: ${esc(a.masa)}. Status portal: ${esc(a.salinan)}. Hantar RPH seperti biasa di Google Classroom; halaman ini hanya membaca status.</p>`;
+  if (a.isu.length) h += `<div class="msg amb"><b>Perhatian: status mungkin belum terkini.</b><br>${a.isu.map(esc).join('<br>')}<br>Portal tidak mengira semula status berdasarkan salinan lama. Sahkan di Classroom jika perlu.<div style="margin-top:8px"><button class="btn s" type="button" data-x="muatStatus"${a.status === 'semak' ? ' disabled' : ''}>${a.status === 'semak' ? 'Menyemak...' : 'Semak semula dari portal'}</button></div></div>`;
   return h;
+}
+function sumber(d) { return '<div id="statusDataErph" role="status">' + htmlSumber(d) + '</div>'; }
+function dataAktif() { return S.tab === 'saya' ? S.mula : S.tab === 'semakan' ? S.sem : S.tab === 'rekod' ? S.rek : null; }
+function kemasAmaran() {
+  const el = $('#statusDataErph'), d = dataAktif();
+  if (!el || !d) return;
+  const h = htmlSumber(d);
+  if (el._statusMarkup !== h && el.innerHTML !== h) el.innerHTML = h;
+  el._statusMarkup = h;
 }
 async function salin(teks) {
   try { await navigator.clipboard.writeText(teks); return true; } catch (e) {}
@@ -102,18 +145,61 @@ async function mula() {
     const t = gelap ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('smklajau-tema', t); } catch (e) {}
   };
   $$('#tabs [data-tab]').forEach(b => b.onclick = () => pergiTab(b.dataset.tab));
+  // e-RPH sahaja: kekalkan paparan pantas, tetapi bezakan cache dengan jawapan disahkan.
+  const lama = typeof Pantas !== 'undefined' ? Pantas.baca('erph') : null;
+  if (lama) {
+    tandaData(lama, 'semak'); terima(lama);
+    $('#tabs').hidden = false; lukisSaya();
+  }
+  await muatSaya();
+  setInterval(kemasAmaran, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kemasAmaran(); });
+}
+function terapkanSaya(j, v, kursus) {
+  if (v !== versiSaya || S.kursus !== kursus) return;
+  const tabAsal = S.tab;
+  tandaData(j, 'segar'); terima(j);
+  if (S.kursus !== kursus) {
+    ++versiSem; ++versiRek; S.sem = null; S.rek = null; S.semTug = ''; S.tapis = '';
+  }
+  if (typeof Pantas !== 'undefined') Pantas.kemas('erph', j);
+  $('#tabs').hidden = false;
+  if (S.tab === 'saya' || tabAsal !== S.tab || (S.kursus !== kursus && (S.tab === 'semakan' || S.tab === 'rekod'))) lukis();
+}
+function selesaiPilihan() {
+  const p = tungguSaya;
+  if (!p) return;
+  if (p.v !== versiSaya || S.kursus !== p.kursus) { tungguSaya = null; return; }
+  if (S.tab === 'saya' && typeof Pantas !== 'undefined' && Pantas.sibuk()) return;
+  tungguSaya = null; terapkanSaya(p.j, p.v, p.kursus);
+}
+async function muatSaya() {
+  const v = ++versiSaya, kursus = S.kursus;
+  tungguSaya = null;
+  const lama = S.mula && (S.mula.kursus || '') === kursus ? S.mula : null;
+  if (lama) { tandaData(lama, 'semak'); kemasAmaran(); }
+  else if (S.tab === 'saya') muat('Memuatkan status RPH...');
   try {
-    terima(await Pantas.mula('erph', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); lukis(); }));
-    $('#tabs').hidden = false;
-    lukis();
+    const j = await panggil('mula', kursus ? { kursus } : undefined);
+    if (v !== versiSaya || S.kursus !== kursus) return;
+    if (lama && JSON.stringify(j) === JSON.stringify(lama)) {
+      tandaData(lama, 'segar'); if (typeof Pantas !== 'undefined') Pantas.kemas('erph', j); kemasAmaran(); return;
+    }
+    if (lama && S.tab === 'saya' && typeof Pantas !== 'undefined' && Pantas.sibuk()) {
+      tungguSaya = { j, v, kursus }; tandaData(lama, 'tunggu'); kemasAmaran(); return;
+    }
+    terapkanSaya(j, v, kursus);
   } catch (e) {
-    if (e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return;
-    $('#view').innerHTML = `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" onclick="location.reload()">Cuba lagi</button>`;
+    if (v !== versiSaya || S.kursus !== kursus || e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return;
+    if (lama) { tandaData(lama, 'gagal'); kemasAmaran(); }
+    else if (S.tab === 'saya') gagal(e);
   }
 }
+document.addEventListener('focusout', () => setTimeout(selesaiPilihan, 0));
 function terima(j) {
   S.mula = j;
   if (j.kursus) S.kursus = j.kursus;
+  else if (!j.ada) S.kursus = '';
   const semak = j.saya.semak && j.ada;
   $('[data-tab=semakan]').hidden = !semak;
   $('[data-tab=rekod]').hidden = !semak;
@@ -124,14 +210,15 @@ function terima(j) {
 function pergiTab(t) {
   if (t === S.tab) return;
   S.tab = t;
-  $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
+  selesaiPilihan();
+  $('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
   lukis();
   window.scrollTo(0, 0);
 }
 function muat(teks) { $('#view').innerHTML = `<div class="muat"><span class="spin"></span>${esc(teks)}</div>`; }
 function gagal(e) { if (e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return; $('#view').innerHTML = `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="ulang">Cuba lagi</button>`; }
 function lukis() {
-  if (S.tab === 'saya') lukisSaya();
+  if (S.tab === 'saya') { if (!S.mula || (S.mula.kursus || '') !== S.kursus) muatSaya(); else { lukisSaya(); if (keadaan.get(S.mula) === 'perlu') muatSaya(); } }
   else if (S.tab === 'semakan') lukisSemakan();
   else if (S.tab === 'rekod') lukisRekod();
   else if (S.tab === 'tetapan') lukisTetapan();
@@ -146,7 +233,7 @@ function belumSambung() {
 }
 function lukisSaya() {
   const m = S.mula, v = $('#view');
-  if (!m.ada) { v.innerHTML = belumSambung(); return; }
+  if (!m.ada) { v.innerHTML = (statusData(m).isu.length ? sumber(m) : '') + belumSambung(); return; }
   let h = `<div class="masuk"><h2>RPH saya</h2>` + sumber(m);
   const pk = pilihKursus(m);
   if (pk) h += `<div class="alat">${pk}</div>`;
@@ -188,11 +275,22 @@ function baris(t, kini, lain) {
 }
 
 /* ---------- Semakan (penyemak, PK, Pengetua) ---------- */
-async function lukisSemakan(paksa) {
-  if (!S.sem || paksa) {
-    muat('Memuatkan semakan...');
-    try { S.sem = await panggil('semakan', { kursus: S.kursus, tugasan: S.semTug }); S.semTug = S.sem.pilih; S.kursus = S.sem.kursus; }
-    catch (e) { gagal(e); return; }
+async function lukisSemakan(paksa, kekal) {
+  if (!S.sem || paksa || S.sem.kursus !== S.kursus || keadaan.get(S.sem) === 'perlu') {
+    const v = ++versiSem, kursus = S.kursus, tugasan = S.semTug;
+    const lama = (kekal || keadaan.get(S.sem) === 'perlu') && S.sem && S.sem.kursus === kursus && S.sem.pilih === tugasan ? S.sem : null;
+    if (lama) { tandaData(lama, 'semak'); kemasAmaran(); }
+    else muat('Memuatkan semakan...');
+    try {
+      const j = await (kekal || lama ? panggilAsal : panggil)('semakan', { kursus, tugasan });
+      if (v !== versiSem || S.kursus !== kursus || S.semTug !== tugasan) return;
+      S.sem = j; tandaData(j, 'segar'); S.semTug = j.pilih; S.kursus = j.kursus;
+    } catch (e) {
+      if (v !== versiSem || S.kursus !== kursus || S.semTug !== tugasan || e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return;
+      if (lama) { tandaData(lama, 'gagal'); kemasAmaran(); }
+      else { S.sem = null; if (S.tab === 'semakan') gagal(e); }
+      return;
+    }
   }
   if (S.tab !== 'semakan') return;
   $('#view').innerHTML = htmlSemakan();
@@ -217,11 +315,22 @@ function htmlSemakan() {
 }
 
 /* ---------- Rekod mingguan ---------- */
-async function lukisRekod(paksa) {
-  if (!S.rek || paksa) {
-    muat('Memuatkan rekod...');
-    try { S.rek = await panggil('rekod', { kursus: S.kursus }); S.kursus = S.rek.kursus; }
-    catch (e) { gagal(e); return; }
+async function lukisRekod(paksa, kekal) {
+  if (!S.rek || paksa || S.rek.kursus !== S.kursus || keadaan.get(S.rek) === 'perlu') {
+    const v = ++versiRek, kursus = S.kursus;
+    const lama = (kekal || keadaan.get(S.rek) === 'perlu') && S.rek && S.rek.kursus === kursus ? S.rek : null;
+    if (lama) { tandaData(lama, 'semak'); kemasAmaran(); }
+    else muat('Memuatkan rekod...');
+    try {
+      const j = await (kekal || lama ? panggilAsal : panggil)('rekod', { kursus });
+      if (v !== versiRek || S.kursus !== kursus) return;
+      S.rek = j; tandaData(j, 'segar'); S.kursus = j.kursus;
+    } catch (e) {
+      if (v !== versiRek || S.kursus !== kursus || e.kod === 'perlu_masuk' || e.kod === 'tidak_aktif') return;
+      if (lama) { tandaData(lama, 'gagal'); kemasAmaran(); }
+      else { S.rek = null; if (S.tab === 'rekod') gagal(e); }
+      return;
+    }
   }
   if (S.tab !== 'rekod') return;
   $('#view').innerHTML = htmlRekod();
@@ -289,6 +398,7 @@ async function simpanTetapan(b, putus) {
   if (putus && !confirm('Putuskan e-RPH dari Sheet jambatan? Guru tidak akan melihat status RPH sehingga disambung semula.')) return;
   sibuk(b, true);
   try {
+    ++versiSaya; tungguSaya = null; ++versiSem; ++versiRek;
     terima(await panggil('tetapan', { pautan: p }));
     S.sem = null; S.rek = null;
     toast(putus ? 'e-RPH diputuskan' : 'e-RPH disambungkan ke Sheet jambatan');
@@ -302,28 +412,35 @@ async function simpanWeb(b, putus) {
   if (putus && !confirm('Putuskan web app jambatan? Butang dalam Semakan akan kembali memuat semula dari Sheet sahaja.')) return;
   sibuk(b, true);
   try {
+    ++versiSaya; tungguSaya = null;
     terima(await panggil('tetapan', { bahagian: 'webapp', url, kunci }));
     toast(putus ? 'Web app jambatan diputuskan' : 'Web app jambatan disimpan');
     lukisTetapan();
   } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
 }
 async function segerak(b) {
-  const seg = S.mula && S.mula.saya.segera, rekod = S.tab === 'rekod';
+  const seg = S.mula && S.mula.saya.segera, rekod = S.tab === 'rekod', kursus = S.kursus, tugasan = S.semTug;
   sibuk(b, true);
   if (seg) { b.textContent = 'Mengemas kini...'; toast(rekod ? 'Mengambil data terkini seluruh kelas dari Classroom. Ini boleh mengambil masa sehingga 1 minit.' : 'Mengambil data terkini dari Classroom...'); }
   let j;
-  try { j = await panggil('segerak', { kursus: S.kursus, tugasan: rekod ? '' : S.semTug }); }
+  try { j = await panggil('segerak', { kursus, tugasan: rekod ? '' : tugasan }); }
   catch (err) {
     if (err.kod === 'tiada_tindakan') { // pelayan lama: muat semula dari Sheet
-      try { terima(await panggil('muatSemula', { kursus: S.kursus })); j = { segera: false }; } catch (e2) { toast(e2.message, 'no'); sibuk(b, false); return; }
-    } else { toast(err.message, 'no'); sibuk(b, false); if (seg) b.textContent = 'Kemas kini dari Classroom'; return; }
+      try { const m = await panggil('muatSemula', { kursus }); if (S.kursus === kursus) terima(m); j = { segera: false }; } catch (e2) { if (S.kursus === kursus) { tandaData(rekod ? S.rek : S.sem, 'kemasGagal'); kemasAmaran(); } toast(e2.message, 'no'); sibuk(b, false); return; }
+    } else { if (S.kursus === kursus) { tandaData(rekod ? S.rek : S.sem, 'kemasGagal'); kemasAmaran(); } toast(err.message, 'no'); sibuk(b, false); if (seg) b.textContent = 'Kemas kini dari Classroom'; return; }
   }
-  S.sem = null; S.rek = null;
+  if (S.kursus !== kursus) { sibuk(b, false); return; }
+  ++versiSem; ++versiRek; ++versiSaya; tungguSaya = null;
+  if (S.sem) tandaData(S.sem, 'perlu');
+  if (S.rek) tandaData(S.rek, 'perlu');
+  if (S.mula) tandaData(S.mula, 'perlu');
   toast(!j.segera ? 'Dimuat semula dari Sheet jambatan'
     : j.dilangkau ? 'Sudah dikemas kini dari Classroom sebentar tadi (' + masaLabel(j.masa).split(', ')[1] + ')'
     : j.separa ? 'Sebahagian data dikemas kini kerana masa tamat. Tekan sekali lagi untuk selebihnya.'
     : 'Dikemas kini dari Classroom');
-  lukis();
+  if (S.tab === 'rekod') lukisRekod(true, true);
+  else if (S.tab === 'semakan') lukisSemakan(true, true);
+  else lukis();
 }
 
 /* ---------- PDF ---------- */
@@ -359,13 +476,14 @@ function potongHalaman(root, H) {
   return pages;
 }
 let pdfSibuk = false;
-async function janaPdf(btn, judul, sub, body, nama, kaki) {
+async function janaPdf(btn, judul, sub, body, nama, kaki, a) {
   if (pdfSibuk) return;
   pdfSibuk = true; sibuk(btn, true); toast('Menyediakan PDF, sila tunggu sebentar...');
-  const root = $('#pdfStage'), W = 718, H = 1030, MM = 190 / W;
+  const root = $('#pdfStage'), W = 718, H = a.isu.length ? 1000 : 1030, MM = 190 / W;
   try {
     await sediaPdf();
-    root.innerHTML = `<div class="ph"><img src="${LOGO}" alt="" crossorigin="anonymous"><div><h1>${esc(judul)}</h1><p class="sb">${sub}</p></div></div>` + body;
+    const amaran = a.isu.length ? `<div style="border:1px solid #bd7c16;background:#fff4d8;color:#68420c;padding:9px;margin:0 0 10px;font-size:11px"><b>PERHATIAN: Status mungkin belum terkini.</b><br>${a.isu.map(esc).join('<br>')}<br>Sahkan status di Google Classroom sebelum membuat tindakan lanjut.</div>` : '';
+    root.innerHTML = `<div class="ph"><img src="${LOGO}" alt="" crossorigin="anonymous"><div><h1>${esc(judul)}</h1><p class="sb">${sub}</p></div></div>` + amaran + body;
     root.classList.add('on');
     await Promise.all([...root.querySelectorAll('img')].map(im => new Promise(res => {
       const t = setTimeout(() => { im.remove(); res(); }, 4000);
@@ -385,7 +503,9 @@ async function janaPdf(btn, judul, sub, body, nama, kaki) {
       if (i > 0) pdf.addPage('a4');
       const wm = 190, hm = h * MM;
       pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 10, 10, wm, hm, undefined, 'FAST');
-      pdf.setFontSize(8); pdf.setTextColor(110);
+      pdf.setFontSize(8);
+      if (a.isu.length) { pdf.setTextColor(138, 90, 0); pdf.text('PERHATIAN: Status mungkin belum terkini. Sahkan di Classroom.', 10, 282); pdf.text('Kemas kini Classroom: ' + a.masa, 10, 286); }
+      pdf.setTextColor(110);
       pdf.text(SEKOLAH + '  |  ' + kaki, 10, 290);
       pdf.text('Muka surat ' + (i + 1) + ' / ' + pages.length, 200, 290, { align: 'right' });
     }
@@ -397,19 +517,19 @@ async function janaPdf(btn, judul, sub, body, nama, kaki) {
 }
 function pdfSemakan(btn) {
   const d = S.sem, t = d.tugasan.find(x => x.id === d.pilih); if (!t) return;
-  const k = t.kira, nm = namaKursus(d);
-  const sub = `${esc(SEKOLAH)} &middot; ${esc(nm)} &middot; tarikh akhir ${esc(masaLabel(t.tarikhAkhir) || '-')} &middot; data Classroom ${esc(masaLabel(d.dikemas))}`;
+  const k = t.kira, nm = namaKursus(d), a = statusData(d);
+  const sub = `${esc(SEKOLAH)} &middot; ${esc(nm)} &middot; tarikh akhir ${esc(masaLabel(t.tarikhAkhir) || '-')} &middot; kemas kini Classroom ${esc(a.masa)} &middot; status portal ${esc(a.salinan)}`;
   let body = `<h2>Ringkasan</h2><table><thead><tr><th>Guru</th><th>Tepat masa</th><th>Lewat</th><th>Belum, lepas tarikh</th><th>Belum, dalam tempoh</th><th>Disemak</th></tr></thead><tbody><tr><td>${d.baris.length}</td><td>${k.H}</td><td>${k.L}</td><td>${k.B}</td><td>${k.T}</td><td>${k.disemak}</td></tr></tbody></table>`;
   body += `<h2>Senarai guru</h2><table><thead><tr><th>Guru</th><th>Status</th><th>Dihantar</th><th>Disemak</th></tr></thead><tbody>${d.baris.map(b => `<tr><td>${esc(b.nama)}</td><td class="${b.k}">${esc(LBL[b.k])}</td><td>${esc(masaLabel(b.masaHantar)) || '-'}</td><td>${b.disemak ? 'Ya' : '-'}</td></tr>`).join('')}</tbody></table>`;
   const tj = t.jenis === 'rph' ? tajukPendek(t) + (t.mula ? ' (' + julat(t.mula, t.akhir) + ')' : '') : t.tajuk;
-  janaPdf(btn, 'Semakan RPH: ' + tj, sub, body, 'Semakan_RPH_' + nm + '_' + tajukPendek(t), 'Semakan RPH ' + tajukPendek(t));
+  janaPdf(btn, 'Semakan RPH: ' + tj, sub, body, 'Semakan_RPH_' + nm + '_' + tajukPendek(t), 'Semakan RPH ' + tajukPendek(t), a);
 }
 function pdfRekod(btn) {
-  const d = S.rek, nm = namaKursus(d), hari = d.kini.slice(0, 10);
+  const d = S.rek, nm = namaKursus(d), hari = d.kini.slice(0, 10), a = statusData(d);
   const lepas = d.minggu.filter(w => !(w.mula && w.mula > hari)).length;
-  const sub = `${esc(SEKOLAH)} &middot; ${esc(nm)} &middot; ${lepas} daripada ${d.minggu.length} minggu setakat ini &middot; data Classroom ${esc(masaLabel(d.dikemas))}`;
+  const sub = `${esc(SEKOLAH)} &middot; ${esc(nm)} &middot; ${lepas} daripada ${d.minggu.length} minggu setakat ini &middot; kemas kini Classroom ${esc(a.masa)} &middot; status portal ${esc(a.salinan)}`;
   const body = `<h2>Ringkasan setiap guru</h2><table><thead><tr><th>Guru</th><th>Tepat masa</th><th>Lewat</th><th>Belum, lepas tarikh</th><th>% tepat</th></tr></thead><tbody>${d.baris.map(b => { const c = kiraRekod(b); return `<tr><td>${esc(b.nama)}</td><td>${c.H}</td><td>${c.L}</td><td class="${c.B ? 'B' : ''}">${c.B}</td><td>${c.pct == null ? '-' : c.pct + '%'}</td></tr>`; }).join('')}</tbody></table>`;
-  janaPdf(btn, 'Rekod hantaran RPH: ' + nm, sub, body, 'Rekod_RPH_' + nm, 'Rekod hantaran RPH ' + nm);
+  janaPdf(btn, 'Rekod hantaran RPH: ' + nm, sub, body, 'Rekod_RPH_' + nm, 'Rekod hantaran RPH ' + nm, a);
 }
 
 /* ---------- klik dan pilihan ---------- */
@@ -418,7 +538,11 @@ document.addEventListener('click', async e => {
   if (tp) { S.tapis = tp.dataset.tapis; $('#view').innerHTML = htmlSemakan(); return; }
   const b = e.target.closest('[data-x]'); if (!b) return;
   const x = b.dataset.x;
-  if (x === 'ulang') lukis();
+  if (x === 'ulang' || x === 'muatStatus') {
+    if (S.tab === 'saya') muatSaya();
+    else if (S.tab === 'semakan') lukisSemakan(true, true);
+    else if (S.tab === 'rekod') lukisRekod(true, true);
+  }
   else if (x === 'keTetapan') pergiTab('tetapan');
   else if (x === 'akanDatang') { S.akanDatang = !S.akanDatang; lukisSaya(); }
   else if (x === 'sambung') simpanTetapan(b, false);
@@ -439,8 +563,9 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'pKursus') {
+    ++versiSaya; ++versiSem; ++versiRek; tungguSaya = null;
     S.kursus = t.value; S.semTug = ''; S.tapis = ''; S.sem = null; S.rek = null;
-    if (S.tab === 'saya') { muat('Memuatkan...'); try { terima(await panggil('mula', { kursus: S.kursus })); lukisSaya(); } catch (err) { gagal(err); } }
+    if (S.tab === 'saya') muatSaya();
     else lukis();
   } else if (t.id === 'pTug') { S.semTug = t.value; S.tapis = ''; lukisSemakan(true); }
 });
