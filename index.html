@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="portal-version" content="2026.12.28.1">
+<meta name="portal-version" content="2026.12.28.2">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMK Lajau · W.P. Labuan</title>
 <meta name="description" content="Laman rasmi Sekolah Menengah Kebangsaan Lajau (SEMELA), Wilayah Persekutuan Labuan: takwim sekolah, pengumuman, perutusan pengetua dan maklumat hubungan.">
@@ -330,10 +330,45 @@ button{font:inherit;color:inherit}
  .rel-kira{font-variant-numeric:tabular-nums}
 }
 @media (max-width:360px){.h1{font-size:clamp(40px,13.2vw,48px)}}
+/* Fasa 2, kad Tentang hibrid: guna semula foto dan kandungan asal; desktop tidak berubah. */
+.stk-ringkas,.stk-tutup{display:none}
+.stk-isi{display:contents}
+@media (max-width:700px), (max-width:900px) and (max-height:600px) and (pointer:coarse){
+ .tdn.mob-kad .stk{display:grid;grid-template-columns:minmax(76px,34%) minmax(0,1fr);grid-template-rows:auto;align-items:start;gap:12px;padding:15px;border-radius:24px;min-height:0;position:relative;top:auto;margin-bottom:16px;opacity:1;transform:none;box-shadow:0 12px 32px -22px rgba(13,19,48,.35)}
+ .tdn.mob-kad .stk:last-child{margin-bottom:0}
+ .tdn.mob-kad .stk-copy{display:contents}
+ .tdn.mob-kad .stk-copy>.nm,.tdn.mob-kad .stk-judul-asal{display:none}
+ .tdn.mob-kad .stk-ringkas{display:block;grid-column:2;grid-row:1;min-width:0;align-self:center}
+ .tdn.mob-kad .stk .pn{grid-column:1;grid-row:1;order:0;min-height:0;width:100%;aspect-ratio:4/5;border-radius:17px;align-self:center}
+ .tdn.mob-kad .stk .pn .ik svg{width:45%;max-width:64px}
+ .tdn.mob-kad .stk .stk-nombor{display:block;color:var(--ink2);font:500 10px var(--mono);letter-spacing:.04em;margin-bottom:5px}
+ .tdn.mob-kad .stk-ringkas h3{font:700 clamp(19px,5.1vw,26px)/1.04 var(--dsp);letter-spacing:-.025em;margin:0 0 6px;overflow-wrap:anywhere}
+ .tdn.mob-kad .stk-ringkas p{font-size:13.5px;line-height:1.4;color:#2a2f4d;margin:0}
+ .tdn.mob-kad .stk-buka,.tdn.mob-kad .stk-tutup{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--biru);font:700 13px/1.3 "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;text-align:left}
+ .tdn.mob-kad .stk-buka{justify-content:flex-start;padding:4px 0;margin:0;max-width:100%}
+ .tdn.mob-kad .stk-buka .i,.tdn.mob-kad .stk-tutup .i{width:16px;height:16px;flex:none}
+ .tdn.mob-kad .stk-buka[aria-expanded=true] .i{transform:rotate(-90deg)}
+ .tdn.mob-kad .stk-isi{display:none;grid-column:1/-1;grid-row:2;min-width:0}
+ .tdn.mob-kad .stk.buka-kad .stk-isi{display:block;border-top:1px solid rgba(13,19,48,.14);padding-top:15px;animation:kadBuka .32s ease both}
+ .tdn.mob-kad .stk-isi>p{font-size:15px;line-height:1.65;margin:0 0 12px}
+ .tdn.mob-kad .stk-isi .ttd{margin:18px 0 0}
+ .tdn.mob-kad .stk-isi .nota{margin-top:14px}
+ .tdn.mob-kad .stk-tutup{display:flex;width:max-content;margin:15px auto 0;padding:8px 20px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(13,19,48,.1)}
+ .tdn.mob-kad .stk.mob-reveal:not(.mob-in) .stk-ringkas{opacity:.75;transform:translateY(8px)}
+ .tdn.mob-kad .stk-ringkas{transition:opacity .55s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
+ @keyframes kadBuka{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+}
+/* Tindan hanya kad tertutup pada skrin telefon yang cukup tinggi. Pada bacaan penuh/landskap, aliran kekal biasa. */
+@media (max-width:700px) and (min-height:620px) and (prefers-reduced-motion:no-preference){
+ .tdn.mob-kad.mob-tindan:not(.mob-baca){padding-bottom:clamp(48px,12vh,96px)}
+ .tdn.mob-kad.mob-tindan:not(.mob-baca) .stk{position:sticky;top:calc(88px + var(--i)*15px);z-index:calc(1 + var(--i))}
+ /* Kad yang mendapat fokus papan kekunci perlu kekal kelihatan, walaupun kad lain bertindan. */
+ .tdn.mob-kad.mob-tindan:not(.mob-baca) .stk:has(:focus-visible){z-index:5}
+}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
  [data-r]{opacity:1;transform:none}.hf{transform:none}.mqT{animation:none}
- .mobile-motion .mob-reveal,.hf .foto,.hf .seni{opacity:1!important;transform:none!important}
+ .mobile-motion .mob-reveal,.hf .foto,.hf .seni,.tdn.mob-kad .stk-ringkas{opacity:1!important;transform:none!important}
 }
 </style>
 </head>
@@ -392,29 +427,47 @@ button{font:inherit;color:inherit}
   <div class="bhH" data-r><div><span class="lbl">01 · Tentang</span><h2 class="h2">Kenali<br><span class="gt">SEMELA.</span></h2></div>
    <p>Perutusan pengetua, hala tuju sekolah dan perjalanan kami sejak 1994.</p></div>
   <div class="tdn">
-   <article class="stk k1" style="--i:0">
-    <div>
+   <article class="stk k1" style="--i:0" data-kad="perutusan">
+    <div class="stk-copy">
      <div class="nm"><span>01 / 03</span><span>Perutusan</span></div>
-     <h3>Selamat datang ke SEMELA.</h3>
+     <h3 class="stk-judul-asal">Selamat datang ke SEMELA.</h3>
+     <div class="stk-ringkas">
+      <small class="stk-nombor">01 / 03</small>
+      <h3>Perutusan pengetua</h3>
+      <p>Selamat datang ke SEMELA.</p>
+      <button type="button" class="stk-buka" aria-expanded="false" aria-controls="isi-perutusan" aria-label="Baca selanjutnya: Perutusan pengetua"><span>Baca selanjutnya</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+     </div>
+     <div class="stk-isi" id="isi-perutusan">
      <p>Assalamualaikum warahmatullahi wabarakatuh dan salam sejahtera.</p>
      <p>Selamat datang ke laman web rasmi SMK Lajau (SEMELA), Wilayah Persekutuan Labuan. Laman ini menjadi jambatan maklumat antara pihak sekolah, murid, ibu bapa, penjaga dan komuniti.</p>
      <p>Sejajar dengan cogan kata Berdisiplin, Berilmu, Berwawasan, kami komited menyediakan persekitaran pembelajaran yang selamat, kondusif dan bermakna supaya setiap murid dapat berkembang mengikut potensi masing-masing.</p>
      <p>Terima kasih kepada guru, kakitangan, PIBG dan semua pihak atas sokongan yang diberikan. Marilah kita bersama-sama memartabatkan SEMELA.</p>
      <div class="ttd"><span><b>Tuan Haji Hisham bin Abdul Aziz</b><small>Pengetua SMK Lajau</small></span></div>
+      <button type="button" class="stk-tutup" aria-label="Tutup Perutusan pengetua">Tutup <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+     </div>
     </div>
     <div class="pn" data-foto="pengetua" style="--pb:#1d6b4a">
      <div class="seni" aria-hidden="true"><i class="bl b1" style="background:#2f9e6b"></i><i class="bl b2" style="background:#21409a"></i><i class="bl b4"></i></div>
      <span class="ik" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6M12 5V2"/></svg></span>
     </div>
    </article>
-   <article class="stk k2" style="--i:1">
-    <div>
+   <article class="stk k2" style="--i:1" data-kad="halatuju">
+    <div class="stk-copy">
      <div class="nm"><span>02 / 03</span><span>Hala tuju</span></div>
-     <h3>Visi, misi dan moto.</h3>
+     <h3 class="stk-judul-asal">Visi, misi dan moto.</h3>
+     <div class="stk-ringkas">
+      <small class="stk-nombor">02 / 03</small>
+      <h3>Visi, misi dan moto</h3>
+      <p>Pendidikan berkualiti, insan terdidik.</p>
+      <button type="button" class="stk-buka" aria-expanded="false" aria-controls="isi-halatuju" aria-label="Baca selanjutnya: Visi, misi dan moto"><span>Baca selanjutnya</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+     </div>
+     <div class="stk-isi" id="isi-halatuju">
      <div class="vm">
       <div><small>Visi</small><p>Pendidikan Berkualiti, Insan Terdidik, Negara Sejahtera</p></div>
       <div><small>Misi</small><p>Melestarikan sistem pendidikan yang berkualiti untuk membangunkan potensi individu bagi memenuhi aspirasi negara</p></div>
       <div><small>Moto</small><p>Berdisiplin, Berilmu, Berwawasan</p></div>
+     </div>
+      <button type="button" class="stk-tutup" aria-label="Tutup Visi, misi dan moto">Tutup <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
      </div>
     </div>
     <div class="pn" data-foto="visi" style="--pb:#b2401b">
@@ -422,10 +475,17 @@ button{font:inherit;color:inherit}
      <span class="ik" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg></span>
     </div>
    </article>
-   <article class="stk k3" style="--i:2">
-    <div>
+   <article class="stk k3" style="--i:2" data-kad="sejarah">
+    <div class="stk-copy">
      <div class="nm"><span>03 / 03</span><span>Sejarah</span></div>
-     <h3>Dari SK Labuan 3 ke SEMELA.</h3>
+     <h3 class="stk-judul-asal">Dari SK Labuan 3 ke SEMELA.</h3>
+     <div class="stk-ringkas">
+      <small class="stk-nombor">03 / 03</small>
+      <h3>Sejarah sekolah</h3>
+      <p>Dari 1994 hingga hari ini.</p>
+      <button type="button" class="stk-buka" aria-expanded="false" aria-controls="isi-sejarah" aria-label="Baca selanjutnya: Sejarah sekolah"><span>Baca selanjutnya</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+     </div>
+     <div class="stk-isi" id="isi-sejarah">
      <ol class="sj">
       <li><b>1994</b><span>Kerja awal pembinaan bermula. Asalnya dibina sebagai SK Labuan 3.</span></li>
       <li><b>1996</b><span>Pembinaan bangunan siap.</span></li>
@@ -435,6 +495,8 @@ button{font:inherit;color:inherit}
       <li><b>2009</b><span>Program Pendidikan Khas Integrasi (PPKI) dimulakan.</span></li>
      </ol>
      <p class="nota">Nama sekolah diambil sempena Kampung Lajau.</p>
+      <button type="button" class="stk-tutup" aria-label="Tutup Sejarah sekolah">Tutup <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+     </div>
     </div>
     <div class="pn" data-foto="sejarah" style="--pb:#3d2a96">
      <div class="seni" aria-hidden="true"><i class="bl b1" style="background:#6a3fd1"></i><i class="bl b2" style="background:#3a5fd6"></i><i class="bl b3" style="background:#c0175a"></i></div>
@@ -683,6 +745,57 @@ function kira(el){
 const tunjuk=el=>{el.classList.add('in');el.querySelectorAll('[data-n]').forEach(kira)};
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;tunjuk(e.target);io.unobserve(e.target)}),{threshold:.15,rootMargin:'0px 0px -6% 0px'}):{observe:tunjuk,unobserve(){}};
 document.querySelectorAll('[data-r]').forEach(el=>io.observe(el));
+
+/* Kad Tentang telefon: satu bacaan pada satu masa. Jika JS gagal, semua kandungan asal masih terbuka. */
+function sediaKadTentang(){
+ const tdn=document.querySelector('#tentang .tdn');
+ if(!tdn)return;
+ const K=Array.from(tdn.querySelectorAll('.stk[data-kad]'));
+ if(!K.length)return;
+ let buka=null;
+ const butang=k=>k.querySelector('.stk-buka');
+ const tajuk=k=>k.querySelector('.stk-ringkas h3').textContent;
+ function ukurTindan(){
+  const muat=telefon.matches&&!pilihanGerak.matches&&innerWidth<=700&&innerHeight>=620&&!buka&&K.every((k,i)=>k.offsetHeight+88+i*15+28<=innerHeight);
+  tdn.classList.toggle('mob-tindan',muat);
+ }
+ function lukisKad(){
+  tdn.classList.toggle('mob-kad',telefon.matches);
+  tdn.classList.toggle('mob-baca',telefon.matches&&!!buka);
+  K.forEach(k=>{
+   const on=telefon.matches&&buka===k,b=butang(k),teks=on?'Tutup':'Baca selanjutnya';
+   k.classList.toggle('buka-kad',on);b.setAttribute('aria-expanded',String(on));
+   b.setAttribute('aria-label',teks+': '+tajuk(k));b.querySelector('span').textContent=teks;
+  });
+  ukurTindan();
+ }
+ function ubah(k,menutupDariBawah=false){
+  if(!telefon.matches)return;
+  const lama=k.getBoundingClientRect().top;
+  buka=buka===k?null:k;
+  lukisKad();
+  // Tukar daripada sticky ke aliran biasa tanpa melompat meninggalkan kad yang pengguna pilih.
+  const sasaran=Math.max(88,Math.min(lama,innerHeight-156)),baru=k.getBoundingClientRect().top,jarak=baru-sasaran;
+  if(Math.abs(jarak)>2){
+   const el=document.documentElement,asal=el.style.scrollBehavior;
+   el.style.scrollBehavior='auto';
+   window.scrollTo(0,Math.max(0,window.scrollY+jarak));
+   el.style.scrollBehavior=asal;
+  }
+  if(menutupDariBawah)butang(k).focus({preventScroll:true});
+ }
+ K.forEach(k=>{
+  butang(k).addEventListener('click',()=>ubah(k));
+  k.querySelector('.stk-tutup').addEventListener('click',()=>{if(buka===k)ubah(k,true)});
+ });
+ if(telefon.addEventListener){telefon.addEventListener('change',lukisKad);pilihanGerak.addEventListener('change',ukurTindan)}
+ else{telefon.addListener(lukisKad);pilihanGerak.addListener(ukurTindan)}
+ addEventListener('resize',ukurTindan,{passive:true});
+ if('ResizeObserver' in window){const ro=new ResizeObserver(ukurTindan);K.forEach(k=>ro.observe(k))}
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(ukurTindan).catch(()=>{});
+ lukisKad();
+}
+sediaKadTentang();
 
 /* Kemunculan kad besar telefon sekali sahaja; tanpa JS/IO kandungan sentiasa kelihatan. */
 let ioTelefon=null;
