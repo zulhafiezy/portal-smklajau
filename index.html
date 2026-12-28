@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="portal-version" content="2026.12.28.3">
+<meta name="portal-version" content="2026.12.28.4">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMK Lajau · W.P. Labuan</title>
 <meta name="description" content="Laman rasmi Sekolah Menengah Kebangsaan Lajau (SEMELA), Wilayah Persekutuan Labuan: takwim sekolah, pengumuman, perutusan pengetua dan maklumat hubungan.">
@@ -254,14 +254,33 @@ button{font:inherit;color:inherit}
 .hbL .ar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .25s,color .25s,transform .25s}
 .hbL a:hover .ar{background:var(--ink);color:#fff;transform:rotate(-45deg)}
 .hbL div .ar{visibility:hidden}
-.pk{position:relative;border-radius:var(--r);overflow:hidden;min-height:420px;background:var(--p4)}
-.pk svg.pt{position:absolute;inset:0;width:100%;height:100%}
-.pk .btn{position:absolute;left:20px;bottom:20px;z-index:2}
-.pk .pin{position:absolute;left:52%;top:42%;transform:translate(-50%,-100%);z-index:2}
-.pk .pin::after{content:"";position:absolute;left:50%;top:100%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:rgba(159,14,69,.25);animation:denyut 2.4s ease-out infinite}
-@keyframes denyut{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
-@media (max-width:900px){.hb{grid-template-columns:1fr}.hbL a,.hbL div{grid-template-columns:1fr auto}.hbL small{grid-column:1/-1;margin-bottom:-10px}.pk{min-height:320px}}
-
+/* Kad lokasi sebenar: peta tempatan daripada data OSM, zum dan seret atas permintaan tanpa WebGL. */
+.pk{position:relative;border-radius:var(--r);background:var(--kad);padding:14px;min-width:0;box-shadow:0 24px 48px -34px rgba(13,19,48,.35);border:1px solid rgba(13,19,48,.07)}
+.pk-map{position:relative;overflow:hidden;border-radius:20px;background:#eef2e9;height:clamp(220px,24vw,310px);transition:height .3s ease}
+.pk-map.aktif{height:clamp(280px,30vw,380px)}
+.pk-statik{width:100%;height:100%;position:relative;overflow:hidden;touch-action:pan-y pinch-zoom}
+.pk-statik img{width:100%;height:100%;object-fit:contain;display:block;transform-origin:center;user-select:none;-webkit-user-drag:none}
+.pk-map.zoomed .pk-statik{touch-action:none;cursor:grab}
+.pk-map.zoomed .pk-statik:active{cursor:grabbing}
+.pk-kawalan{position:absolute;right:10px;top:10px;display:grid;gap:4px;z-index:2;justify-items:center}
+.pk-kawalan button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--kad);color:var(--ink);font-weight:700;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 3px 12px rgba(13,19,48,.12)}
+.pk-kawalan button:disabled{opacity:.45;cursor:default}
+.pk-kawalan small{background:rgba(255,255,255,.92);border-radius:6px;padding:2px 5px;font-size:10px;color:var(--ink2)}
+.pk-kawalan[hidden],.pk-toggle[hidden],.pk-bantu[hidden]{display:none}
+.pk-kredit{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;margin:6px 3px 0;color:var(--ink2);font-size:11px;line-height:1.45}
+.pk-kredit a{text-underline-offset:2px}
+.pk-info{padding:13px 5px 2px}
+.pk-info h3{font:700 clamp(22px,3vw,30px)/1.12 var(--dsp);letter-spacing:-.025em;margin:0 0 4px}
+.pk-info p{font-size:14px;line-height:1.45;color:var(--ink2);margin:0 0 12px;overflow-wrap:anywhere}
+.pk-arah.btn{position:static;width:100%;min-height:48px;height:auto;justify-content:center;text-align:center;padding:11px 16px;gap:8px;font-size:15px}
+.pk-arah.btn:hover{transform:translateY(-1px)}
+.pk-toggle{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;background:transparent;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;border:0;border-radius:999px;margin:4px 0 0;text-decoration:underline;text-underline-offset:4px}
+.pk-toggle[aria-expanded=true]{border:1px solid var(--line);text-decoration:none}
+.pk-toggle svg{width:17px;height:17px}
+.pk-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.pk-info .pk-bantu{font-size:12px;line-height:1.45;margin:8px 0 0;text-align:center}
+@media (max-width:900px){.hb{grid-template-columns:1fr}.hbL a,.hbL div{grid-template-columns:1fr auto}.hbL small{grid-column:1/-1;margin-bottom:-10px}.pk{padding:11px;border-radius:24px}.pk-map{height:clamp(174px,49vw,220px);border-radius:16px}.pk-map.aktif{height:clamp(250px,68vw,320px)}.pk-info{padding:11px 3px 2px}.pk-kredit{font-size:10.5px}}
+ 
 /* ruang guru */
 .rg{margin-top:140px;background:#0b1029;color:#fff;position:relative;overflow:hidden;padding:clamp(70px,10vw,130px) 0}
 .rg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 70% 40%,#000 20%,transparent 75%)}
@@ -553,20 +572,28 @@ button{font:inherit;color:inherit}
     <a href="mailto:wea1002@moe.edu.my"><small>E-mel</small><b>wea1002@moe.edu.my</b><span class="ar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
     <a href="https://www.facebook.com/SMKLAJAU/" target="_blank" rel="noopener"><small>Facebook</small><b>facebook.com/SMKLAJAU</b><span class="ar"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
    </div>
-   <div class="pk" data-r="2" aria-label="Lokasi sekolah">
-    <svg class="pt" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-     <rect width="400" height="320" fill="#dde9fb"/>
-     <path d="M-20 250C60 210 120 260 200 230S330 170 420 190V340H-20z" fill="#bcd3f5"/>
-     <path d="M0 70h400v26H0zM120 0h28v320h-28zM272 0h22v320h-22z" fill="#fff"/>
-     <path d="M0 196C90 186 160 150 240 156s120 20 160 10" stroke="#fff" stroke-width="16" fill="none"/>
-     <path d="M12 110h96v70H12zM164 110h96v38h-96zM306 106h84v60h-84zM12 8h96v50H12zM164 8h96v50h-96zM306 8h84v50h-84z" fill="#c8d9f3"/>
-     <circle cx="44" cy="150" r="12" fill="#9cc9a8"/><circle cx="350" cy="140" r="14" fill="#9cc9a8"/><circle cx="196" cy="128" r="10" fill="#9cc9a8"/>
-    </svg>
-    <span class="pin" aria-hidden="true"><svg width="44" height="56" viewBox="0 0 44 56"><path d="M22 0C10 0 0 10 0 22c0 16 22 34 22 34s22-18 22-34C44 10 34 0 22 0z" fill="#9f0e45"/><circle cx="22" cy="22" r="8" fill="#fff"/></svg></span>
-    <a class="btn btn-h" href="https://www.google.com/maps/search/?api=1&amp;query=5.3479046,115.2366113" target="_blank" rel="noopener">Buka dalam Google Maps<svg class="i" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+   <div class="pk" data-r="2" aria-labelledby="pkNama">
+    <div class="pk-map" id="pkMap">
+     <div class="pk-statik" id="pkStatik">
+      <img src="gambar/peta-lajau.svg" width="720" height="420" alt="Peta sekitar SMK Lajau dengan Jalan Pohon Batu dan pin kawasan sekolah" loading="lazy" decoding="async" draggable="false" id="pkImej">
+     </div>
+     <div class="pk-kawalan" id="pkKawalan" hidden>
+      <button type="button" id="pkTambah" aria-label="Zum masuk peta">+</button>
+      <button type="button" id="pkKurang" aria-label="Zum keluar peta">−</button>
+      <small id="pkZum" role="status" aria-live="polite">100%</small>
+     </div>
+    </div>
+    <div class="pk-kredit"><span>Pin kawasan sekolah, bukan pintu masuk.</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+    <div class="pk-info">
+     <h3 id="pkNama">SMK Lajau</h3>
+     <p>Jalan Pohon Batu, Kampung Lajau, 87025 W.P. Labuan</p>
+     <a class="btn btn-h pk-arah" href="https://www.google.com/maps/dir/?api=1&amp;destination=SMK%20Lajau%2C%20Jalan%20Pohon%20Batu%2C%20Labuan&amp;destination_place_id=ChIJSZHspoIXIzIRGnRKrxEkly8" target="_blank" rel="noopener" aria-label="Dapatkan arah ke sekolah dalam Google Maps">Dapatkan arah ke sekolah<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+     <button class="pk-toggle" id="pkToggle" type="button" aria-expanded="false" aria-controls="pkKawalan" hidden><span>Lihat peta</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+     <p class="pk-bantu" id="pkBantu" hidden>Tekan + atau − untuk zum; seret peta apabila dizum. <a href="https://www.google.com/maps/search/?api=1&amp;query=SMK%20Lajau%2C%20Labuan&amp;query_place_id=ChIJSZHspoIXIzIRGnRKrxEkly8" target="_blank" rel="noopener">Buka peta penuh di Google Maps</a>.</p>
+    </div>
    </div>
   </div>
- </div></section>
+  </div></section>
 
  <section class="rg"><div class="wrap">
   <div data-r><span class="lbl">Untuk warga guru</span><h2>Ruang<br>Guru</h2></div>
@@ -734,6 +761,60 @@ const tutup=()=>{mnP.hidden=true;mnB.setAttribute('aria-expanded','false')};
 mnB.addEventListener('click',()=>{const b=mnP.hidden;mnP.hidden=!b;mnB.setAttribute('aria-expanded',String(b))});
 mnP.addEventListener('click',e=>{if(e.target.closest('a'))tutup()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!mnP.hidden){tutup();mnB.focus()}});
+
+/* Peta interaktif setempat: tiada iframe, WebGL, API key, atau permintaan peta pihak ketiga.
+ * Pratonton SVG = geometri OSM sebenar; pin = rujukan kawasan sekolah daripada portal asal.
+ * Google Maps Directions = padanan nama sekolah dan telefon (place ID).
+ */
+function sediaPeta(){
+ const b=$('pkToggle'),m=$('pkMap'),statik=$('pkStatik'),imej=$('pkImej'),kawalan=$('pkKawalan'),tambah=$('pkTambah'),kurang=$('pkKurang'),zum=$('pkZum'),bantu=$('pkBantu');
+ if(!b||!m||!statik||!imej||!kawalan||!tambah||!kurang||!zum||!bantu)return;
+ let aktif=false,skala=1,x=0,y=0,seret=null;
+ const HAD=2.5,LANGKAH=.25,NISBAH=720/420;
+ function lukisPeta(){
+  const w=statik.clientWidth,h=statik.clientHeight,iw=Math.min(w,h*NISBAH),ih=iw/NISBAH;
+  const mx=Math.max(0,(iw*skala-w)/2),my=Math.max(0,(ih*skala-h)/2);
+  if(skala===1){x=0;y=0}else{x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y))}
+  imej.style.transform=aktif?'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+skala+')':'';
+  m.classList.toggle('zoomed',aktif&&skala>1);
+  tambah.disabled=skala>=HAD;kurang.disabled=skala<=1;zum.textContent=Math.round(skala*100)+'%';
+ }
+ function ubahZum(d){
+  if(!aktif)return;
+  const baharu=Math.max(1,Math.min(HAD,skala+d*LANGKAH));
+  if(baharu!==skala){x*=baharu/skala;y*=baharu/skala;skala=baharu}
+  lukisPeta();
+ }
+ function papar(on){
+  aktif=on;skala=1;x=0;y=0;
+  if(seret){try{statik.releasePointerCapture(seret.id)}catch(e){}seret=null}
+  m.classList.toggle('aktif',on);b.setAttribute('aria-expanded',String(on));b.querySelector('span').textContent=on?'Tutup peta':'Lihat peta';
+  kawalan.hidden=!on;bantu.hidden=!on;
+  if(on){statik.tabIndex=0;statik.setAttribute('role','region');statik.setAttribute('aria-label','Peta sekitar sekolah. Zum masuk sebelum menyeret peta.')}
+  else{statik.removeAttribute('tabindex');statik.removeAttribute('role');statik.removeAttribute('aria-label')}
+  lukisPeta();
+ }
+ b.addEventListener('click',()=>papar(!aktif));tambah.addEventListener('click',()=>ubahZum(1));kurang.addEventListener('click',()=>ubahZum(-1));
+ statik.addEventListener('pointerdown',e=>{
+  if(!aktif||skala<=1||e.button!==0||!e.isPrimary)return;
+  seret={id:e.pointerId,sx:e.clientX,sy:e.clientY,x,y};try{statik.setPointerCapture(e.pointerId)}catch(err){}
+ });
+ statik.addEventListener('pointermove',e=>{if(!seret||e.pointerId!==seret.id)return;x=seret.x+e.clientX-seret.sx;y=seret.y+e.clientY-seret.sy;lukisPeta()});
+ const tamat=e=>{if(seret&&e.pointerId===seret.id){seret=null;try{statik.releasePointerCapture(e.pointerId)}catch(err){}}};
+ statik.addEventListener('pointerup',tamat);statik.addEventListener('pointercancel',tamat);statik.addEventListener('lostpointercapture',tamat);
+ statik.addEventListener('keydown',e=>{
+  if(!aktif||e.target!==statik)return;
+  if(e.key==='+'||e.key==='='){e.preventDefault();ubahZum(1)}
+  else if(e.key==='-'){e.preventDefault();ubahZum(-1)}
+  else if(skala>1&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+   e.preventDefault();if(e.key==='ArrowLeft')x+=32;if(e.key==='ArrowRight')x-=32;if(e.key==='ArrowUp')y+=32;if(e.key==='ArrowDown')y-=32;lukisPeta();
+  }
+ });
+ addEventListener('resize',()=>{if(aktif)lukisPeta()},{passive:true});
+ if('ResizeObserver' in window){const ro=new ResizeObserver(()=>{if(aktif)lukisPeta()});ro.observe(statik)}
+ b.hidden=false;
+}
+sediaPeta();
 
 /* muncul semasa tatal, dan nombor yang mengira */
 const tahunIni=()=>Number((D&&D.hari||new Date(Date.now()+8*36e5).toISOString()).slice(0,4));
