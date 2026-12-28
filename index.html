@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="portal-version" content="2026.12.28.2">
+<meta name="portal-version" content="2026.12.28.3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMK Lajau · W.P. Labuan</title>
 <meta name="description" content="Laman rasmi Sekolah Menengah Kebangsaan Lajau (SEMELA), Wilayah Persekutuan Labuan: takwim sekolah, pengumuman, perutusan pengetua dan maklumat hubungan.">
@@ -360,8 +360,10 @@ button{font:inherit;color:inherit}
 }
 /* Tindan hanya kad tertutup pada skrin telefon yang cukup tinggi. Pada bacaan penuh/landskap, aliran kekal biasa. */
 @media (max-width:700px) and (min-height:620px) and (prefers-reduced-motion:no-preference){
- .tdn.mob-kad.mob-tindan:not(.mob-baca){padding-bottom:clamp(48px,12vh,96px)}
- .tdn.mob-kad.mob-tindan:not(.mob-baca) .stk{position:sticky;top:calc(88px + var(--i)*15px);z-index:calc(1 + var(--i))}
+ .tdn.mob-kad.mob-tindan:not(.mob-baca){--tindan-atas:clamp(112px,18vh,150px);padding-bottom:clamp(20px,4vh,36px)}
+ /* Gunakan tinggi skrin stabil pada telefon supaya bar alamat Safari tidak mengalih kad ketika tatal. */
+ @supports(height:1svh){.tdn.mob-kad.mob-tindan:not(.mob-baca){--tindan-atas:clamp(112px,18svh,150px)}}
+ .tdn.mob-kad.mob-tindan:not(.mob-baca) .stk{position:sticky;top:calc(var(--tindan-atas) + var(--i)*28px);z-index:calc(1 + var(--i))}
  /* Kad yang mendapat fokus papan kekunci perlu kekal kelihatan, walaupun kad lain bertindan. */
  .tdn.mob-kad.mob-tindan:not(.mob-baca) .stk:has(:focus-visible){z-index:5}
 }
@@ -756,7 +758,7 @@ function sediaKadTentang(){
  const butang=k=>k.querySelector('.stk-buka');
  const tajuk=k=>k.querySelector('.stk-ringkas h3').textContent;
  function ukurTindan(){
-  const muat=telefon.matches&&!pilihanGerak.matches&&innerWidth<=700&&innerHeight>=620&&!buka&&K.every((k,i)=>k.offsetHeight+88+i*15+28<=innerHeight);
+  const muat=telefon.matches&&!pilihanGerak.matches&&innerWidth<=700&&innerHeight>=620&&!buka&&K.every((k,i)=>k.offsetHeight+150+i*28+28<=innerHeight);
   tdn.classList.toggle('mob-tindan',muat);
  }
  function lukisKad(){
@@ -775,7 +777,8 @@ function sediaKadTentang(){
   buka=buka===k?null:k;
   lukisKad();
   // Tukar daripada sticky ke aliran biasa tanpa melompat meninggalkan kad yang pengguna pilih.
-  const sasaran=Math.max(88,Math.min(lama,innerHeight-156)),baru=k.getBoundingClientRect().top,jarak=baru-sasaran;
+  const atasSelamat=innerWidth<=700&&innerHeight>=620&&!pilihanGerak.matches?112:88;
+  const sasaran=Math.max(atasSelamat,Math.min(lama,innerHeight-156)),baru=k.getBoundingClientRect().top,jarak=baru-sasaran;
   if(Math.abs(jarak)>2){
    const el=document.documentElement,asal=el.style.scrollBehavior;
    el.style.scrollBehavior='auto';
