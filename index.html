@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="portal-version" content="2026.12.26.1">
+<meta name="portal-version" content="2026.12.28.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMK Lajau · W.P. Labuan</title>
 <meta name="description" content="Laman rasmi Sekolah Menengah Kebangsaan Lajau (SEMELA), Wilayah Persekutuan Labuan: takwim sekolah, pengumuman, perutusan pengetua dan maklumat hubungan.">
@@ -283,9 +283,57 @@ button{font:inherit;color:inherit}
 .kkP b{color:#fff;font-weight:700}.kkP i{font-style:normal;margin:0 8px;opacity:.5}
 .kkP[hidden]{display:none}
 
+/* Fasa 1: pengalaman telefon. Desktop dan reka bentuk asal di luar saiz ini tidak berubah. */
+.rel-alat{display:none}
+.rel-alat[hidden]{display:none}
+@media (max-width:700px), (max-width:900px) and (max-height:600px) and (pointer:coarse){
+ .hero{padding-top:108px}
+ .hero .lbl{margin-bottom:20px}
+ .hero p.sub{margin-top:22px}
+ .cta{margin-top:24px}
+ .hfW{margin-top:36px}
+ .hf{height:clamp(310px,104vw,420px);min-height:0;aspect-ratio:auto;border-radius:28px}
+ .hf .foto,.hf .seni{transform:scale(var(--s-foto,1));transform-origin:50% 50%}
+ .mq{margin-top:54px;padding:18px 0}
+ .bh{padding-top:72px}
+ .bhH{margin-bottom:28px;gap:14px}
+ .rg{margin-top:72px}
+ .stk{margin-bottom:24px}
+ .ak{margin-top:36px}
+ /* Ringankan lapisan hiasan yang sentiasa bergerak; foto sebenar dan marquee dikekalkan. */
+ .seni .bl{animation:none;filter:blur(36px)}
+ .pn .seni .bl{filter:blur(30px)}
+ .cip{animation:none}
+ [data-r]:not(.in){transform:translateY(18px)}
+ [data-r]{transition-duration:.65s,.72s}
+ .mobile-motion .mob-reveal{opacity:.78;transform:translateY(16px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+ .mobile-motion .mob-reveal.mob-in{opacity:1;transform:none}
+ /* Rel mendatar asli: sedikit kad seterusnya kelihatan; tatal menegak kekal asli. */
+ .bt,.akG{position:relative;display:flex;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:4px;overscroll-behavior-inline:contain;padding:4px 4px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .bt::-webkit-scrollbar,.akG::-webkit-scrollbar{display:none}
+ .bt>.tl,.akG>.akK{flex:0 0 min(82%,330px);min-width:0;scroll-snap-align:start}
+ .bt>.tl{min-height:238px;opacity:1;transform:none;transition:none}
+ .bt>.tl[data-r]:not(.in){opacity:1;transform:none}
+ .akG>.akK:only-child{flex-basis:100%}
+ .akG>.akK{box-shadow:0 8px 20px -13px rgba(13,19,48,.38)}
+ .bt .tl:hover .seni,.bt .tl:hover .foto,.akK:hover{transform:none}
+ .bt .tx{padding:20px}
+ .rel-alat:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0;color:var(--ink2);font-size:12px}
+ .rel-alat .rel-ar{display:grid;place-items:center;background:var(--kad);border:1px solid var(--line);width:44px;height:44px;flex:0 0 44px;border-radius:50%;cursor:pointer;color:var(--ink)}
+ .rel-alat .rel-ar:disabled{opacity:.35;cursor:default}
+ .rel-tengah{min-width:0;text-align:center;flex:1}
+ .rel-dots{display:flex;justify-content:center;align-items:center;gap:5px;min-height:12px;margin-bottom:2px}
+ .rel-dots i{display:block;width:7px;height:7px;border-radius:50%;background:#c8c8d6}
+ .rel-dots i.aktif{width:17px;border-radius:8px;background:var(--ungu)}
+ .rel-dots .rel-jejak{width:min(80px,100%);height:5px;border-radius:6px;background:#d9d9e3;overflow:hidden}
+ .rel-dots .rel-jejak b{display:block;background:var(--ungu);height:100%;border-radius:6px}
+ .rel-kira{font-variant-numeric:tabular-nums}
+}
+@media (max-width:360px){.h1{font-size:clamp(40px,13.2vw,48px)}}
 @media (prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
  [data-r]{opacity:1;transform:none}.hf{transform:none}.mqT{animation:none}
+ .mobile-motion .mob-reveal,.hf .foto,.hf .seni{opacity:1!important;transform:none!important}
 }
 </style>
 </head>
@@ -400,9 +448,19 @@ button{font:inherit;color:inherit}
   <div class="bhH" data-r><div><span class="lbl">02 · Kehidupan sekolah</span><h2 class="h2">Lebih daripada<br>bilik darjah.</h2></div>
    <p>Majlis, pembelajaran, kelab, sukan, pendidikan khas dan program bersama komuniti.</p></div>
   <div class="bt" id="bt"></div>
+   <div class="rel-alat" id="btAlat" hidden>
+    <button class="rel-ar" type="button" data-rel="-1" aria-controls="bt" aria-label="Kad kehidupan sekolah sebelumnya" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <span class="rel-tengah"><span class="rel-dots" aria-hidden="true"></span><span class="rel-kira" role="status" aria-live="polite">Leret untuk lihat lagi</span></span>
+    <button class="rel-ar" type="button" data-rel="1" aria-controls="bt" aria-label="Kad kehidupan sekolah seterusnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+   </div>
   <div class="ak" id="ak" hidden>
    <div class="akH"><h3>Aktiviti terkini</h3><p>Program dan aktiviti yang telah berlangsung di SEMELA.</p></div>
    <div class="akG" id="akG"></div>
+    <div class="rel-alat" id="akGAlat" hidden>
+    <button class="rel-ar" type="button" data-rel="-1" aria-controls="akG" aria-label="Kad aktiviti sebelumnya" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+    <span class="rel-tengah"><span class="rel-dots" aria-hidden="true"></span><span class="rel-kira" role="status" aria-live="polite">Leret untuk lihat lagi</span></span>
+    <button class="rel-ar" type="button" data-rel="1" aria-controls="akG" aria-label="Kad aktiviti seterusnya"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+   </div>
    <div class="akL"><button class="btn btn-o" type="button" id="akLagi" hidden>Lihat lagi</button></div>
   </div>
  </div></section>
@@ -483,7 +541,8 @@ const JENIS={penggal:'Penggal',cuti_sekolah:'Cuti sekolah',cuti_umum:'Cuti umum'
 let D=null,tab=null,awamMasa=0,awamSegar=false,awamGagal=false;
 // Kunci baharu: cap masa versi lama mungkin diperbaharui oleh kiraan pelawat.
 const AWAM_KUNCI='smklajau-awam-v2',AWAM_HAD=7*864e5;
-const kurang=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pilihanGerak=matchMedia('(prefers-reduced-motion: reduce)'), kurang=pilihanGerak.matches;
+const telefon=matchMedia('(max-width:700px), (max-width:900px) and (max-height:600px) and (pointer:coarse)');
 
 /* logo sekolah (teks SL jika gambar gagal dimuat) */
 (()=>{const el=$('lg'),i=new Image();i.alt='';i.onload=()=>{el.textContent='';el.appendChild(i)};i.src=LOGO})();
@@ -497,6 +556,44 @@ const KH=[
  ['ppki','Pendidikan Khas','Aktiviti murid PPKI',['#f26b3a','#fbb13c','#c0175a'],'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>'],
  ['pibg','PIBG dan komuniti','Program bersama ibu bapa dan komuniti',['#0e7490','#3a5fd6','#20b14a'],'<circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 20c0-2.6 1.4-4.6 3.5-4.6S21 17.4 21 20"/>']];
 $('bt').innerHTML=KH.map((k,n)=>`<div class="tl" data-foto="${k[0]}" data-r="${n%3+1}"><div class="seni" aria-hidden="true" style="background:${k[3][0]}"><i class="bl b1" style="background:${k[3][1]}"></i><i class="bl b2" style="background:${k[3][2]}"></i><i class="bl b4"></i></div><span class="ik" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px;color:#fff">${k[4]}</svg></span><div class="tx"><small>0${n+1}</small><h3>${esc(k[1])}</h3><p>${esc(k[2])}</p></div></div>`).join('');
+
+/* Rel telefon: native scroll + butang akses, tanpa menangkap sentuhan atau tatal menegak. */
+function sediaRel(id,nama){
+ const rel=$(id),alat=$(id+'Alat'),prev=alat.querySelector('[data-rel="-1"]'),next=alat.querySelector('[data-rel="1"]'),dots=alat.querySelector('.rel-dots'),kira=alat.querySelector('.rel-kira');
+ let aktif=0,raf=0,last='';
+ const kad=()=>Array.from(rel.children);
+ const posisi=(el,L)=>el.offsetLeft-L[0].offsetLeft;
+ function sync(){
+  raf=0;const L=kad(),n=L.length,mob=telefon.matches,ada=mob&&n>1&&rel.clientWidth>0&&rel.scrollWidth-rel.clientWidth>2;
+  alat.hidden=!ada;
+  if(!mob){rel.removeAttribute('tabindex');rel.removeAttribute('role');rel.removeAttribute('aria-label');aktif=0;return}
+  if(!ada){rel.removeAttribute('tabindex');rel.removeAttribute('role');rel.removeAttribute('aria-label');aktif=0;return}
+  rel.tabIndex=0;rel.setAttribute('role','region');rel.setAttribute('aria-label',nama+' — leret atau gunakan butang arah');
+  const max=Math.max(0,rel.scrollWidth-rel.clientWidth),x=Math.max(0,Math.min(max,rel.scrollLeft));
+  // Bila berada di hujung, kad terakhir boleh dilihat penuh walaupun titik snap terakhir tidak sampai ke tepi kiri.
+  const mula=x<=2,akhir=max-x<=2;
+  aktif=mula?0:akhir?n-1:L.reduce((best,el,i)=>Math.abs(posisi(el,L)-x)<Math.abs(posisi(L[best],L)-x)?i:best,0);
+  prev.disabled=mula;next.disabled=akhir;
+  const tanda=n+'|'+aktif;if(tanda===last)return;last=tanda;
+  if(n<=8)dots.innerHTML=L.map((_,i)=>'<i'+(i===aktif?' class="aktif"':'')+'></i>').join('');
+  else dots.innerHTML='<span class="rel-jejak"><b style="width:'+Math.round((aktif+1)/n*100)+'%"></b></span>';
+  kira.textContent='Leret · '+(aktif+1)+' / '+n;
+ }
+ function jadual(){if(!raf)raf=requestAnimationFrame(sync)}
+ function gerak(d){
+  if(!telefon.matches)return;
+  const L=kad();if(L.length<2)return;sync();
+  const i=Math.max(0,Math.min(L.length-1,aktif+d)),x=Math.min(rel.scrollWidth-rel.clientWidth,Math.max(0,posisi(L[i],L)));
+  rel.scrollTo({left:x,behavior:pilihanGerak.matches?'auto':'smooth'});
+ }
+ prev.addEventListener('click',()=>gerak(-1));next.addEventListener('click',()=>gerak(1));
+ rel.addEventListener('scroll',jadual,{passive:true});
+ rel.addEventListener('keydown',e=>{if(e.target!==rel||!telefon.matches)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();gerak(e.key==='ArrowLeft'?-1:1)}});
+ addEventListener('resize',jadual);
+ return {sync,jadual};
+}
+const relBT=sediaRel('bt','Kehidupan sekolah'), relAK=sediaRel('akG','Aktiviti terkini');
+relBT.jadual();relAK.jadual();
 
 /* gambar: jika ada, ganti panel warna. Super admin boleh menukar gambar dalam Ruang Guru > Tetapan (foto dari pelayan). */
 function letakFoto(k,url,fx,fy){document.querySelectorAll('[data-foto="'+k+'"]').forEach(el=>{let d=el.querySelector('.foto');
@@ -541,13 +638,15 @@ function lukisAk(L){
  if(!Array.isArray(L))return;
  const sah=L.filter(a=>a&&/^[a-z0-9]{6,20}$/.test(String(a.id))&&a.n>0);
  const tanda=JSON.stringify(sah);if(tanda===AK.tanda)return;AK.tanda=tanda;AK.L=sah;
- $('ak').hidden=!sah.length;if(!sah.length)return;
+ $('ak').hidden=!sah.length;if(!sah.length){$('akG').innerHTML='';relAK.jadual();return}
+ const kiri=telefon.matches?$('akG').scrollLeft:0;
  const T=sah.slice(0,AK.n);
  $('akG').innerHTML=T.map(a=>`<button class="akK" type="button" data-ak="${esc(a.id)}" data-id="${esc(a.id)}" data-v="${esc(a.v)}">
   <span class="akF"><img alt="">${a.n>1?`<span class="bil">${a.n} gambar</span>`:''}</span>
   <span class="akT"><small>${esc(julat(a.mula,a.tamat))}</small><h4>${esc(a.nama)}</h4>${a.unit?`<span class="akU">${esc(a.unit)}</span>`:''}<p>${esc(a.k)}</p></span></button>`).join('');
  $('akLagi').hidden=sah.length<=AK.n;
  $('akG').querySelectorAll('.akK').forEach(el=>akIO?akIO.observe(el):akMuat(el));
+ if(telefon.matches){$('akG').scrollLeft=kiri;relAK.jadual()}
 }
 $('akLagi').addEventListener('click',()=>{AK.n+=6;AK.tanda='';lukisAk(AK.L)});
 $('akG').addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(!b)return;const a=AK.L.find(x=>x.id===b.dataset.ak);if(a)akBuka(a,b)});
@@ -585,11 +684,33 @@ const tunjuk=el=>{el.classList.add('in');el.querySelectorAll('[data-n]').forEach
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;tunjuk(e.target);io.unobserve(e.target)}),{threshold:.15,rootMargin:'0px 0px -6% 0px'}):{observe:tunjuk,unobserve(){}};
 document.querySelectorAll('[data-r]').forEach(el=>io.observe(el));
 
+/* Kemunculan kad besar telefon sekali sahaja; tanpa JS/IO kandungan sentiasa kelihatan. */
+let ioTelefon=null;
+const sasaranTelefon=()=>document.querySelectorAll('.stk,#bt,#ak');
+function gerakTelefon(){
+ if(ioTelefon){ioTelefon.disconnect();ioTelefon=null}
+ document.documentElement.classList.toggle('mobile-motion',telefon.matches&&!pilihanGerak.matches&&'IntersectionObserver' in window);
+ if(telefon.matches&&!pilihanGerak.matches&&'IntersectionObserver' in window){
+  const ob=new IntersectionObserver(es=>es.forEach(e=>{if(ob===ioTelefon&&e.isIntersecting){e.target.classList.add('mob-in');ob.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -3% 0px'});ioTelefon=ob;
+  sasaranTelefon().forEach(el=>{el.classList.add('mob-reveal');if(!el.classList.contains('mob-in'))ioTelefon.observe(el)});
+ }
+ relBT.jadual();relAK.jadual();
+}
+if(telefon.addEventListener){telefon.addEventListener('change',gerakTelefon);pilihanGerak.addEventListener('change',gerakTelefon)}
+else{telefon.addListener(gerakTelefon);pilihanGerak.addListener(gerakTelefon)}
+gerakTelefon();
+
 /* bingkai utama membesar semasa tatal */
 const hf=$('hf');let tk=false;
-function tatal(){tk=false;atas();if(kurang)return;
+function tatal(){tk=false;atas();if(pilihanGerak.matches)return;
  const r=hf.getBoundingClientRect(),vh=innerHeight,p=Math.min(1,Math.max(0,(vh-r.top)/(vh*.9)));
- hf.style.setProperty('--s',(.88+.12*p).toFixed(4))}
+ // Telefon: rangka masuk lembut dan foto membesar secara sinematik (tiada zoom pada teks/label).
+ if(telefon.matches){const bingkai=(.92+.08*p).toFixed(4),foto=(1+.10*p).toFixed(4);
+  if(hf.style.getPropertyValue('--s')!==bingkai)hf.style.setProperty('--s',bingkai);
+  if(hf.style.getPropertyValue('--s-foto')!==foto)hf.style.setProperty('--s-foto',foto);
+ }
+ else{hf.style.setProperty('--s',(.88+.12*p).toFixed(4));hf.style.removeProperty('--s-foto')}
+}
 addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(tatal)}},{passive:true});
 addEventListener('resize',tatal);tatal();
 
