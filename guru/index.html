@@ -1372,8 +1372,11 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.26.1',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.26.1',t:'26 Disember 2026',l:[
+const VERSI='2026.12.29.1',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.29.1',t:'29 Disember 2026',l:[
+ 'Semakan Buku: jika tanda belum disahkan disimpan, guru boleh cuba simpan semula atau muat turun PDF berlabel DRAF pada setiap halaman. Tanda yang belum disimpan kekal di skrin.']},{v:'2026.12.27.1',t:'27 Disember 2026',l:[
+ 'e-RPH: status yang belum disahkan selepas gangguan internet atau penyegerakan Classroom dilabel dengan jelas, bersama pilihan semak semula.',
+ 'PDF Semakan dan Rekod e-RPH turut menunjukkan amaran apabila data belum disahkan.']},{v:'2026.12.26.1',t:'26 Disember 2026',l:[
  'Kad dashboard yang gagal dimuatkan kini mempunyai butang Cuba lagi; data tersimpan dilabel dengan masa kemas kini terakhir.',
  'Makluman awam membezakan salinan tersimpan daripada data yang disahkan. Kiraan pelawat tidak lagi memperbaharui tarikh simpanan pengumuman.']},{v:'2026.12.25.1',t:'25 Disember 2026',l:[
  'Laman utama lebih tenang: kemas kini latar tidak menyalakan jalur loading; kad yang belum ada data menggunakan rangka sementara.',
