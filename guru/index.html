@@ -1372,8 +1372,9 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.29.1',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.29.1',t:'29 Disember 2026',l:[
+const VERSI='2026.12.29.2',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.29.2',t:'29 Disember 2026',l:[
+ 'Panduan Mula: pautan terus boleh ditekan. Pemasangan aplikasi disyorkan untuk notifikasi walaupun portal ditutup, dengan penjelasan slot berasingan Safari dan ikon aplikasi di iPhone.']},{v:'2026.12.29.1',t:'29 Disember 2026',l:[
  'Semakan Buku: jika tanda belum disahkan disimpan, guru boleh cuba simpan semula atau muat turun PDF berlabel DRAF pada setiap halaman. Tanda yang belum disimpan kekal di skrin.']},{v:'2026.12.27.1',t:'27 Disember 2026',l:[
  'e-RPH: status yang belum disahkan selepas gangguan internet atau penyegerakan Classroom dilabel dengan jelas, bersama pilihan semak semula.',
  'PDF Semakan dan Rekod e-RPH turut menunjukkan amaran apabila data belum disahkan.']},{v:'2026.12.26.1',t:'26 Disember 2026',l:[

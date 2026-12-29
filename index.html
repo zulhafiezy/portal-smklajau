@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="portal-version" content="2026.12.28.4">
+<meta name="portal-version" content="2026.12.29.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMK Lajau · W.P. Labuan</title>
 <meta name="description" content="Laman rasmi Sekolah Menengah Kebangsaan Lajau (SEMELA), Wilayah Persekutuan Labuan: takwim sekolah, pengumuman, perutusan pengetua dan maklumat hubungan.">
@@ -223,6 +223,7 @@ button{font:inherit;color:inherit}
 .awam-status{padding:12px 16px;margin:0 0 18px;background:var(--p5);border:1px solid var(--line);border-radius:14px;color:var(--ink);font-size:14px;line-height:1.5}
 .awam-status[hidden]{display:none}
 .pnl{animation:muncul .5s ease}
+.mula-sesi{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:#eef0f6;color:var(--ink);font-size:15px;line-height:1.5}
 .um{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .um article{border-radius:22px;padding:22px;background:var(--p5)}
 .um article:nth-child(3n+2){background:var(--p6)}.um article:nth-child(3n){background:var(--p1)}
@@ -932,11 +933,25 @@ function baris(x){
  const d=tD(x.mula),n=hariBil(x.mula,x.tamat);
  return `<li><span class="tkT"><b>${d.getUTCDate()}</b><small>${BLP[d.getUTCMonth()]} ${d.getUTCFullYear()}</small></span><span class="tkI"><b>${esc(x.tajuk)}</b><small>${esc(julat(x.mula,x.tamat))}${n>1?' · '+n+' hari':''}${x.catatan?' · '+esc(x.catatan):''}</small></span><span class="jn j-${esc(x.jenis)}">${esc(JENIS[x.jenis]||'')}</span></li>`;
 }
+// Paparkan pembukaan sesi sahaja (Penggal 1, bukan sambungan atau penggal berikutnya),
+// dalam 14 hari sebelum mula, berdasarkan rekod takwim sedia ada.
+function mulaSesi(T,hari,segar){
+ const sah=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=tD(s);return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===s};
+ if(!sah(hari))return '';
+ const P=T.filter(x=>x&&x.jenis==='penggal'&&sah(x.mula)&&sah(x.tamat)&&x.tamat>=x.mula);
+ const F=P.filter(x=>/^Penggal\s+1(?:\s*\(bahagian\s+1\))?$/i.test(String(x.tajuk||'').trim()));
+ const calon=F.filter(x=>{const n=(tD(x.mula)-tD(hari))/864e5,tahun=x.mula.slice(0,4);
+  return n>0&&n<=14&&!P.some(p=>p.mula.slice(0,4)===tahun&&p.mula<x.mula)
+   &&!F.some(p=>p.mula.slice(0,4)===tahun&&p.mula!==x.mula);
+ }).sort((a,b)=>a.mula.localeCompare(b.mula))[0];
+ if(!calon)return '';
+ return '<p class="mula-sesi">'+(segar?'':'Salinan takwim (belum disahkan terkini): ')+'<b>Sesi persekolahan bermula '+esc(julat(calon.mula,calon.mula))+'</b></p>';
+}
 function panel(){
  const T=D.takwim||[],U=D.umum||[],hari=hariKL(),papar=T.filter(x=>x.jenis!=='penggal');let h='';
  if(tab==='umum')h='<div class="um">'+U.map(u=>`<article><small>${esc(tgl(u.mula))}</small><h3>${esc(u.tajuk)}</h3>${u.teks?`<p>${esc(u.teks)}</p>`:''}</article>`).join('')+'</div>';
  else if(tab==='akan'){const L=papar.filter(x=>x.tamat>=hari).slice(0,8);
-  h=L.length?'<ul class="tkL">'+L.map(baris).join('')+'</ul>':'<p class="kos">Tiada cuti, peperiksaan atau acara yang akan datang dalam takwim.</p>'}
+  h=mulaSesi(T,hari,awamSegar&&D.hari===hari)+(L.length?'<ul class="tkL">'+L.map(baris).join('')+'</ul>':'<p class="kos">Tiada cuti, peperiksaan atau acara yang akan datang dalam takwim.</p>')}
  else{const ikut={};papar.forEach(x=>{(ikut[x.mula.slice(0,7)]=ikut[x.mula.slice(0,7)]||[]).push(x)});
   h=Object.keys(ikut).sort().map(m=>`<h3 class="blH">${BLN[Number(m.slice(5))-1]} ${m.slice(0,4)}</h3><ul class="tkL">${ikut[m].map(baris).join('')}</ul>`).join('')||'<p class="kos">Tiada tarikh dalam takwim.</p>';
   const p=T.filter(x=>x.jenis==='penggal');if(p.length)h+=`<h3 class="blH">Penggal persekolahan</h3><ul class="tkL">${p.map(baris).join('')}</ul>`}
