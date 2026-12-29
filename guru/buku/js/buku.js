@@ -230,9 +230,11 @@ function tandaSemua() {
 }
 function jadualSimpan() { clearTimeout(S.simpanT); S.simpanT = setTimeout(() => simpan().catch(e => toast('Tanda belum disimpan: ' + e.message, 'no')), 1200); }
 let janjiSimpan = null;
-async function simpan() {
+async function simpan(asalan) {
+  if (asalan && S.buka !== asalan) return;
   clearTimeout(S.simpanT);
   if (janjiSimpan) await janjiSimpan.catch(() => {});
+  if (asalan && S.buka !== asalan) return;
   const ubah = Object.assign({}, S.ubah);
   if (!Object.keys(ubah).length || !S.buka) return;
   const id = S.buka.semakan.id;
@@ -363,7 +365,7 @@ function potongHalaman(root, H) {
 }
 let pdfSibuk = false;
 /** blok: [{h2, html}] — html boleh mengandungi satu atau lebih jadual. */
-async function janaPdf(btn, tajuk, subtajuk, blok, namaFail, landskap) {
+async function janaPdf(btn, tajuk, subtajuk, blok, namaFail, landskap, draf = false) {
   if (pdfSibuk) return;
   pdfSibuk = true; sibuk(btn, true); toast('Menyediakan PDF, sila tunggu sebentar...');
   const root = $('#pdfStage'), W = landskap ? 1060 : 718, H = landskap ? 690 : 1030, MM = (landskap ? 277 : 190) / W;
@@ -371,6 +373,7 @@ async function janaPdf(btn, tajuk, subtajuk, blok, namaFail, landskap) {
   try {
     await sediaPdf();
     let body = `<div class="ph"><img src="${LOGO}" alt="" crossorigin="anonymous"><div><h1>${esc(tajuk)}</h1><p class="sb">${SEKOLAH} &middot; ${esc(subtajuk)} &middot; dijana ${esc(tarikhLabel(tarikh))}</p></div></div>`;
+    if (draf) body += '<h2 style="color:#9f1239">DRAF - Ada tanda belum disahkan disimpan</h2>';
     blok.forEach(b => { if (b.h2) body += '<h2>' + esc(b.h2) + '</h2>'; body += b.html; });
     root.innerHTML = body; root.style.width = W + 'px'; root.classList.add('on');
     await Promise.all([...root.querySelectorAll('img')].map(im => new Promise(res => {
@@ -393,23 +396,55 @@ async function janaPdf(btn, tajuk, subtajuk, blok, namaFail, landskap) {
       let wm = lebar, hm = hh * MM; if (hm > tinggi) { wm = lebar * tinggi / hm; hm = tinggi; }
       pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 10, 10, wm, hm, undefined, 'FAST');
       pdf.setFontSize(8); pdf.setTextColor(110);
+      if (draf) { pdf.setTextColor(159, 18, 57); pdf.text('DRAF - Ada tanda belum disahkan disimpan', 10, kakiY - 5); pdf.setTextColor(110); }
       pdf.text(SEKOLAH + '  |  ' + tajuk, 10, kakiY);
       pdf.text('Muka surat ' + (i + 1) + ' / ' + pages.length, kanan, kakiY, { align: 'right' });
       cv.width = cv.height = 0;
     }
-    const nama = namaFail.replace(/[^\w\-]+/g, '_') + '.pdf';
+    const nama = (draf ? 'DRAF_' : '') + namaFail.replace(/[^\w\-]+/g, '_') + '.pdf';
     pdf.save(nama);
     toast('PDF dimuat turun: ' + nama);
   } catch (e) { toast('PDF gagal dijana: ' + (e && e.message ? e.message : e), 'no'); }
   finally { root.classList.remove('on'); root.innerHTML = ''; root.style.width = ''; pdfSibuk = false; sibuk(btn, false); }
 }
-async function pdfSemak(btn) {
-  await simpan().catch(() => {});
+// Keselamatan eksport: status PDF merujuk kepada tanda yang benar-benar terkandung dalam salinan ini.
+let pdfSediaSibuk = false;
+async function pdfDenganSemak(btn, grid, bina) {
+  const asal = grid ? S.grid : S.buka;
+  if (!asal || pdfSibuk || pdfSediaSibuk) return;
+  const sama = () => (grid ? S.grid : S.buka) === asal;
+  const belum = () => grid ? gAdaUbah() || S.gMenyimpan : Object.keys(S.ubah).length > 0 || S.menyimpan;
+  const simpanSekali = async () => {
+    try { await (grid ? gSimpan(asal) : simpan(asal)); return true; }
+    catch (e) { return false; }
+  };
+  const semakAsal = () => { if (sama()) return true; toast('Semakan telah berubah. Buka semula PDF pada semakan yang dikehendaki.', 'no'); return false; };
+  pdfSediaSibuk = true; sibuk(btn, true);
+  try {
+    let sah = await simpanSekali();
+    if (!semakAsal()) return;
+    if (!sah || belum()) {
+      if (confirm('Ada tanda yang belum disahkan disimpan. Cuba simpan semula?\n\nOK: Cuba simpan semula.\nBatal: Pilihan PDF draf.')) {
+        sah = await simpanSekali();
+        if (!semakAsal()) return;
+      }
+    }
+    const draf = !sah || belum();
+    if (draf && !confirm('Tanda terkini belum disahkan disimpan. Muat turun PDF berlabel DRAF?\n\nOK: Muat turun draf.\nBatal: Jangan muat turun.')) return;
+    if (!semakAsal() || pdfSibuk) return;
+    // bina() menyalin kandungan terus kepada rentetan sebelum janaPdf menunggu pustaka.
+    // Perubahan selepas ini tidak boleh menukar isi atau label salinan yang sedang dijana.
+    await bina(draf);
+  } finally { pdfSediaSibuk = false; sibuk(btn, false); }
+}
+function pdfSemak(btn) {
+  return pdfDenganSemak(btn, false, async draf => {
   const B = S.buka, s = B.semakan, k = kiraKini();
   const rows = B.murid.map((m, i) => { const c = kodLukis(kodPapar(m)); return `<tr><td>${i + 1}</td><td style="text-align:left">${esc(m.nama)}${m.keluar ? ' (tiada lagi dalam kelas)' : ''}</td><td>${LABEL[c]}</td></tr>`; }).join('');
-  janaPdf(btn, `Semakan Buku: ${s.kelas} ${s.subjek}`, `${tajukSemakan(s)} · ${tarikhLabel(s.tarikh)} · ${s.guru}`,
+  return janaPdf(btn, `Semakan Buku: ${s.kelas} ${s.subjek}`, `${tajukSemakan(s)} · ${tarikhLabel(s.tarikh)} · ${s.guru}`,
     [{ h2: `${k.H + k.L} hantar${k.L ? ' (' + k.L + ' lewat)' : ''}, ${k.B} belum, ${k.K} dikecualikan, ${pctTxt(k.pct)} hantar`, html: `<table><thead><tr><th>#</th><th style="text-align:left">Nama murid</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>` }],
-    `Semakan_Buku_${s.kelas}_${s.subjek}_${s.tarikh}`);
+    `Semakan_Buku_${s.kelas}_${s.subjek}_${s.tarikh}`, false, draf);
+  });
 }
 function pdfRekod(btn) {
   const R = S.rekod; if (!R || !R.semakan.length) return;
@@ -526,9 +561,11 @@ function gTanda(babId, i) {
 }
 function gJadualSimpan() { clearTimeout(S.gSimpanT); S.gSimpanT = setTimeout(() => gSimpan().catch(e => toast('Tanda belum disimpan: ' + e.message, 'no')), 1200); }
 let gJanji = null;
-async function gSimpan() {
+async function gSimpan(asalan) {
+  if (asalan && S.grid !== asalan) return;
   clearTimeout(S.gSimpanT);
   if (gJanji) await gJanji.catch(() => {});
+  if (asalan && S.grid !== asalan) return;
   if (!S.grid || !gAdaUbah()) return;
   const id = S.grid.grid.id, ubah = JSON.parse(JSON.stringify(S.gUbah));
   S.gMenyimpan = true; gKemasPaparan();
@@ -628,11 +665,12 @@ async function gPadam(btn) {
   try { S.gUbah = {}; const j = await panggil('setPadam', { set: g.id }); terima(j); S.edit = null; S.grid = null; S.tab = 'kelas'; lukis(); toast('Grid dipadam.'); }
   catch (e) { toast(e.message, 'no'); sibuk(btn, false); }
 }
-async function pdfGrid(btn) {
-  await gSimpan().catch(() => {});
+function pdfGrid(btn) {
+  return pdfDenganSemak(btn, true, async draf => {
   const g = S.grid.grid;
-  janaPdf(btn, `Semakan Buku: ${g.kelas} ${g.subjek}`, `${g.jenis} · ${g.guru} · ✓ hantar, L lewat, ✗ belum, - dikecualikan`,
-    [{ h2: '', html: htmlJadual(true) }], `Grid_Semakan_Buku_${g.kelas}_${g.subjek}_${g.jenis}`, g.bab.length > 8);
+  return janaPdf(btn, `Semakan Buku: ${g.kelas} ${g.subjek}`, `${g.jenis} · ${g.guru} · ✓ hantar, L lewat, ✗ belum, - dikecualikan`,
+    [{ h2: '', html: htmlJadual(true) }], `Grid_Semakan_Buku_${g.kelas}_${g.subjek}_${g.jenis}`, g.bab.length > 8, draf);
+  });
 }
 
 /* ---------- peristiwa ---------- */
