@@ -476,6 +476,8 @@ body.il-on .prT{background:var(--gl);border-color:var(--glb);backdrop-filter:blu
 @media (max-width:860px){.dtK .btn{display:none}}
 body.dt-on main{padding-bottom:0;max-width:none}
 </style>
+<meta name="rg-release" content="2026.12.31.6">
+<script async src="/portal-smklajau/guru/kemas-kini.js?v=db4c23bf44e1"></script>
 </head>
 <body>
 <div id="prog" aria-hidden="true"></div>
@@ -751,7 +753,7 @@ function sibuk(b,teks){if(!b._asal)b._asal=b.innerHTML;b.disabled=true;b.classLi
 function siap(b){b.disabled=false;b.classList.remove('sibuk');if(b._asal){b.innerHTML=b._asal;b._asal=null}}
 
 /* Permintaan latar tidak menyalakan jalur global; tindakan pengguna yang lambat masih diberi maklum balas. */
-let sedang=0,progMasa=null;
+let sedang=0,progMasa=null,rgUpdateBusy=0,rgUpdateVisitedOther=false;
 function prog(d){
  sedang=Math.max(0,sedang+d);
  if(sedang===0){clearTimeout(progMasa);progMasa=null;$('prog').classList.remove('on');return}
@@ -766,14 +768,14 @@ function rekodLaju(tindakan,data,mula,berjaya){
 }
 async function api(tindakan,data,senyap=false){
  if(!API_URL)throw Object.assign(new Error('API_URL belum ditetapkan dalam halaman ini.'),{kod:'tiada_api'});
- if(!senyap)prog(1);const ab=new AbortController(),masa=setTimeout(()=>ab.abort(),30000),mula=performance.now();let berjaya=false;
+ rgUpdateBusy++;if(!senyap)prog(1);const ab=new AbortController(),masa=setTimeout(()=>ab.abort(),30000),mula=performance.now();let berjaya=false;
  try{
   let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({tindakan},data||{})),signal:ab.signal})}
   catch(e){throw Object.assign(new Error(e.name==='AbortError'?'Pelayan lambat menjawab. Cuba lagi sebentar.':'Tidak dapat menghubungi pelayan. Semak sambungan internet.'),{kod:'rangkaian'})}
   const j=await r.json();
   if(!j.ok){if(j.kod==='perlu_masuk'||j.kod==='tidak_aktif'){LS.del('rg_token');C.kosong();saya=null;pintu()}throw Object.assign(new Error(j.mesej||'Ralat'),{kod:j.kod})}
   berjaya=true;return j;
- }finally{clearTimeout(masa);if(!senyap)prog(-1);rekodLaju(tindakan,data,mula,berjaya)}
+ }finally{rgUpdateBusy=Math.max(0,rgUpdateBusy-1);clearTimeout(masa);if(!senyap)prog(-1);rekodLaju(tindakan,data,mula,berjaya)}
 }
 const tok=()=>LS.get('rg_token');
 
@@ -1128,7 +1130,7 @@ function laluan(){
  Object.entries(SEKSYEN).forEach(([k,id])=>$(id).hidden=k!==hal);
  if(hal!==halKini){const el=$(SEKSYEN[hal]);el.classList.remove('masuk');void el.offsetWidth;el.classList.add('masuk');menuY=0;window.scrollTo(0,0)}
  if(hal!=='utama')tutupPeta();
- halKini=hal;
+ halKini=hal;if(hal!=='utama'){rgUpdateVisitedOther=true;window.RGUpdateEligible=false;}
  document.querySelectorAll('.nav[data-hal]').forEach(n=>n.setAttribute('aria-current',n.dataset.hal===hal));
  if(hal!=='data')document.querySelectorAll('.nav[data-dt]').forEach(n=>n.setAttribute('aria-current','false'));
  document.body.classList.toggle('il-on',hal==='utama');document.body.classList.toggle('dt-on',hal==='data');
@@ -1372,8 +1374,9 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.31.5',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.31.5',t:'31 Disember 2026',l:[
+const VERSI='2026.12.31.6',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.31.6',t:'31 Disember 2026',l:[
+ 'Smart Auto Update: semakan versi senyap apabila kembali ke aplikasi atau setiap 5 minit ketika aktif. Dashboard yang selamat boleh dikemas kini automatik; modul dan kerja yang belum selesai tidak dimuat semula tanpa pilihan guru.']},{v:'2026.12.31.5',t:'31 Disember 2026',l:[
  'Akses luar talian: apabila halaman belum tersimpan dan internet terputus, portal memaparkan skrin Tiada sambungan internet dengan pilihan Cuba lagi, bukan halaman lain.']},{v:'2026.12.31.4',t:'31 Disember 2026',l:[
  'Pembentukan Karakter: dashboard Prestasi & Analisis empat teras, perincian nilai, ranking kelas, peta haba dan agihan tahap. PDF penuh mengikut sesi dan kelas atau tingkatan pilihan, dengan liputan data serta lampiran taburan dan kemajuan laporan. Perbandingan sesi perlu tetapan penilaian yang sama.']},{v:'2026.12.31.3',t:'31 Disember 2026',l:[
  'Pembentukan Karakter: takwim dan pengecualian tambahan diperjelas; peperiksaan mengecualikan sesi mengikut tingkatan terlibat dan guru boleh melihat tarikh tidak wajib laporan.']},{v:'2026.12.31.2',t:'31 Disember 2026',l:[
@@ -1784,6 +1787,8 @@ async function muatPrSaya(jUtama,paksa=false){
  }catch(e){gagal=true}
  finally{if(prMuatSesi===sesi)prMuatSesi=null;if(sesi===tok()){tamatRangka('prS');pulihKad('prS',gagal,!!sah&&!$('prS').hidden,sah?c.t:0)}}
 }
+/* Hanya dashboard tanpa tugas/borang/modul yang telah dibuka boleh dimuat semula secara automatik. */
+window.RGUpdateSafe=()=>!!(saya&&halKini==='utama'&&!$('vApp').hidden&&!rgUpdateVisitedOther&&rgUpdateBusy===0&&sedang===0&&$('petaK').hidden&&$('vbL').hidden&&$('tur').hidden&&!document.body.classList.contains('menu-buka')&&!$('dtF').getAttribute('src'));
 function semakVersi(){const lalu=LS.get('rg_versi');if(lalu===VERSI)return;if(!lalu&&!PERNAH_MASUK){LS.set('rg_versi',VERSI);return}setTimeout(bukaBaharu,900)}
 let pratambilMasa=null;
 function jadualPratambil(modul,sesi){

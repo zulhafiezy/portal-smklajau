@@ -2,6 +2,8 @@
  * Halaman sentiasa diambil dari internet dahulu; salinan terakhir hanya dipakai jika tiada sambungan.
  * Data pelayan (Apps Script) dan laman luar tidak disentuh atau disimpan. */
 const SIMPAN = 'rg-sw-1';
+const RG_RELEASE = '2026.12.31.6';
+const RG_MARKER = '/portal-smklajau/versi-ruang-guru.json';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.indexOf('rg-sw-') === 0 && n !== SIMPAN).map(n => caches.delete(n)))).then(() => self.clients.claim()));
@@ -40,16 +42,57 @@ button:focus-visible,a:focus-visible{outline:3px solid #a56a12;outline-offset:3p
 <button type="button" onclick="location.reload()">Cuba lagi</button>${pautan}
 </main></body></html>`, {status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 }
+/* Halaman Ruang Guru tersimpan secepat biasa jika versi serasi.
+ * Hanya halaman versi lama mencuba internet dahulu, maks. 1.2s jika salinan tersedia. */
+function versiHalaman_(html) {
+  const m = /<meta\s+name="rg-release"\s+content="(\d{4}\.\d{1,2}\.\d{1,2}\.\d{1,4})"\s*\/?>/i.exec(html);
+  return m ? m[1] : '';
+}
+function versiSesuai_(v) {
+  if(!v)return false;
+  const a=v.split('.').map(Number),b=RG_RELEASE.split('.').map(Number);
+  for(let i=0;i<4;i++)if(a[i]!==b[i])return a[i]>b[i];
+  return true;
+}
+async function salinanSemasa_(m) {
+  try{return versiSesuai_(versiHalaman_(await m.clone().text()))}catch(e){return false}
+}
+function cacheable_(res){return res&&res.ok&&res.type==='basic'&&!res.redirected}
+function tungguBaharu_(jaring,m) {
+  let tm;return Promise.race([jaring.then(res=>res&&res.ok?res:m).catch(()=>m),new Promise(r=>{tm=setTimeout(()=>r(m),1200)})]).finally(()=>clearTimeout(tm));
+}
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin || u.pathname.indexOf('/portal-smklajau/') !== 0) return;
+  // Penanda versi dan semakan pra-muat tidak pernah membaca/menulis cache aplikasi.
+  const guruNav = r.mode==='navigate' && u.pathname.indexOf('/portal-smklajau/guru/')===0;
+  const target = u.searchParams.get('rg-release');
+  if(u.pathname===RG_MARKER)return;
+  if(u.pathname.indexOf('/portal-smklajau/guru/')===0 && target && /^\d{4}(\.\d{1,4}){3}$/.test(target)){
+    if(!guruNav)return;
+    // Permintaan kemas kini yang disahkan: ambil HTML terkini, kekalkan salinan kanonik.
+    const clean = new URL(u);clean.searchParams.delete('rg-release');
+    e.respondWith(caches.open(SIMPAN).then(async s=>{
+      try{
+        const res = await fetch(r,{cache:'no-store'});
+        if(cacheable_(res) && versiHalaman_(await res.clone().text())===target)await s.put(clean.href,res.clone()).catch(()=>{});
+        return res;
+      }catch(x){return (await s.match(clean.href)) || luarTalian_(u)}
+    }));
+    return;
+  }
   if (pantas_(u)) {
-    e.respondWith(caches.open(SIMPAN).then(s => s.match(r).then(m => {
-      const jaring = fetch(r).then(res => {
-        if (res && res.ok && res.type === 'basic' && !res.redirected) s.put(r, res.clone()).catch(() => {});
+    e.respondWith(caches.open(SIMPAN).then(s => s.match(r).then(async m => {
+      const semasa = !guruNav || !m || await salinanSemasa_(m);
+      const jaring = (guruNav&&!semasa?fetch(r,{cache:'no-store'}):fetch(r)).then(res => {
+        if (cacheable_(res)) s.put(r, res.clone()).catch(() => {});
         return res;
       });
-      if (m) { e.waitUntil(jaring.catch(() => {})); return m; }
+      if (m) {
+        e.waitUntil(jaring.catch(() => {}));
+        if(guruNav && !semasa)return tungguBaharu_(jaring,m);
+        return m;
+      }
       return jaring.catch(() => r.mode === 'navigate' ? luarTalian_(u) : Response.error());
     })));
     return;
