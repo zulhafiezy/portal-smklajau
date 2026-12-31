@@ -145,3 +145,7 @@ code{background:var(--kad2);border:1px solid var(--garis);border-radius:6px;padd
 
 /* warna kepala ikut kad sistem di Ruang Guru */
 .top{background:#7a3e0c;background:linear-gradient(150deg,color-mix(in srgb,#7a3e0c 78%,#fff) 0%,#7a3e0c 55%,color-mix(in srgb,#7a3e0c 78%,#000) 100%)}
+
+/* Pilihan peralihan e-RPH; kekal ringkas dan responsif. */
+.kursus-peralihan{margin:0 0 14px}.kursus-tindakan{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:10px}.kursus-tindakan .pautan{padding:6px 0}.kursus-tindakan .btn{white-space:normal;text-align:center}
+@media(max-width:420px){.kursus-tindakan{align-items:stretch;flex-direction:column}.kursus-tindakan .btn{width:100%}.kursus-tindakan .pautan{text-align:center}}

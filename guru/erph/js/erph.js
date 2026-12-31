@@ -91,6 +91,30 @@ function pilihKursus(d) {
   if (L.length < 2) return '';
   return `<select id="pKursus" aria-label="Kelas Google Classroom">${L.map(k => `<option value="${esc(k.id)}"${k.id === d.kursus ? ' selected' : ''}>${esc(k.nama)}</option>`).join('')}</select>`;
 }
+// Peringatan peralihan sesi 2027; pilihan arkib tetap di bawah kawalan guru.
+const abaikanPeralihan = new Set();
+const hariPeralihan = (masa = Date.now()) => new Date(masa + 8 * 3600e3).toISOString().slice(0, 10);
+function tahunKursus(k) {
+  const nama = String(k && k.nama || '');
+  if (!/e[\s-]*rph/i.test(nama)) return '';
+  const tahun = [...new Set(nama.match(/\b20\d{2}\b/g) || [])];
+  return tahun.length === 1 ? tahun[0] : '';
+}
+function cadangKursus(d, masa = Date.now()) {
+  const hari = hariPeralihan(masa);
+  if (!d || !d.ada || hari < '2026-12-31' || hari > '2027-12-31') return null;
+  const L = Array.isArray(d.kursusSenarai) ? d.kursusSenarai : [];
+  const lama = L.find(k => k && k.id && k.id === d.kursus);
+  const baharu = L.filter(k => k && k.id && tahunKursus(k) === '2027' && k.id !== d.kursus);
+  if (tahunKursus(lama) !== '2026' || baharu.length !== 1) return null;
+  const kunci = JSON.stringify([lama.id, baharu[0].id]);
+  if (abaikanPeralihan.has(kunci)) return null;
+  return { id: baharu[0].id, kunci };
+}
+function htmlPeralihan(d) {
+  if (!cadangKursus(d)) return '';
+  return '<div class="msg amb kursus-peralihan"><b>Anda sedang melihat e-RPH 2026.</b><br>Kursus e-RPH 2027 tersenarai. Rekod lama masih boleh dibuka.<div class="kursus-tindakan"><button class="btn b s" type="button" data-x="buka2027">Buka e-RPH 2027</button><button class="pautan" type="button" data-x="kekal2026">Kekal di 2026</button></div></div>';
+}
 function btnSegerak() {
   const seg = S.mula && S.mula.saya.segera;
   return `<button class="btn s" type="button" data-x="segerak" title="${seg ? 'Baca status terkini terus dari Google Classroom' : 'Muat semula data dari Sheet jambatan'}">${seg ? 'Kemas kini dari Classroom' : 'Muat semula'}</button>`;
@@ -237,6 +261,7 @@ function lukisSaya() {
   let h = `<div class="masuk"><h2>RPH saya</h2>` + sumber(m);
   const pk = pilihKursus(m);
   if (pk) h += `<div class="alat">${pk}</div>`;
+  h += htmlPeralihan(m);
   if (!m.dalamKelas) {
     h += `<div class="kad"><h3>Tiada rekod hantaran anda dalam ${esc(namaKursus(m) || 'kelas ini')}</h3>
      <p class="sub" style="margin:0">Portal mencari hantaran Google Classroom bagi akaun DELIMa yang anda gunakan untuk log masuk ke Ruang Guru. Pastikan anda menyertai kelas RPH di Google Classroom dengan akaun yang sama. Jika anda baru menyertai kelas itu, status muncul selepas kemas kini seterusnya (setiap jam).</p></div></div>`;
@@ -533,6 +558,12 @@ function pdfRekod(btn) {
 }
 
 /* ---------- klik dan pilihan ---------- */
+function tukarKursus(kursus) {
+  ++versiSaya; ++versiSem; ++versiRek; tungguSaya = null;
+  S.kursus = kursus; S.semTug = ''; S.tapis = ''; S.sem = null; S.rek = null;
+  if (S.tab === 'saya') muatSaya();
+  else lukis();
+}
 document.addEventListener('click', async e => {
   const tp = e.target.closest('[data-tapis]');
   if (tp) { S.tapis = tp.dataset.tapis; $('#view').innerHTML = htmlSemakan(); return; }
@@ -542,6 +573,19 @@ document.addEventListener('click', async e => {
     if (S.tab === 'saya') muatSaya();
     else if (S.tab === 'semakan') lukisSemakan(true, true);
     else if (S.tab === 'rekod') lukisRekod(true, true);
+  }
+  else if (x === 'buka2027' || x === 'kekal2026') {
+    // Semak semula pilihan dan senarai kursus pada masa butang ditekan.
+    const c = S.tab === 'saya' && S.mula && S.mula.kursus === S.kursus ? cadangKursus(S.mula) : null;
+    if (!c) return;
+    if (x === 'kekal2026') {
+      abaikanPeralihan.add(c.kunci);
+      const banner = b.closest('.kursus-peralihan'); if (banner) banner.remove();
+      const pemilih = $('#pKursus'); if (pemilih) pemilih.focus();
+    } else {
+      if (hariPeralihan() < '2027-01-04') S.akanDatang = true;
+      tukarKursus(c.id);
+    }
   }
   else if (x === 'keTetapan') pergiTab('tetapan');
   else if (x === 'akanDatang') { S.akanDatang = !S.akanDatang; lukisSaya(); }
@@ -563,10 +607,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'pKursus') {
-    ++versiSaya; ++versiSem; ++versiRek; tungguSaya = null;
-    S.kursus = t.value; S.semTug = ''; S.tapis = ''; S.sem = null; S.rek = null;
-    if (S.tab === 'saya') muatSaya();
-    else lukis();
+    tukarKursus(t.value);
   } else if (t.id === 'pTug') { S.semTug = t.value; S.tapis = ''; lukisSemakan(true); }
 });
 
