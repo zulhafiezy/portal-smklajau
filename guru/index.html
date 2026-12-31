@@ -1372,8 +1372,9 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2026.12.31.2',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2026.12.31.2',t:'31 Disember 2026',l:[
+const VERSI='2026.12.31.3',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2026.12.31.3',t:'31 Disember 2026',l:[
+ 'Pembentukan Karakter: takwim dan pengecualian tambahan diperjelas; peperiksaan mengecualikan sesi mengikut tingkatan terlibat dan guru boleh melihat tarikh tidak wajib laporan.']},{v:'2026.12.31.2',t:'31 Disember 2026',l:[
  'e-RPH: tab RPH saya, Semakan, Rekod dan Tetapan kembali berfungsi; paparan kekal pada tab aktif walaupun proses simpan tetapan selesai di latar.']},{v:'2026.12.31.1',t:'31 Disember 2026',l:[
  'e-RPH: peringatan apabila kursus 2026 masih dipilih dan kursus 2027 tersenarai. Tukar dengan satu tekan atau kekal melihat rekod lama.']},{v:'2026.12.29.2',t:'29 Disember 2026',l:[
  'Panduan Mula: pautan terus boleh ditekan. Pemasangan aplikasi disyorkan untuk notifikasi walaupun portal ditutup, dengan penjelasan slot berasingan Safari dan ikon aplikasi di iPhone.']},{v:'2026.12.29.1',t:'29 Disember 2026',l:[
@@ -1490,7 +1491,7 @@ function htmlTkBorang(){
   <label>Tarikh tamat<input type="date" data-tkf="tamat" value="${esc(f.tamat)}" min="${esc(f.mula)}"></label>
   <label class="lb2">Catatan (pilihan)<input data-tkf="catatan" maxlength="200" value="${esc(f.catatan)}"></label></div>
   ${f.jenis==='acara'||f.jenis==='tiada_sesi'?`<label class="ckL"><input type="checkbox" data-tkf="awam"${f.awam?' checked':''}> Papar di laman awam sekolah <small>(penggal, cuti dan peperiksaan sentiasa dipapar)</small></label>`:''}
-  <p class="tkTip">${f.jenis==='penggal'?'Penggal persekolahan: mula pada hari Isnin minggu pertama dan tamat pada hari Jumaat minggu terakhir. Nombor minggu dikira daripada penggal.':f.jenis==='peperiksaan'?'Hari peperiksaan masih hari persekolahan. Pembentukan Karakter tidak memberi tugasan pada hari ini.':f.jenis==='acara'?'Acara sekolah tidak menukar hari persekolahan. Pilih Tiada sesi jika tiada kelas pada hari itu.':'Hari ini dikira bukan hari persekolahan dalam Kehadiran Kelas, Hari ini anda, Jadual Relief dan Pembentukan Karakter.'}</p>
+  <p class="tkTip">${f.jenis==='penggal'?'Penggal persekolahan: mula pada hari Isnin minggu pertama dan tamat pada hari Jumaat minggu terakhir. Nombor minggu dikira daripada penggal.':f.jenis==='peperiksaan'?'Hari peperiksaan masih hari persekolahan. Pembentukan Karakter mengecualikan tingkatan yang terlibat sahaja. Nyatakan tingkatan dalam tajuk, contohnya PPT Tingkatan 4 dan 5. Jika sesi seluruh sekolah dibatalkan, gunakan Tiada sesi atau pengecualian tambahan dalam modul.':f.jenis==='acara'?'Acara sekolah tidak menukar hari persekolahan. Pilih Tiada sesi jika tiada kelas pada hari itu.':'Hari ini dikira bukan hari persekolahan dalam Kehadiran Kelas, Hari ini anda, Jadual Relief dan Pembentukan Karakter.'}</p>
   <div class="alat2"><button class="btn b" type="button" data-tk="simpan">Simpan</button><button class="btn" type="button" data-tk="batal">Batal</button></div></div>`;
 }
 function htmlTkBaris(x,u){

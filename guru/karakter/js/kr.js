@@ -477,9 +477,10 @@ async function lukisGridH(paksa) {
   }
   const G = S.g;
   let h = htmlIntro('Pantau', 'Laporan harian setiap kelas bagi bulan dipilih. Tekan petak untuk butiran atau untuk mengisi bagi pihak guru.',
-    `<p>&#10003; dilaksanakan, &#10007; tidak dilaksanakan, &ndash; belum diisi, R guru relief. Petak kosong bermaksud tiada kelas dalam jadual aSc pada waktu itu.</p>${G.waktu ? `<p>Sesi dipadankan dengan waktu ${G.waktu.n} dalam jadual aSc (${esc(G.waktu.mula)} hingga ${esc(G.waktu.tamat)}).</p>` : ''}`, true);
+    `<p>&#10003; dilaksanakan, &#10007; tidak dilaksanakan, &ndash; belum diisi, R guru relief. Petak kosong bermaksud tiada kelas dalam jadual aSc atau tingkatan tersebut tiada sesi. Rujuk senarai tarikh pengecualian di bawah.</p>${G.waktu ? `<p>Sesi dipadankan dengan waktu ${G.waktu.n} dalam jadual aSc (${esc(G.waktu.mula)} hingga ${esc(G.waktu.tamat)}).</p>` : ''}`, true);
   h += htmlPNav();
   h += `<div class="alat"><input type="month" id="gBulan" value="${esc(G.bulan)}" aria-label="Bulan"><span class="aksi"><button class="btn" type="button" data-x="gMuat">Muat semula</button>${htmlMenu('Muat turun', '<button type="button" data-x="gPdf">PDF bulanan</button><button type="button" data-x="gCsv">CSV (Excel)</button>')}</span></div>`;
+  h += htmlPengecualian(G.tiada, G.hariIni, G.takwimSah);
   if (!G.konfig.mula) return void ($('#view').innerHTML = h + '<div class="msg amb">Laporan harian belum bermula. Tetapkan tarikh mula dalam Tetapan.</div>');
   if (!G.jadual) h += '<div class="msg amb">Jadual waktu aSc belum dimuat naik dalam Jadual Relief, jadi guru bagi setiap kelas belum diketahui.</div>';
   else if (!G.waktu) h += `<div class="msg amb">Tiada waktu dalam jadual aSc yang meliputi ${esc(G.konfig.masa)}. Semak masa sesi dalam Tetapan.</div>`;
@@ -610,7 +611,7 @@ function lukisTetapan() {
     <div><label class="f" for="eNm">Nilai setiap sesi</label><select id="eNm" data-eh="nilaiMaks">${[1, 2, 3, 4, 5].map(n => `<option value="${n}"${Number(H.nilaiMaks) === n ? ' selected' : ''}>Paling banyak ${n}</option>`).join('')}</select></div></div>
     <p class="lemah" style="margin:8px 0 0">Guru memberi skor setiap murid bagi setiap nilai yang dipilih, jadi lebih sedikit nilai bermakna lebih cepat diisi. Laporan selepas tempoh mengisi ditanda lewat.</p>
     <label class="f" style="margin-top:14px">Hari sesi</label><div class="baris">${[1, 2, 3, 4, 5].map(d => `<label class="cb"><input type="checkbox" data-eh="hari" value="${d}"${H.hari.includes(d) ? ' checked' : ''}> ${HARI_N[d]}</label>`).join('')}</div></div>`;
-  h += `<div class="kad"><h3>Tarikh tiada sesi</h3><p class="lemah" style="margin:0 0 8px">Cuti, peperiksaan, hari sukan atau program sekolah. Tiada tugasan pada tarikh ini.</p>`;
+  h += `<div class="kad"><h3>Pengecualian sesi tambahan</h3><div class="msg ok"><b>Disambungkan dengan Takwim Sekolah</b><br>Cuti umum, cuti sekolah dan hari tiada sesi dalam takwim dikecualikan secara automatik. Peperiksaan hanya mengecualikan tingkatan yang terlibat. Tiada laporan diwajibkan bagi tarikh dan tingkatan yang dikecualikan.</div><p class="lemah" style="margin:0 0 8px">Tambah tarikh di sini hanya jika sesi dibatalkan untuk semua tingkatan yang terlibat (contohnya program khas sekolah). Tidak perlu memasukkan semula tarikh yang sudah dikecualikan melalui takwim.</p>`;
   H.tiada.forEach((x, i) => { h += `<div class="row"><input type="date" data-eht="t" data-i="${i}" value="${esc(x.t)}" aria-label="Tarikh" style="flex:none"><input data-eht="sebab" data-i="${i}" value="${esc(x.sebab)}" maxlength="60" placeholder="Sebab, contohnya Hari Sukan" aria-label="Sebab"><button class="btn s no" type="button" data-x="buangTiada" data-i="${i}">Buang</button></div>`; });
   h += '<button class="btn s" type="button" data-x="tambahTiada">Tambah tarikh</button></div>';
   h += `<h3 class="bhg">Laporan murid</h3><div class="kad"><h3>Sesi laporan</h3><p class="lemah" style="margin:0 0 8px">Tarikh kosong bermaksud sentiasa dibuka. Tarikh tutup juga memisahkan skor harian: skor selepas tarikh tutup sesi pertama dikira untuk sesi seterusnya. Selepas ditutup, hanya penyelaras boleh membetulkan.</p>`;
@@ -672,6 +673,21 @@ function htmlStatusH(r, lewat) {
   if (r.status === 'ya') return `<span class="pill ok">Dilaksanakan</span>${r.lewat ? ' <span class="pill">Diisi lewat</span>' : ''}`;
   return `<span class="pill merah">Tidak dilaksanakan</span>${r.sebab ? ' <span class="pill">' + esc(r.sebab) + '</span>' : ''}`;
 }
+// Senarai hanya daripada keputusan takwim pelayan, bukan anggaran tarikh dalam pelayar.
+function htmlPengecualian(L, hariIni, takwimSah) {
+  if (!Array.isArray(L) || L.some(x => !('sumber' in x))) return '<div class="msg amb">Senarai pengecualian mengikut tingkatan belum dapat disahkan. Semak semula selepas portal dikemas kini.</div>';
+  const biasa = L.filter(x => x.sumber !== 'semak' && Array.isArray(x.tingkatan) && x.tingkatan.length);
+  const semak = L.filter(x => x.sumber === 'semak');
+  const gred = x => 'Tingkatan ' + x.tingkatan.join(', ');
+  const sebab = x => esc(x.sebab) + ' (' + (x.sumber === 'tambahan' ? 'tambahan' : 'Takwim Sekolah') + ')';
+  const hari = biasa.filter(x => x.t === hariIni);
+  let h = '<div class="kad"><h3 style="margin-top:0">Tarikh tidak wajib laporan</h3><p class="lemah" style="margin:0 0 8px">Takwim Sekolah disambungkan. Laporan tidak wajib bagi tarikh dan tingkatan yang disenaraikan sahaja. Jika tingkatan anda masih ada sesi, laporan tetap wajib.</p>';
+  if (takwimSah === false) h += '<div class="msg amb">Takwim hari ini belum dapat disahkan. Semak dengan penyelaras sebelum menganggap sesi dibatalkan.</div>';
+  if (hari.length) h += '<div class="msg ok"><b>Hari ini: pengecualian sesi</b><br>' + hari.map(x => esc(gred(x)) + ' &middot; ' + sebab(x)).join('<br>') + '</div>';
+  h += biasa.length ? '<details class="sem"><summary>Lihat tarikh tidak wajib (' + biasa.length + ' catatan)</summary><div class="tbw"><table><thead><tr><th>Tarikh</th><th>Tingkatan</th><th>Sebab</th></tr></thead><tbody>' + biasa.map(x => '<tr><td>' + esc(tkh(x.t)) + '</td><td>' + esc(gred(x)) + '</td><td>' + sebab(x) + '</td></tr>').join('') + '</tbody></table></div></details>' : '<p class="lemah">Tiada pengecualian disenaraikan bagi hari sesi dalam tempoh dipaparkan.</p>';
+  if (semak.length) h += '<details class="sem"><summary>Peperiksaan yang perlu disahkan skop (' + semak.length + ')</summary><p class="lemah">Tajuk peperiksaan ini tidak menyatakan tingkatan dengan jelas. Laporan tidak dikecualikan secara automatik; rujuk penyelaras.</p><ul>' + semak.map(x => '<li>' + esc(tkh(x.t)) + ' &middot; ' + esc(x.sebab) + '</li>').join('') + '</ul></details>';
+  return h + '</div>';
+}
 async function muatH() { S.h = (await panggil('harian')).harian; if (!S.h.murid) throw new Error(MSG_PELAYAN); return S.h; }
 async function lukisHarian(paksa) {
   if (paksa || !S.h) {
@@ -688,6 +704,7 @@ async function lukisHarian(paksa) {
      <p>Laporan yang diisi selepas ${esc(k.tenggang)} hari sesi ditanda lewat. Guru boleh mengisi sehingga 31 hari ke belakang.</p>
      <p>Tekan Laporan yang dihantar untuk melihat laporan yang sudah diisi dan memuat turun PDF.</p>`);
   h += `<div class="alat"><span class="sp"></span><button class="btn s" type="button" data-x="hSenarai">Laporan yang dihantar</button></div>`;
+  h += htmlPengecualian(H.pengecualian, H.hariIni, H.takwimSah);
   if (!k.mula) {
     h += `<div class="msg amb">Laporan harian belum bermula. ${H.urus ? 'Tetapkan tarikh mula dalam tab Tetapan. Tiada tugasan atau peringatan dihantar sebelum itu.' : 'Penyelaras belum menetapkan tarikh mula.'}</div>`;
     return void ($('#view').innerHTML = h);
