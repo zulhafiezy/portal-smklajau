@@ -84,7 +84,7 @@ function bacaHash() {
   return o;
 }
 function tulisHash() {
-  const h = 't=' + S.tab + (S.sesi && (S.tab === 'kelas' || (S.tab === 'pantau' && S.pv === 'laporan')) ? '&s=' + encodeURIComponent(S.sesi) : '')
+  const h = 't=' + S.tab + (S.sesi && (S.tab === 'kelas' || (S.tab === 'pantau' && (S.pv === 'laporan' || S.pv === 'analisis'))) ? '&s=' + encodeURIComponent(S.sesi) : '')
     + (S.tab === 'kelas' && S.kelas ? '&k=' + encodeURIComponent(S.kelas) : '') + (S.tab === 'pantau' ? '&v=' + S.pv : '') + (S.tab === 'harian' && S.hv ? '&v=' + S.hv : '') + (S.tab === 'kelas' && !S.kelas && S.kv ? '&v=' + S.kv : '');
   try { history.replaceState(null, '', '#' + h); } catch (e) {}
 }
@@ -98,6 +98,7 @@ function bolehTab(t) {
 function terima(r) {
   if (!r.harian) throw new Error(MSG_PELAYAN);
   S.mula = r;
+  if(!bolehTab(S.tab)){S.tab='harian';S.pv='laksana';S.kv='';S.hF=null;V4.raw=null;V4.model=null;V4.confirm='';}
   if (!K().sesi.some(s => s.id === S.sesi)) S.sesi = (K().sesi.find(s => s.status === 'buka') || K().sesi[0]).id;
   $$('#tabs [data-tab]').forEach(b => { b.hidden = !bolehTab(b.dataset.tab); });
   $('#hNama').textContent = r.saya.nama + (r.saya.urus ? ' · penyelaras' : '');
@@ -125,7 +126,7 @@ async function mula() {
     terima(await Pantas.mula('karakter', () => panggil('mula'), j => { if (Pantas.sibuk(typeof adaUbah === 'function' ? adaUbah : null)) return; terima(j); lukis(); }));
     S.tab = 'harian';
     if (x.t && bolehTab(x.t)) S.tab = x.t;
-    if (S.tab === 'pantau') S.pv = x.v === 'senarai' ? 'senarai' : 'laksana';
+    if (S.tab === 'pantau') S.pv = ['senarai','analisis'].includes(x.v) ? x.v : 'laksana';
     if (S.tab === 'kelas' && x.v === 'taburan' && S.mula.saya.urus && !h.k) S.kv = 'taburan';
     if (S.tab === 'harian' && x.v === 'senarai') { if (S.mula.saya.urus) { S.tab = 'pantau'; S.pv = 'senarai'; } else S.hv = 'senarai'; }
     if (h.k && S.tab === 'kelas') S.kelas = h.k;
@@ -144,7 +145,7 @@ function bolehTinggal() {
 }
 function pergiTab(t) {
   if (t === S.tab || !bolehTinggal()) return;
-  S.tab = t; S.hF = null; S.gSel = null; S.hv = ''; S.kv = '';
+  S.tab = t; S.hF = null; S.gSel = null; S.hv = ''; S.kv = ''; V4.serial++; V4.model=null; V4.raw=null;
   lukis(); window.scrollTo(0, 0);
 }
 function lukis() {
@@ -432,10 +433,11 @@ async function slipPdf(btn, hanya) {
 /* ---------- Pantau (penyelaras) ---------- */
 function htmlPNav() {
   const b = (v, t) => `<button type="button" data-x="pView" data-v="${v}" aria-pressed="${S.pv === v}">${t}</button>`;
-  return `<div class="seg" role="group" aria-label="Paparan pantau">${b('laksana', 'Jadual bulanan')}${b('senarai', 'Senarai laporan')}</div>`;
+  return `<div class="seg" role="group" aria-label="Paparan pantau">${b('laksana', 'Jadual bulanan')}${b('senarai', 'Senarai laporan')}${b('analisis', 'Prestasi & analisis')}</div>`;
 }
 function lukisPantau(paksa) {
   if (S.hF) return lukisBorangH();
+  if (S.pv === 'analisis') return lukisV4(paksa);
   if (S.pv === 'senarai') return lukisSenarai(paksa);
   return lukisGridH(paksa);
 }
@@ -443,14 +445,15 @@ async function lukisTaburan(paksa) {
   const kep = `<div class="alat"><button class="btn s" type="button" data-x="kTutup">&lsaquo; Semua kelas</button></div>`;
   if (paksa || !S.rk || S.rk.sesi.id !== S.sesi) {
     $('#view').innerHTML = kep + '<div class="muat"><span class="spin"></span>Memuatkan taburan...</div>';
-    try { S.rk = await panggil('ringkasan', { sesi: S.sesi }); }
-    catch (e) { $('#view').innerHTML = kep + `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="muatRk">Cuba lagi</button>`; return; }
+    try { const sesi=S.sesi,R=await panggil('ringkasan',{sesi});if(S.tab!=='kelas'||S.kv!=='taburan'||S.sesi!==sesi)return;S.rk=R; }
+    catch (e) { if(S.tab!=='kelas'||S.kv!=='taburan')return; $('#view').innerHTML = kep + `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="muatRk">Cuba lagi</button>`; return; }
   }
   const R = S.rk, sk = K().skala, nv = semuaNilai();
-  let h = kep + htmlIntro('Taburan tahap', `${esc(R.sesi.nama)}: bilangan murid pada setiap tahap bagi setiap nilai.`, '<p>Taburan dikira daripada tahap yang dipakai dalam slip: tahap yang ditetapkan guru kelas, jika tiada, tahap daripada skor harian.</p>', true);
+  let h = kep + htmlIntro('Taburan tahap', `${esc(R.sesi.nama)}: bilangan murid pada setiap tahap bagi setiap nilai.`, '<p>Taburan dikira daripada tahap yang dipakai dalam slip: tahap yang ditetapkan guru kelas, jika tiada, tahap daripada skor harian.</p><p>PDF analisis menggunakan sesi dan tapisan yang dipilih, dengan data terkini daripada portal. Bilangan belum dinilai tidak dianggap tahap rendah.</p>', true);
   h += htmlSesi();
+  h += '<div class="alat"><button class="btn b" type="button" data-x="keV4">Prestasi &amp; analisis V4</button></div>';
   const tk = [...new Set(R.kelas.map(k => k.t))].sort((a, b) => a - b);
-  h += `<div class="alat"><select id="rkF" aria-label="Tapis"><option value="">Semua kelas</option>${tk.map(t => `<option value="t${t}"${S.rkF === 't' + t ? ' selected' : ''}>${namaT(t)}</option>`).join('')}${R.kelas.map(k => `<option value="k${esc(k.k)}"${S.rkF === 'k' + k.k ? ' selected' : ''}>${esc(k.k)}</option>`).join('')}</select><span class="aksi"><button class="btn" type="button" data-x="muatRk">Muat semula</button>${htmlMenu('Muat turun', '<button type="button" data-x="csvRk">CSV (Excel)</button>')}</span></div>`;
+  h += `<div class="alat"><select id="rkF" aria-label="Tapis"><option value="">Semua kelas</option>${tk.map(t => `<option value="t${t}"${S.rkF === 't' + t ? ' selected' : ''}>${namaT(t)}</option>`).join('')}${R.kelas.map(k => `<option value="k${esc(k.k)}"${S.rkF === 'k' + k.k ? ' selected' : ''}>${esc(k.k)}</option>`).join('')}</select><span class="aksi"><button class="btn" type="button" data-x="muatRk">Muat semula</button>${htmlMenu('Muat turun', '<button type="button" data-x="pdfAnalisis">PDF analisis keseluruhan</button><button type="button" data-x="csvRk">CSV (Excel)</button>')}</span></div>`;
   const pilihK = R.kelas.filter(k => !S.rkF || (S.rkF[0] === 't' ? 't' + k.t === S.rkF : 'k' + k.k === S.rkF));
   h += `<div class="tbw"><table><thead><tr><th class="nm">Nilai</th>${sk.map((x, i) => `<th class="c" title="${esc(x)}">${i + 1}</th>`).join('')}<th class="c">Dinilai</th><th class="c">Tahap ${sk.length - 1}-${sk.length}</th></tr></thead><tbody>`;
   nv.forEach(v => {
@@ -462,6 +465,396 @@ async function lukisTaburan(paksa) {
   h += `</tbody></table></div><p class="lemah" style="margin-top:8px">Skala: ${sk.map((x, i) => (i + 1) + ' ' + esc(x)).join(', ')}.</p>`;
   $('#view').innerHTML = h;
 }
+// PDF analisis menggunakan ringkasan agregat yang sedia ada; tiada nama/rekod individu.
+function pilihKelasAnalisis(R, tapis) {
+  return R.kelas.filter(k => !tapis || (tapis[0] === 't' ? 't' + k.t === tapis : 'k' + k.k === tapis));
+}
+const peratusAnalisis = (n,d) => d ? Math.round(n*100/d)+'%' : '—';
+function dataAnalisis(R, sk, nv, tapis) {
+  if (!R || !R.sesi || !Array.isArray(R.kelas) || !Array.isArray(sk) || sk.length<2 || !nv.length) throw new Error('Data analisis belum lengkap. Muat semula taburan tahap.');
+  const L=pilihKelasAnalisis(R,tapis);
+  if (!L.length) throw new Error('Tiada kelas bagi pilihan ini. Semak semula tapisan.');
+  const angka = x => Number.isSafeInteger(x) && x>=0;
+  const atasMula = Math.max(0, sk.length===2 ? 1 : sk.length-2);
+  const atasLabel = sk.length===2 ? 'Tahap 2' : 'Tahap '+(atasMula+1)+'–'+sk.length;
+  const nilai = nv.map(v => ({id:v.id,nama:v.nama,teras:v.teras,a:new Array(sk.length).fill(0)}));
+  let bil=0,siap=0,separuh=0,dinilai=0,atas=0;
+  const kelas = L.map(k => {
+    if (![k.bil,k.siap,k.separuh].every(angka) || k.siap+k.separuh>k.bil) throw new Error('Jumlah murid tidak sepadan. Muat semula taburan tahap.');
+    if (!k.taburan || typeof k.taburan !== 'object' || Object.keys(k.taburan).some(id=>!nv.some(v=>v.id===id))) throw new Error('Konfigurasi nilai telah berubah. Muat semula modul.');
+    let d=0,h=0;
+    nilai.forEach(v => {
+      const a=k.taburan[v.id] || new Array(sk.length).fill(0);
+      if (!Array.isArray(a) || a.length!==sk.length || !a.every(angka) || a.reduce((x,y)=>x+y,0)>k.bil) throw new Error('Skala atau nilai penilaian telah berubah. Muat semula modul sebelum menjana PDF.');
+      a.forEach((c,i)=>{v.a[i]+=c;d+=c;if(i>=atasMula)h+=c;});
+    });
+    bil+=k.bil;siap+=k.siap;separuh+=k.separuh;dinilai+=d;atas+=h;
+    return {k:k.k,t:k.t,bil:k.bil,siap:k.siap,separuh:k.separuh,baki:k.bil-k.siap-k.separuh,dinilai:d,atas:h,maks:k.bil*nv.length};
+  });
+  nilai.forEach(v=>{v.dinilai=v.a.reduce((x,y)=>x+y,0);v.belum=bil-v.dinilai;v.atas=v.a.slice(atasMula).reduce((x,y)=>x+y,0);});
+  const skop = !tapis ? 'Semua kelas terlibat' : tapis[0]==='t' ? namaT(L[0].t) : L[0].k;
+  return {sesi:R.sesi.nama,status:({buka:'Sesi dibuka',belum:'Sesi belum dibuka',tutup:'Sesi ditutup'})[R.sesi.status] || 'Status sesi belum disahkan',skop,sk:sk.slice(),nilai,kelas,bil,siap,separuh,baki:bil-siap-separuh,dinilai,atas,maks:bil*nv.length,atasLabel};
+}
+function masaAnalisis(now = new Date()) {
+  return new Intl.DateTimeFormat('ms-MY',{timeZone:'Asia/Kuala_Lumpur',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(now)+' MYT';
+}
+function halamanAnalisis(A) {
+  const pages=[];
+  const had=A.nilai.some(v=>String(v.nama).length>42||String(v.teras).length>30)?11:14;
+  for(let i=0;i<A.nilai.length;i+=had) pages.push({jenis:'nilai',rows:A.nilai.slice(i,i+had)});
+  for(let i=0;i<A.kelas.length;i+=12) pages.push({jenis:'kelas',rows:A.kelas.slice(i,i+12)});
+  return pages;
+}
+function htmlPdfAnalisis(A, page, no, bil, logo, masa) {
+  const labelAtas=esc(A.atasLabel), n=A.sk.length;
+  const pan = (v,l,s) => `<div><b>${esc(v)}</b><span>${esc(l)}</span><small>${esc(s)}</small></div>`;
+  const kep=`<div class="ph"><img src="${esc(logo)}" alt=""><div><div class="s-sek">${SEKOLAH}</div><h1>ANALISIS PEMBENTUKAN KARAKTER</h1><p class="sb">${esc(A.sesi)} &middot; ${esc(A.skop)} &middot; ${A.kelas.length} kelas &middot; ${esc(A.status)}</p></div></div>`;
+  const metrics=`<div class="an-metrik">${pan(A.bil,'Jumlah murid',A.kelas.length+' kelas')}${pan(A.siap,'Laporan lengkap',peratusAnalisis(A.siap,A.bil)+' murid')}${pan(A.bil-A.siap,'Laporan belum lengkap',A.separuh+' separuh · '+A.baki+' belum mula')}${pan(peratusAnalisis(A.dinilai,A.maks),'Liputan penilaian',A.dinilai+' / '+A.maks+' nilai-murid')}</div>`;
+  let body='';
+  if(page.jenis==='nilai'){
+    body=`<h2>Taburan tahap mengikut nilai</h2><table class="an-v"><colgroup><col style="width:15%"><col style="width:26%"><col span="${n}" style="width:${30/n}%"><col style="width:9%"><col style="width:10%"><col style="width:10%"></colgroup><thead><tr><th>Teras</th><th>Nilai</th>${A.sk.map((_,i)=>`<th>T${i+1}</th>`).join('')}<th>Dinilai</th><th>Belum dinilai</th><th>${labelAtas}</th></tr></thead><tbody>${page.rows.map(v=>`<tr><td>${esc(v.teras)}</td><td><b>${esc(v.nama)}</b></td>${v.a.map(c=>`<td>${c}</td>`).join('')}<td>${v.dinilai}</td><td class="an-miss">${v.belum}</td><td class="an-high">${esc(peratusAnalisis(v.atas,v.dinilai))}</td></tr>`).join('')}</tbody></table><p class="an-nota"><b>Skala:</b> ${A.sk.map((v,i)=>'T'+(i+1)+' '+esc(v)).join(' &middot; ')}</p><p class="an-nota">Peratus ${labelAtas} dikira daripada murid yang dinilai bagi nilai berkenaan sahaja. Belum dinilai tidak dianggap tahap rendah.</p>`;
+  } else {
+    body=`<h2>Kemajuan laporan mengikut kelas</h2><table class="an-k"><colgroup><col style="width:23%"><col span="4" style="width:9%"><col style="width:11%"><col style="width:16%"><col style="width:14%"></colgroup><thead><tr><th>Kelas</th><th>Murid</th><th>Lengkap</th><th>Separuh</th><th>Belum mula</th><th>% lengkap</th><th>Liputan nilai</th><th>${labelAtas}</th></tr></thead><tbody>${page.rows.map(k=>`<tr><td><b>${esc(k.k)}</b></td><td>${k.bil}</td><td>${k.siap}</td><td>${k.separuh}</td><td>${k.baki}</td><td class="an-high">${esc(peratusAnalisis(k.siap,k.bil))}</td><td>${esc(peratusAnalisis(k.dinilai,k.maks))} <small>(${k.dinilai}/${k.maks})</small></td><td class="an-high">${esc(peratusAnalisis(k.atas,k.dinilai))}</td></tr>`).join('')}</tbody></table><p class="an-nota">Laporan lengkap bermaksud semua nilai mempunyai tahap dan ulasan guru kelas tersedia. Liputan nilai merupakan bilangan pasangan nilai-murid yang dinilai berbanding jumlah pasangan yang dijangka; bukan peratus murid lengkap. ${labelAtas} ialah peratus daripada nilai-murid yang dinilai, bukan peratus murid.</p>`;
+  }
+  return `<div class="slipL krAnalisis">${kep}${metrics}${body}<div class="an-kaki"><span>Data ringkasan pada ${esc(masa)} &middot; Untuk kegunaan penyelaras dan pentadbir. Tiada markah atau gred individu.</span><b>${no} / ${bil}</b></div></div>`;
+}
+async function pdfAnalisis(btn) {
+  if (pdfSibuk || !S.mula || !S.mula.saya.urus || S.tab!=='kelas' || S.kv!=='taburan') return;
+  const sesi=S.sesi,tapis=S.rkF,sk=K().skala.slice(),nv=semuaNilai().map(v=>({id:v.id,nama:v.nama,teras:v.teras}));
+  pdfSibuk=true;sibuk(btn,true);
+  const t0=toast('Menyemak data terkini dan menyediakan PDF...'),root=$('#pdfStage');
+  try {
+    // Ringkasan read-only yang baharu untuk sesi/tapisan yang dipilih ketika butang ditekan.
+    const R=await panggilAsal('ringkasan',{sesi});
+    if (!S.mula?.saya.urus || S.sesi!==sesi || S.rkF!==tapis || S.tab!=='kelas' || S.kv!=='taburan') throw new Error('Pilihan laporan berubah. Pilih sesi dan tapisan semula.');
+    if (JSON.stringify(K().skala)!==JSON.stringify(sk) || JSON.stringify(semuaNilai().map(v=>({id:v.id,nama:v.nama,teras:v.teras})))!==JSON.stringify(nv)) throw new Error('Konfigurasi penilaian berubah. Muat semula modul.');
+    if (!R.sesi || R.sesi.id!==sesi) throw new Error('Sesi laporan tidak sepadan. Muat semula taburan tahap.');
+    const A=dataAnalisis(R,sk,nv,tapis),masa=masaAnalisis(),pages=halamanAnalisis(A);
+    await sediaPdf();const logo=await logoData();
+    try { if(document.fonts && document.fonts.ready) await document.fonts.ready; } catch(e) {}
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
+    for(let i=0;i<pages.length;i++){
+      if(t0)t0.textContent='Menjana analisis '+(i+1)+' / '+pages.length+'...';
+      await halamanPdf(pdf,root,htmlPdfAnalisis(A,pages[i],i+1,pages.length,logo||LOGO,masa),true,i===0,logo);
+    }
+    pdf.save(failNama('Analisis_karakter_'+A.sesi+'_'+A.skop)+'.pdf');
+    toast('PDF analisis dimuat turun ('+pages.length+' muka surat).');
+  } catch(e) {toast('PDF analisis tidak dijana: '+(e.message||'Semak sambungan dan cuba lagi.'),'no');}
+  finally {if(t0)t0.remove();root.className='';root.innerHTML='';pdfSibuk=false;sibuk(btn,false);}
+}
+
+/* ---------- Analisis prestasi V4: agregat slip, bukan skor harian mentah ---------- */
+const v4Sum = a => a.reduce((s,n)=>s+n,0);
+const v4Mean = a => a.length && a.every(Number.isFinite) ? v4Sum(a)/a.length : null;
+const v4Round = n => Number.isFinite(n) ? Math.round((n+Number.EPSILON)*10)/10 : null;
+const v4Num = n => Number.isFinite(n) ? v4Round(n).toFixed(1) : '—';
+const v4Pct = (a,b) => b>0 ? v4Num(a*100/b)+'%' : '—';
+const v4Delta = n => Number.isFinite(n) ? (v4Round(n)>0?'+':'')+v4Num(n) : '—';
+const v4Key = c=>JSON.stringify([String(c.t),String(c.k)]);
+const v4Slice = (a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,(i+1)*n));
+function v4Config(K0) {
+  if(!Array.isArray(K0.skala)||K0.skala.length<2||K0.skala.length>6||K0.skala.some(x=>typeof x!=='string'||!x.trim())||!Array.isArray(K0.teras)||!K0.teras.length) throw Error('Tetapan teras dan skala belum lengkap.');
+  const sk=K0.skala.slice(), ids=new Set(), tids=new Set(), ts=K0.teras.map(t=>{
+    if(!t.id||tids.has(t.id)||!t.nama||!Array.isArray(t.nilai)||!t.nilai.length) throw Error('Tetapan teras belum lengkap atau bertindih.');
+    tids.add(t.id);
+    return {id:String(t.id),nama:String(t.nama),nilai:t.nilai.map(v=>{
+      if(!v.id||ids.has(v.id)||!v.nama)throw Error('Tetapan nilai belum lengkap atau bertindih.');
+      ids.add(v.id);return {id:String(v.id),nama:String(v.nama),teras:String(t.nama),tid:String(t.id)};
+    })};
+  });
+  return {sk,ts,nv:ts.flatMap(t=>t.nilai),sig:JSON.stringify([sk,ts])};
+}
+function v4Prior(sesi,L){
+  const cur=L.find(s=>s.id===sesi),date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s);
+  if(!cur||cur.status==='belum'||!date(cur.buka))return null;
+  // Only an earlier closed period with a real preceding date. No future or overlapping periods.
+  const prev=L.filter(s=>s.id!==sesi&&s.status==='tutup'&&date(s.buka)&&date(s.tutup)&&s.buka<=s.tutup&&s.tutup<cur.buka).sort((a,b)=>b.tutup.localeCompare(a.tutup));
+  return prev[0] && (!prev[1]||prev[0].tutup!==prev[1].tutup) ? prev[0] : null;
+}
+function v4Model(R,C,tapis){
+  if(!R||!R.sesi||!R.sesi.id||!Array.isArray(R.kelas))throw Error('Ringkasan sesi tidak sah.');
+  if(!['buka','tutup','belum'].includes(R.sesi.status))throw Error('Status sesi tidak dapat disahkan.');
+  const keys=new Set();for(const k of R.kelas){const key=v4Key(k);if(keys.has(key)||!k.k)throw Error('Kelas dalam ringkasan tidak sepadan.');keys.add(key);}
+  // Do not interpret auto-derived data for a period that has not started.
+  if(R.sesi.status==='belum')return {belum:true,sesi:R.sesi,C,all:R.kelas};
+  const A=dataAnalisis(R,C.sk,C.nv,tapis), L=pilihKelasAnalisis(R,tapis);
+  const profile=(rows)=>{
+    const bil=v4Sum(rows.map(k=>k.bil)), V=C.nv.map(v=>{
+      const a=C.sk.map((_,i)=>v4Sum(rows.map(k=>k.taburan[v.id]?.[i]||0)));
+      const n=v4Sum(a),score=n?v4Sum(a.map((x,i)=>x*i))*100/(n*(C.sk.length-1)):null;
+      return {...v,a,n,maks:bil,score,cover:bil?n/bil:null};
+    });
+    const T=C.ts.map(t=>{
+      const vals=V.filter(v=>v.tid===t.id), a=C.sk.map((_,i)=>v4Sum(vals.map(v=>v.a[i]))),n=v4Sum(a),maks=bil*vals.length;
+      return {id:t.id,nama:t.nama,vals,a,n,maks,score:v4Mean(vals.map(v=>v.score)),cover:maks?n/maks:null,observed:vals.filter(v=>v.n>0).length,ok:bil>0&&vals.every(v=>v.cover>=.8)};
+    });
+    const n=v4Sum(V.map(v=>v.n)),maks=bil*V.length,cover=maks?n/maks:null;
+    const score=v4Mean(T.map(t=>t.score));
+    const eligible=Number.isFinite(score)&&cover>=.9&&T.every(t=>t.ok);
+    return {bil,V,T,n,maks,cover,score,eligible};
+  };
+  const school=profile(L), classes=L.map(k=>({...profile([k]),k:k.k,t:k.t,key:v4Key(k)}));
+  const ranked=classes.filter(c=>c.eligible).sort((a,b)=>v4Round(b.score)-v4Round(a.score)||susunK(a.k,b.k));
+  ranked.forEach((c,i)=>{c.rank=i&&v4Round(c.score)===v4Round(ranked[i-1].score)?ranked[i-1].rank:i+1;});
+  const unranked=classes.filter(c=>!c.eligible).sort((a,b)=>susunK(a.k,b.k));
+  return {belum:false,sesi:R.sesi,C,A,school,classes,ranked,unranked,all:R.kelas,skop:A.skop,ranking:ranked.length>=2};
+}
+function v4Compare(now,prior,confirmed){
+  if(!confirmed||!prior||now.belum||prior.belum||now.C.sig!==prior.C.sig)return {prior:null,note:'Perbandingan tidak ditunjukkan: teras, nilai dan skala bagi kedua-dua sesi perlu disahkan sama.'};
+  if(prior.sesi.status!=='tutup'||!v4Prior(now.sesi.id,[now.sesi,prior.sesi]))return {prior:null,note:'Tiada sesi terdahulu yang ditutup sebelum sesi ini bermula.'};
+  // Composition changes cannot be interpreted as improvement. Require same selected class keys and numbers,
+  // but even identical counts do not prove matched individuals.
+  const same=now.classes.length===prior.classes.length&&now.classes.every(c=>prior.classes.some(p=>p.key===c.key&&p.bil===c.bil));
+  if(!same)return {prior:null,note:'Perbandingan tidak dibuat: kelas atau bilangan murid dalam skop berubah antara sesi.'};
+  if(!now.school.n||!prior.school.n)return {prior:null,note:'Belum cukup data daripada kedua-dua sesi untuk perbandingan.'};
+  return {prior,note:'Perbandingan agregat sesi: penyelaras mengesahkan tetapan teras, nilai dan skala sama. Bukan perubahan individu atau bukti sebab-akibat.'};
+}
+function v4Before(M,item,type,P){
+  if(!P)return null;
+  const row=(type==='T'?P.school.T:P.school.V).find(x=>x.id===item.id);
+  const ok=x=>type==='T'?x.ok:x.cover>=.8;
+  return row&&ok(item)&&ok(row)&&Number.isFinite(item.score)&&Number.isFinite(row.score)?row.score:null;
+}
+function v4Overall(M,P){
+  if(!P||!M.school.T.every(t=>t.ok)||!P.school.T.every(t=>t.ok)||!Number.isFinite(M.school.score)||!Number.isFinite(P.school.score))return null;
+  return M.school.score-P.school.score;
+}
+function v4Extremes(L,score=x=>x.score){
+  const a=L.filter(x=>Number.isFinite(score(x))).sort((a,b)=>v4Round(score(b))-v4Round(score(a)));
+  if(a.length<2||v4Round(score(a[0]))===v4Round(score(a[a.length-1])))return {best:[],low:[]};
+  return {best:a.filter(x=>v4Round(score(x))===v4Round(score(a[0]))),low:a.filter(x=>v4Round(score(x))===v4Round(score(a[a.length-1])))};
+}
+const v4Joined = a=>a.slice(0,4).map(x=>esc(x.nama||x.k)).join(', ')+(a.length>4?' dan '+(a.length-4)+' lagi':'');
+function v4Meaning(M,P){
+  const strong=v4Extremes(M.school.T.filter(t=>t.ok));
+  const eligible=M.school.T.filter(t=>t.ok);
+  const gains=M.school.T.map(t=>({...t,delta:Number.isFinite(v4Before(M,t,'T',P))?t.score-v4Before(M,t,'T',P):null})).filter(t=>Number.isFinite(t.delta));
+  const bestGain=gains.length?Math.max(...gains.map(x=>v4Round(x.delta))):null;
+  const greatest=gains.filter(t=>v4Round(t.delta)===bestGain);
+  const incomplete=M.school.T.filter(t=>!t.ok), observations=M.school.T.filter(t=>t.observed>0).length;
+  const b=strong.best.length? v4Joined(strong.best)+' · '+v4Num(strong.best[0].score)+'/100':'Belum cukup perbandingan';
+  const l=strong.low.length? v4Joined(strong.low)+' · '+v4Num(strong.low[0].score)+'/100':'Belum cukup perbandingan';
+  const gain=greatest.length&&bestGain>0 ?v4Joined(greatest)+' · '+v4Delta(bestGain)+' mata':greatest.length&&bestGain<0?'Semua teras yang boleh dibandingkan menurun.':greatest.length?'Tiada peningkatan positif yang dapat ditunjukkan.':'Tiada perbandingan sah';
+  const lead=strong.best.length
+    ? (incomplete.length?'Antara teras dengan data memadai, ':'')+'teras '+v4Joined(strong.best)+' mencatat skor tertinggi. '+v4Joined(strong.low)+' terendah dalam kumpulan yang sama.'
+    : 'Teras belum boleh dibezakan dengan yakin berdasarkan data tersedia.';
+  return {b,l,gain,lead,observations,incomplete,eligible};
+}
+const v4LevelColors=['#c9d8eb','#e5b477','#86c5b5','#13877e','#3566a6','#21409a'];
+function v4LevelColor(i,n){return n===4?['#c9d8eb','#e5b477','#79bfb0','#13877e'][i]:v4LevelColors[Math.round(i*5/(n-1))]||'#21409a';}
+function v4PctCss(x){return Number.isFinite(x)?Math.min(100,Math.max(0,x)).toFixed(3)+'%':'0%';}
+function v4Tile(v,l,s){return '<div class="v4-metric"><span>'+esc(l)+'</span><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>';}
+function v4Hint(title,body,warning=false){return '<div class="v4-hint'+(warning?' warning':'')+'"><b>'+title+'</b><p>'+body+'</p></div>';}
+function v4Legend(P){return '<div class="v4-legend">'+(P?'<span><i class="v4-mid"></i>'+esc(P.sesi.nama)+'</span>':'')+'<span><i class="v4-end"></i>Sesi dipilih</span></div>';}
+function v4Metrics(M,P){
+  const d=v4Overall(M,P);
+  return '<div class="v4-metrics">'+v4Tile(v4Num(M.school.score)+(Number.isFinite(M.school.score)?'/100':''),'Indeks 4 teras'.replace('4',String(M.C.ts.length)),'Purata teras sama berat')+
+  v4Tile(v4Delta(d),'Perubahan mata',Number.isFinite(d)?'Sesi terdahulu: '+v4Num(P.school.score):'Belum boleh dibandingkan')+
+  v4Tile(v4Pct(M.school.n,M.school.maks),'Liputan penilaian',M.school.n+' / '+M.school.maks+' rekod nilai-murid')+
+  v4Tile(M.ranked.length+'/'+M.classes.length,'Kelas cukup data',M.ranking?'Layak ranking':'Ranking belum tersedia')+'</div>';
+}
+function v4Notice(M,P,note){
+  const m=v4Meaning(M,P);
+  return '<div class="v4-status'+(M.school.eligible?'':' warning')+'"><b>'+(M.school.eligible?'Data melepasi ambang cadangan.':'Keputusan sementara / data belum mencukupi.')+'</b> '+m.observations+'/'+M.C.ts.length+' teras ada pemerhatian. '+M.unranked.length+' kelas belum cukup data untuk ranking. '+esc(note||'')+'</div>';
+}
+function v4CoreChart(M,P,rows,interactive=false){
+  if(!rows.length)return '<p>Tiada teras ditetapkan.</p>';
+  return v4Legend(P)+'<div class="v4-plot v4-core-plot"><div class="v4-y">'+[100,75,50,25,0].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="v4-columns">'+rows.map((t)=>{
+    const before=v4Before(M,t,'T',P), now=t.score;
+    const pairs=(P?[{n:before,c:'mid'}]:[]).concat([{n:now,c:'end'}]);
+    const btn=interactive?'<button class="v4-core-select" type="button" data-x="v4Teras" data-v="'+esc(t.id)+'" aria-label="Lihat nilai '+esc(t.nama)+', indeks '+v4Num(t.score)+', liputan '+v4Pct(t.n,t.maks)+'"></button>':'';
+    return '<div class="v4-col"><div class="v4-barfield">'+pairs.map(o=>'<div class="v4-barwrap">'+(Number.isFinite(o.n)?'<div class="v4-vbar '+o.c+'" style="height:'+v4PctCss(o.n)+'"><b>'+v4Num(o.n)+'</b></div>':'<div class="v4-barna">—</div>')+'</div>').join('')+'</div><div class="v4-x"><b>'+esc(t.nama)+'</b><small>'+v4Pct(t.n,t.maks)+' dinilai'+(!t.ok?' *':'')+'</small>'+(P?'<em>'+v4Delta(Number.isFinite(before)&&Number.isFinite(now)?now-before:null)+' mata</em>':'')+'</div>'+btn+'</div>';
+  }).join('')+'</div></div>';
+}
+function v4Radar(M,P){
+  const T=M.school.T,N=T.length;
+  if(N!==4||!T.every(t=>Number.isFinite(t.score)&&t.ok))return '<p class="v4-sub">Profil radar hanya dipaparkan apabila empat teras mempunyai data mencukupi.</p>';
+  const center=140,r=74,pt=(v,i)=>[center+r*v/100*Math.cos(i*Math.PI/2-Math.PI/2),116+r*v/100*Math.sin(i*Math.PI/2-Math.PI/2)],poly=a=>a.map((v,i)=>pt(v,i).map(x=>x.toFixed(1)).join(',')).join(' ');
+  const B=T.map(t=>v4Before(M,t,'T',P)),labels=T.map((t,i)=>{const p=pt(115,i);const chunks=t.nama.split(' ');let lines=chunks.length>1?[chunks.slice(0,-1).join(' '),chunks[chunks.length-1]]:[t.nama];return '<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-((lines.length-1)*5)).toFixed(1)+'" font-size="9" text-anchor="middle" fill="currentColor">'+lines.map((s,j)=>'<tspan x="'+p[0].toFixed(1)+'" dy="'+(j?11:0)+'">'+esc(s)+'</tspan>').join('')+'</text>';});
+  return '<svg class="v4-radar" viewBox="0 0 280 235" role="img" aria-label="Profil empat teras, skala 0 hingga 100">'+[25,50,75,100].map(v=>'<polygon points="'+poly(Array(N).fill(v))+'" fill="none" stroke="#a6b7cc" stroke-opacity=".65"/>').join('')+(B.every(Number.isFinite)?'<polygon points="'+poly(B)+'" fill="#9db8e7" fill-opacity=".19" stroke="#91aadc" stroke-width="2"/>':'')+'<polygon points="'+poly(T.map(t=>t.score))+'" fill="#13877e" fill-opacity=".17" stroke="#13877e" stroke-width="2.5"/>'+labels.join('')+'</svg>'+v4Legend(B.every(Number.isFinite)?P:null);
+}
+function v4RankChart(M,rows){
+  if(!M.ranking)return '<div class="v4-empty">Sekurang-kurangnya dua kelas dengan data mencukupi diperlukan untuk ranking.</div>';
+  return '<div class="v4-ranking">'+rows.map(c=>'<div class="v4-rankrow"><b>#'+c.rank+' '+esc(c.k)+'</b><div class="v4-ranktrack"><i style="width:'+v4PctCss(c.score)+'"></i><span style="left:'+v4PctCss(c.score)+'"></span></div><strong>'+v4Num(c.score)+'</strong></div>').join('')+'<div class="v4-axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>';
+}
+function v4HeatStyle(x,ok){return !ok?' v4-incomplete':!Number.isFinite(x)?' v4-incomplete':x>=80?' v4-high':x>=65?' v4-med':' v4-low';}
+function v4Heat(M,rows,items,type){
+  return '<div class="v4-table v4-heat"><table style="min-width:'+ (type==='V'?Math.max(360,rows.length*71+140):Math.max(340,items.length*65+80))+'px"><thead><tr><th>'+(type==='T'?'Kelas':'Teras / nilai')+'</th>'+(type==='T'?items.map(t=>'<th>'+esc(t.nama)+'</th>').join(''):rows.map(c=>'<th>'+esc(c.k)+'<small>'+v4Pct(c.n,c.maks)+(c.eligible?'':'*')+'</small></th>').join(''))+'</tr></thead><tbody>'+
+  (type==='T'? rows.map(c=>'<tr><th>'+esc(c.k)+'</th>'+items.map(t=>{const x=c.T.find(y=>y.id===t.id);return '<td class="'+v4HeatStyle(x.score,c.eligible&&x.ok)+'">'+v4Num(x.score)+(!c.eligible||!x.ok?'*':'')+'</td>';}).join('')+'</tr>').join(''):
+    items.map(v=>'<tr><th><small>'+esc(v.teras)+'</small>'+esc(v.nama)+'</th>'+rows.map(c=>{const x=c.V.find(y=>y.id===v.id);return '<td class="'+v4HeatStyle(x.score,c.eligible&&x.cover>=.8)+'">'+v4Num(x.score)+(!c.eligible||!(x.cover>=.8)?'*':'')+'</td>';}).join('')+'</tr>').join(''))+
+  '</tbody></table></div><p class="v4-sub">* Data belum mencukupi; skor yang ada sementara, bukan sifar. Warna: 80–100 · 65–79.9 · bawah 65 (panduan visual, bukan gred).</p>';
+}
+function v4Values(M,P,vals){
+  return v4Legend(P)+'<div class="v4-values">'+vals.map(v=>{
+    const prev=v4Before(M,v,'V',P),n=v.score,delta=Number.isFinite(prev)&&Number.isFinite(n)?n-prev:null;
+    const a=Number.isFinite(prev)&&Number.isFinite(n)?Math.min(prev,n):0,w=Number.isFinite(delta)?Math.abs(delta):0;
+    return '<div class="v4-valrow"><div class="v4-vname"><small>'+esc(v.teras)+'</small><b>'+esc(v.nama)+'</b><small>'+v4Pct(v.n,v.maks)+' dinilai'+(v.cover>=.8?'':' *')+'</small></div><div class="v4-vtrack">'+(Number.isFinite(delta)?'<i style="left:'+v4PctCss(a)+';width:'+v4PctCss(w)+'"></i><span class="mid" style="left:'+v4PctCss(prev)+'"></span>':'')+(Number.isFinite(n)?'<span class="end" style="left:'+v4PctCss(n)+'"></span>':'')+'</div><div class="v4-vnums">'+(P?'<small>'+v4Num(prev)+' → </small>':'')+'<b>'+v4Num(n)+'</b>'+(P?'<small>'+v4Delta(delta)+' mata</small>':'')+'</div></div>';
+  }).join('')+'</div>';
+}
+function v4Stack(M,rows){
+  return '<div class="v4-plot v4-stack-plot"><div class="v4-y">'+[100,75,50,25,0].map(x=>'<span>'+x+'%</span>').join('')+'</div><div class="v4-columns">'+rows.map(t=>'<div class="v4-col"><div class="v4-barfield">'+(t.n?'<div class="v4-stackbar">'+t.a.map((n,i)=>'<div style="height:'+v4PctCss(100*n/t.n)+';background:'+v4LevelColor(i,M.C.sk.length)+'" title="'+esc(M.C.sk[i])+': '+n+' rekod">'+(n/t.n>=.09?Math.round(n*100/t.n)+'%':'')+'</div>').reverse().join('')+'</div>':'<div class="v4-barna">—</div>')+'</div><div class="v4-x"><b>'+esc(t.nama)+'</b><small>'+t.n+' rekod</small></div></div>').join('')+'</div></div><div class="v4-legend">'+M.C.sk.map((x,i)=>'<span><i style="background:'+v4LevelColor(i,M.C.sk.length)+'"></i>'+esc(x)+'</span>').join('')+'</div><p class="v4-sub">Agihan daripada rekod nilai-murid yang telah dinilai, bukan bilangan murid unik. Rekod belum dinilai tidak dianggap tahap rendah.</p>';
+}
+function v4Coverage(M,rows){
+  return '<div class="v4-table"><table><thead><tr><th>Teras</th><th>Dinilai</th><th>Dijangka</th><th>Liputan</th></tr></thead><tbody>'+rows.map(t=>'<tr><th>'+esc(t.nama)+'</th><td>'+t.n+'</td><td>'+t.maks+'</td><td>'+v4Pct(t.n,t.maks)+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function v4RankNote(M){
+  const E=v4Extremes(M.ranked);
+  const ok=M.ranking&&E.best.length;const help=ok?E.low.flatMap(c=>{const X=v4Extremes(c.T.filter(t=>t.ok));return X.low.length?[esc(c.k)+': '+v4Joined(X.low)+' ('+v4Num(X.low[0].score)+')']:[]}):[];
+  return (ok?v4Hint('Kelas tertinggi: '+v4Joined(E.best),'Skor '+v4Num(E.best[0].score)+'/100. '+(help.length?'Fokus sokongan: '+help.join('; ')+'.':'') ):v4Hint('Ranking / keutamaan kelas','Belum cukup perbezaan dalam kelas yang layak; tidak menetapkan kelas paling lemah.'))+
+    (M.unranked.length?v4Hint('Kelas belum boleh diranking ('+M.unranked.length+')',M.unranked.slice(0,10).map(c=>esc(c.k)+' ('+v4Pct(c.n,c.maks)+')').join(', ')+(M.unranked.length>10?' dan '+(M.unranked.length-10)+' lagi':'')+'. Lengkapkan penilaian setiap nilai.',true):'');
+}
+const V4 = {f:'',core:'',confirm:'',raw:null,serial:0,model:null};
+const v4Active = ()=>!!(S.mula?.saya.urus&&S.tab==='pantau'&&S.pv==='analisis'&&!S.hF);
+function v4Ctx(){
+  const C=v4Config(K()),s=sesiKini(),prior=v4Prior(s.id,K().sesi);
+  const ck=prior?JSON.stringify([C.sig,s.id,s.buka,s.tutup,prior.id,prior.buka,prior.tutup]):'';
+  return {C,s,prior,ck,confirmed:!!ck&&V4.confirm===ck,f:V4.f,identity:JSON.stringify([C.sig,s.id,s.buka,s.tutup,prior?.id,prior?.buka,prior?.tutup,V4.f,V4.confirm])};
+}
+function v4Still(ctx){try{return v4Active()&&v4Ctx().identity===ctx.identity;}catch(e){return false;}}
+async function v4Fetch(ctx,force=false){
+  const rawKey=JSON.stringify([ctx.C.sig,ctx.s.id,ctx.s.buka,ctx.s.tutup,ctx.prior?.id,ctx.confirmed]);
+  if(!force&&V4.raw?.key===rawKey)return V4.raw;
+  // Read fresh config and role before querying aggregate data; never export with outdated settings.
+  const fresh=await panggilAsal('mula');
+  if(!fresh.saya?.urus)throw Error('Akses penyelaras tidak lagi tersedia.');
+  const freshC=v4Config(fresh.konfig),freshS=fresh.konfig.sesi.find(s=>s.id===ctx.s.id),freshP=v4Prior(ctx.s.id,fresh.konfig.sesi);
+  if(freshC.sig!==ctx.C.sig||!freshS||JSON.stringify([freshS.buka,freshS.tutup,freshS.status,freshP?.id,freshP?.buka,freshP?.tutup])!==JSON.stringify([ctx.s.buka,ctx.s.tutup,ctx.s.status,ctx.prior?.id,ctx.prior?.buka,ctx.prior?.tutup]))throw Error('Tetapan atau status sesi telah berubah. Muat semula halaman sebelum membuat analisis.');
+  if(!v4Still(ctx))throw Error('Pilihan analisis telah berubah.');
+  const R=await panggilAsal('ringkasan',{sesi:ctx.s.id});
+  if(R.sesi?.id!==ctx.s.id||R.sesi?.status!==ctx.s.status)throw Error('Sesi ringkasan tidak sepadan. Muat semula halaman.');
+  if(!v4Still(ctx))throw Error('Pilihan analisis telah berubah.');
+  let prev=null,warning='';
+  if(ctx.confirmed&&ctx.prior&&R.sesi.status!=='belum'){
+    try {
+      prev=await panggilAsal('ringkasan',{sesi:ctx.prior.id});
+      if(prev.sesi?.id!==ctx.prior.id||prev.sesi?.status!=='tutup')throw Error('Sesi perbandingan tidak sepadan.');
+    }catch(e){if(e.kod)throw e;prev=null;warning='Data sesi terdahulu tidak dapat disahkan. Analisis hanya untuk sesi dipilih.';}
+  }
+  return {key:rawKey,R,prev,warning,masa:masaAnalisis()};
+}
+function v4Pair(raw,ctx){
+  const M=v4Model(raw.R,ctx.C,ctx.f);
+  let prior=null, warning=raw.warning;
+  if(raw.prev&&!M.belum){
+    try{prior=v4Model(raw.prev,ctx.C,ctx.f);}
+    catch(e){warning='Data sesi terdahulu tidak serasi dengan tetapan semasa. Analisis sesi dipilih sahaja.';}
+  }
+  const Q=v4Compare(M,prior,ctx.confirmed),note=warning||(!ctx.prior?'Tiada sesi terdahulu yang telah ditutup sebelum sesi ini.':!ctx.confirmed?'Sahkan tetapan yang sama untuk perbandingan sesi.':Q.note);
+  return {M,P:Q.prior,note};
+}
+function v4Head(ctx,raw,ready){
+  const L=raw?.R?.kelas||[];
+  const tk=[...new Set(L.map(k=>k.t))].sort((a,b)=>a-b);
+  const filters=L.length?'<select id="v4F" aria-label="Tapisan kelas"><option value="">Semua kelas</option>'+tk.map(t=>'<option value="t'+esc(t)+'"'+(V4.f==='t'+t?' selected':'')+'>'+esc(namaT(t))+'</option>').join('')+L.map(k=>'<option value="k'+esc(k.k)+'"'+(V4.f==='k'+k.k?' selected':'')+'>'+esc(k.k)+'</option>').join('')+'</select>':'';
+  return '<h2>Analisis pembentukan karakter</h2><p class="sub">Semak perkembangan teras dan nilai murid. Untuk penyelaras dan pentadbir.</p>'+htmlPNav()+
+    '<div class="alat v4-tools">'+htmlSesi()+filters+'<span class="sp"></span><button class="btn" data-x="v4Muat" type="button">Muat semula</button><button class="btn b" data-x="v4Pdf" type="button"'+(ready?'':' disabled')+'>↓ PDF analisis penuh</button></div>'+
+    (ctx.prior?'<div class="v4-compare"><label><input type="checkbox" id="v4Compare"'+(ctx.confirmed?' checked':'')+'> Bandingkan dengan '+esc(ctx.prior.nama)+' — saya sahkan teras, nilai dan skala tidak berubah antara kedua-dua sesi.</label><small>Sejarah tetapan lama tidak disimpan dalam ringkasan. Sahkan hanya jika benar; jika tidak, analisis sesi semasa sahaja.</small></div>':'');
+}
+function v4Panel(t,sub,body,cls=''){return '<section class="v4-panel '+cls+'"><h3>'+t+'</h3>'+(sub?'<p class="v4-sub">'+sub+'</p>':'')+body+'</section>';}
+function v4Dashboard(M,P,note,masa){
+  const I=v4Meaning(M,P);
+  const core= M.school.T.find(t=>t.id===V4.core)||M.school.T[0]; V4.core=core.id;
+  const top=v4Slice(M.school.T,4).map(rows=>v4CoreChart(M,P,rows,true)).join('');
+  const summaries=v4Hint('Teras paling kukuh',I.b)+v4Hint('Teras paling perlu perhatian',I.l,true)+(P?v4Hint('Perubahan terbesar',I.gain):'');
+  const ranks=v4RankChart(M,M.ranked), heat=v4Heat(M,M.ranked.concat(M.unranked),M.school.T,'T');
+  const chips='<div class="v4-chips">'+M.school.T.map(t=>'<button type="button" data-x="v4Teras" data-v="'+esc(t.id)+'" aria-pressed="'+(t.id===core.id)+'">'+esc(t.nama)+'</button>').join('')+'</div>';
+  const V=core.vals,ex=v4Extremes(V.filter(v=>v.cover>=.8));
+  const context=ex.low.length?v4Hint('Fokus nilai: '+v4Joined(ex.low),v4Num(ex.low[0].score)+'/100 dalam teras '+esc(core.nama)+'. Gunakan sebagai panduan aktiviti dan bimbingan.'):v4Hint('Fokus nilai','Belum cukup perbezaan nilai untuk menetapkan keutamaan. Semak data yang belum lengkap.');
+  return '<div class="v4">'+v4Notice(M,P,note)+v4Metrics(M,P)+'<div class="v4-grid v4-main">'+v4Panel('Perkembangan '+M.C.ts.length+' TERAS','Indeks /100 · Tekan teras untuk melihat nilai berkaitan.',top+v4Hint('Apa yang guru perlu tahu',I.lead))+
+    v4Panel('Profil teras','Gambaran keseimbangan (0–100), bukan penentuan ranking.',v4Radar(M,P)+summaries)+'</div>'+
+    '<div class="v4-grid">'+v4Panel('Kedudukan kelas','Indeks teras sama berat · hanya kelas dengan data mencukupi.',ranks+v4RankNote(M))+v4Panel('Peta prestasi kelas × teras','Skor /100; kelas yang belum cukup data dilabel.',heat)+'</div>'+
+    '<div class="v4-grid" id="v4Detail">'+v4Panel('Perincian nilai','Nilai mengikut teras yang dipilih.',chips+v4Values(M,P,V)+context)+v4Panel('Agihan tahap amalan','Agihan tahap berdasarkan penilaian sesi dipilih.',v4Slice(M.school.T,4).map(rows=>v4Stack(M,rows)).join('')+v4Coverage(M,M.school.T))+'</div>'+
+    '<details class="v4-panel"><summary>Perincian nilai mengikut kelas</summary>'+v4Heat(M,M.ranked.concat(M.unranked),V,'V')+'</details>'+
+    '<p class="v4-sub">Indeks dalaman cadangan, bukan markah atau gred rasmi KPM. Tahap ditukar ke skala 0–100; purata nilai sama berat membentuk teras, setiap teras sama berat. Ranking: minimum 90% keseluruhan dan 80% setiap nilai; skor dibundarkan 1 perpuluhan, seri berkongsi kedudukan. Data penilaian slip (tahap guru kelas / tahap cadangan harian), bukan kadar penghantaran laporan harian. Paparan disemak '+esc(masa)+'.</p></div>';
+}
+async function lukisV4(force=false){
+  if(!v4Active())return;
+  let ctx;const serial=++V4.serial;
+  try{ctx=v4Ctx();}catch(e){$('#view').innerHTML=htmlPNav()+'<div class="msg no">'+esc(e.message)+'</div>';return;}
+  const still=()=>serial===V4.serial&&v4Still(ctx);
+  // Retain controls while fetching to allow switching tabs and sessions; no old response may repaint a newer view.
+  $('#view').innerHTML=v4Head(ctx,V4.raw,false)+'<div class="muat"><span class="spin"></span>Memuatkan analisis prestasi...</div>';
+  try{
+    const raw=await v4Fetch(ctx,force);
+    if(!still())return;
+    V4.raw=raw;
+    const {M,P,note}=v4Pair(raw,ctx);V4.model={M,P,note,masa:raw.masa};
+    if(M.belum){$('#view').innerHTML=v4Head(ctx,raw,false)+'<div class="msg amb">Sesi ini belum dibuka. Tiada skor prestasi atau ranking sehingga sesi bermula.</div>';return;}
+    $('#view').innerHTML=v4Head(ctx,raw,true)+v4Dashboard(M,P,note,raw.masa);
+  }catch(e){if(still())$('#view').innerHTML=v4Head(ctx,V4.raw,false)+'<div class="msg no">'+esc(e.message)+'</div><button type="button" class="btn" data-x="v4Muat">Cuba lagi</button>';}
+}
+function v4ChooseCore(id){
+  if(!v4Active()||!V4.model||!V4.model.M.school?.T.some(t=>t.id===id))return;
+  V4.core=id;
+  const {M,P,note,masa}=V4.model,el=$('.v4');if(!el)return;
+  // Replace only detail so user keeps position and can choose other teras.
+  const temp=document.createElement('div');temp.innerHTML=v4Dashboard(M,P,note,masa);
+  const old=$('#v4Detail'),next=temp.querySelector('#v4Detail');if(old&&next)old.replaceWith(next);
+  const oldD=$('.v4 details'),newD=temp.querySelector('details');if(oldD&&newD)oldD.replaceWith(newD);
+  const d=$('#v4Detail');if(d?.scrollIntoView)d.scrollIntoView({block:'start'});
+}
+function v4PageList(M){
+  const T=v4Slice(M.school.T,4), V=v4Slice(M.school.V,M.school.V.some(v=>v.nama.length>44||v.teras.length>30)?10:14);
+  const ranked=M.ranked, all=ranked.concat(M.unranked),pages=[];
+  T.forEach(rows=>pages.push({type:'core',rows}));
+  // Each page pairs rank chart and heatmap for the classes in the same slice, including unranked.
+  v4Slice(all,7).forEach(classes=>T.forEach(rows=>pages.push({type:'class',classes,rows})));
+  T.forEach(rows=>pages.push({type:'stack',rows}));
+  V.forEach(rows=>pages.push({type:'value',rows}));
+  v4Slice(all,6).forEach(classes=>V.forEach(rows=>pages.push({type:'heat',classes,rows})));
+  // Preserve the staged detailed taburan and progress appendix.
+  halamanAnalisis(M.A).forEach(p=>pages.push({type:'appendix',page:p}));
+  return pages;
+}
+function v4PdfPage(M,P,note,page,no,total,logo,masa){
+  if(page.type==='appendix')return htmlPdfAnalisis(M.A,page.page,no,total,logo,masa);
+  const I=v4Meaning(M,P);
+  const title={core:'Bagaimana perkembangan teras karakter?',class:'Kelas mana perlu diberi perhatian?',stack:'Sejauh mana nilai menjadi amalan?',value:'Perkembangan setiap nilai mengikut teras',heat:'Perincian nilai mengikut kelas'}[page.type];
+  let body='';
+  if(page.type==='core'){
+    body=v4Metrics(M,P)+'<div class="v4-grid v4-main">'+v4Panel('Prestasi teras','Indeks /100',v4CoreChart(M,P,page.rows))+v4Panel('Ringkasan','',v4Hint('Teras paling kukuh',I.b)+v4Hint('Teras paling perlu perhatian',I.l,true)+(P?v4Hint('Perubahan terbesar',I.gain):''))+'</div>'+v4Hint('Apa yang guru perlu tahu',I.lead);
+  }else if(page.type==='class'){
+    const rr=page.classes.filter(c=>c.eligible);
+    body='<div class="v4-grid">'+v4Panel('Kedudukan kelas','Indeks teras sama berat',v4RankChart(M,rr)+(rr.length?'':'<p>Tiada kelas layak pada halaman ini.</p>'))+v4Panel('Prestasi teras setiap kelas','Skor /100',v4Heat(M,page.classes,page.rows,'T'))+'</div>'+v4RankNote({...M,unranked:page.classes.filter(c=>!c.eligible)});
+  }else if(page.type==='stack'){
+    const a=M.C.sk.map((_,i)=>v4Sum(M.school.T.map(t=>t.a[i])));
+    body='<div class="v4-grid v4-main">'+v4Panel('Agihan tahap amalan','Rekod nilai-murid yang dinilai',v4Stack(M,page.rows))+v4Panel('Liputan dan agihan keseluruhan','',v4Coverage(M,page.rows)+'<div class="v4-table"><table><thead><tr><th>Tahap</th><th>Rekod</th><th>%</th></tr></thead><tbody>'+a.map((v,i)=>'<tr><th>'+esc(M.C.sk[i])+'</th><td>'+v+'</td><td>'+v4Pct(v,M.school.n)+'</td></tr>').join('')+'</tbody></table></div>')+'</div>';
+  }else if(page.type==='value'){
+    const E=v4Extremes(M.school.V.filter(v=>v.cover>=.8));
+    body=v4Hint('Nilai untuk diberi perhatian',E.low.length?v4Joined(E.low)+' · '+v4Num(E.low[0].score)+'/100':'Belum cukup data yang boleh dibezakan.')+v4Values(M,P,page.rows);
+  }else{
+    const E=v4Extremes(M.ranked),focus=E.low.flatMap(c=>v4Extremes(c.T.filter(t=>t.ok)).low.map(t=>{const V=v4Extremes(t.vals.filter(v=>v.cover>=.8));return esc(c.k)+' / '+esc(t.nama)+(V.low.length?': '+v4Joined(V.low):'');}));
+    body=v4Hint('Cadangan fokus bimbingan',focus.length?focus.slice(0,3).join('; '):'Belum cukup perbandingan untuk menetapkan kelas dan nilai paling rendah.')+v4Heat(M,page.classes,page.rows,'V');
+  }
+  return '<div class="slipL krAnalisis v4 v4-paper"><div class="ph"><img src="'+esc(logo)+'" alt=""><div><div class="s-sek">'+SEKOLAH+'</div><h1>'+title+'</h1><div class="sb">'+esc(M.sesi.nama)+' · '+esc(M.skop)+' · '+esc(M.A.status)+'</div></div></div>'+v4Notice(M,P,note)+body+'<p class="v4-sub">Indeks dalaman sekolah, bukan markah rasmi KPM. Minimum ranking: 90% liputan keseluruhan dan 80% setiap nilai; nilai belum dinilai tidak dikira sifar. Perbandingan adalah agregat sesi, bukan bukti sebab-akibat.</p><div class="an-kaki"><span>Disemak '+esc(masa)+' · Untuk kegunaan penyelaras / pentadbir · Tiada nama murid</span><b>'+no+' / '+total+'</b></div></div>';
+}
+async function pdfV4(btn){
+  if(pdfSibuk||!v4Active())return;
+  let ctx;try{ctx=v4Ctx();}catch(e){return void toast(e.message,'no');}
+  pdfSibuk=true;sibuk(btn,true);const t0=toast('Menyemak data terkini dan menyediakan PDF...'),root=$('#pdfStage');
+  try{
+    const raw=await v4Fetch(ctx,true);
+    if(!v4Still(ctx))throw Error('Pilihan laporan berubah. Pilih semula.');
+    const {M,P,note}=v4Pair(raw,ctx);
+    if(M.belum)throw Error('Sesi belum dibuka.');
+    // If comparison was requested but read failed, make the fallback explicit in every page.
+    await sediaPdf();const logo=await logoData();
+    try{if(document.fonts?.ready)await document.fonts.ready;}catch(e){}
+    if(!v4Still(ctx))throw Error('Pilihan laporan berubah. Pilih semula.');
+    const pages=v4PageList(M),{jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4',orientation:'landscape',compress:true});
+    for(let i=0;i<pages.length;i++){
+      if(!v4Still(ctx))throw Error('Pilihan laporan berubah. PDF tidak disimpan.');
+      if(t0)t0.textContent='Menjana analisis '+(i+1)+' / '+pages.length+'...';
+      await halamanPdf(pdf,root,v4PdfPage(M,P,note,pages[i],i+1,pages.length,logo||LOGO,raw.masa),true,i===0,logo);
+    }
+    if(!v4Still(ctx))throw Error('Pilihan laporan berubah. PDF tidak disimpan.');
+    pdf.save(failNama('Analisis_karakter_'+M.sesi.nama+'_'+M.skop)+'.pdf');
+    toast('PDF analisis dimuat turun ('+pages.length+' muka surat).'+(ctx.confirmed&&!P?' Perbandingan tidak tersedia; sesi dipilih sahaja.':''));
+  }catch(e){toast('PDF analisis tidak dijana: '+(e.message||'Semak sambungan dan cuba lagi.'),'no');}
+  finally{if(t0)t0.remove();root.className='';root.innerHTML='';pdfSibuk=false;sibuk(btn,false);}
+}
+
 function csvRingkasan() {
   const R = S.rk, sk = K().skala, nv = semuaNilai();
   const rows = [['Kelas', 'Tingkatan', 'Guru kelas', 'Murid', 'Lengkap', 'Separuh', 'Teras', 'Nilai'].concat(sk.map((x, i) => (i + 1) + ' ' + x))];
@@ -469,11 +862,12 @@ function csvRingkasan() {
   simpanCsv(failNama('Ringkasan_karakter_' + R.sesi.nama) + '.csv', rows);
 }
 async function lukisGridH(paksa) {
+  if(S.tab!=='pantau'||S.pv!=='laksana')return;
   if (!S.gBulan) S.gBulan = String(S.mula.hari || '').slice(0, 7);
   if (paksa || !S.g || S.g.bulan !== S.gBulan) {
     $('#view').innerHTML = '<div class="muat"><span class="spin"></span>Memuatkan rekod pelaksanaan...</div>';
-    try { S.g = (await panggil('gridHarian', { bulan: S.gBulan })).grid; }
-    catch (e) { $('#view').innerHTML = `<h2>Pantau</h2>${htmlPNav()}<div class="msg no">${esc(e.message)}</div>`; return; }
+    try { const bulan=S.gBulan,G=(await panggil('gridHarian', { bulan })).grid; if(S.tab!=='pantau'||S.pv!=='laksana'||S.gBulan!==bulan)return; S.g=G; }
+    catch (e) { if(S.tab!=='pantau'||S.pv!=='laksana')return; $('#view').innerHTML = `<h2>Pantau</h2>${htmlPNav()}<div class="msg no">${esc(e.message)}</div>`; return; }
   }
   const G = S.g;
   let h = htmlIntro('Pantau', 'Laporan harian setiap kelas bagi bulan dipilih. Tekan petak untuk butiran atau untuk mengisi bagi pihak guru.',
@@ -645,7 +1039,7 @@ async function simpanTetapan(b) {
       konfig: { tingkatan: E.tingkatan, skala: E.skala, teras: E.teras, sesi: E.sesi },
       harian: { mula: H.mula, hari: H.hari, masa: H.masa, tamat: H.tamat, tenggang: Number(H.tenggang), nilaiMaks: Number(H.nilaiMaks), tiada: H.tiada }
     });
-    S.edit = null; S.kls = null; S.rk = null; S.h = null; S.g = null;
+    S.edit = null; S.kls = null; S.rk = null; S.h = null; S.g = null; V4.raw=null;V4.confirm='';V4.f='';V4.model=null;
     terima(await panggil('mula'));
     toast('Tetapan disimpan'); lukisTetapan();
   } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
@@ -933,13 +1327,15 @@ function htmlSlDet(x) {
 }
 async function lukisSenarai(paksa) {
   const pantau = S.tab === 'pantau';
+  const still=()=>pantau?S.tab==='pantau'&&S.pv==='senarai':S.tab==='harian'&&S.hv==='senarai';
+  if(!still())return;
   const kep = pantau
     ? htmlIntro('Pantau', 'Semua laporan harian yang dihantar. Muat turun PDF sebagai bukti pelaksanaan.', '<p>Tapis mengikut kelas, status atau guru, kemudian pilih PDF bukti dalam menu Lagi. Fail mengandungi jadual bulanan (jika semua kelas), indeks laporan, dan satu muka surat bagi setiap laporan dengan gambar. Fail besar dipecahkan kepada bahagian ' + SL_BAHAGIAN + ' laporan.</p><p>Tekan Lihat, kemudian Tandakan disemak selepas anda menyemak laporan. Nama anda dan tarikh dicetak pada ruang Disemak oleh dalam PDF. Jika guru mengemas kini laporan selepas itu, tanda disemak dibuang.</p>', true) + htmlPNav()
     : `<div class="alat"><button class="btn s" type="button" data-x="hKembali">&lsaquo; Laporan harian</button></div>` + htmlIntro('Laporan yang dihantar', S.sl && !S.sl.urus ? 'Laporan yang anda isi atau dijadualkan untuk anda, dan laporan kelas anda sebagai guru kelas.' : 'Laporan harian yang sudah dihantar.', '');
   if (paksa || !S.sl || S.sl.bulan !== (S.slBulan || slBulanLalai())) {
     $('#view').innerHTML = kep + '<div class="muat"><span class="spin"></span>Memuatkan laporan...</div>';
-    try { await muatSenarai(paksa); }
-    catch (e) { $('#view').innerHTML = kep + `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="slMuat">Cuba lagi</button>`; return; }
+    try { await muatSenarai(paksa); if(!still())return; }
+    catch (e) { if(!still())return; $('#view').innerHTML = kep + `<div class="msg no">${esc(e.message)}</div><button class="btn" type="button" data-x="slMuat">Cuba lagi</button>`; return; }
   }
   const D = S.sl, F = S.slF, kelas = [...new Set(D.rekod.map(x => x.kelas))], guru = slGuruSemua();
   if (F.kelas && !kelas.includes(F.kelas)) F.kelas = '';
@@ -1150,10 +1546,15 @@ document.addEventListener('click', async e => {
   else if (x === 'slip1') slipPdf(b, Number(b.dataset.i));
   else if (x === 'csvK') csvKelas();
   /* pantau */
-  else if (x === 'pView') { if (S.pv === b.dataset.v) return; S.pv = b.dataset.v; S.gSel = null; tulisHash(); lukisPantau(); }
+  else if (x === 'pView') { if (!S.mula?.saya.urus||S.tab!=='pantau'||S.pv === b.dataset.v||!['laksana','senarai','analisis'].includes(b.dataset.v)||!bolehTinggal()) return; S.pv = b.dataset.v; S.gSel = null; S.hF=null; V4.serial++; V4.model=null; if(S.pv==='analisis')V4.raw=null; tulisHash(); lukisPantau(); }
+  else if(x==='v4Muat'&&v4Active())lukisV4(true);
+  else if(x==='v4Teras')v4ChooseCore(b.dataset.v);
+  else if(x==='v4Pdf')pdfV4(b);
+  else if(x==='keV4'&&S.mula?.saya.urus&&bolehTinggal()){S.tab='pantau';S.pv='analisis';S.kelas='';S.kv='';V4.raw=null;V4.model=null;lukis();window.scrollTo(0,0);}
   else if (x === 'muatRk') lukisTaburan(true);
   else if (x === 'kTaburan') { S.kv = 'taburan'; S.kelas = ''; lukis(); window.scrollTo(0, 0); }
   else if (x === 'kTutup') { S.kv = ''; lukis(); window.scrollTo(0, 0); }
+  else if (x === 'pdfAnalisis') pdfAnalisis(b);
   else if (x === 'csvRk') csvRingkasan();
   else if (x === 'gMuat') lukisGridH(true);
   else if (x === 'gCsv') csvGridH();
@@ -1245,6 +1646,7 @@ document.addEventListener('change', async e => {
   if (t.id === 'sesiP') {
     if (!bolehTinggal()) { t.value = S.sesi; return; }
     S.sesi = t.value; S.kls = null; tulisHash();
+    if(v4Active()){V4.f='';V4.confirm='';V4.raw=null;V4.model=null;lukisV4(true);return;}
     if (S.tab === 'kelas') { if (S.kelas) bukaKelas(S.kelas, true); else if (S.kv === 'taburan') lukisTaburan(true); else lukisSenaraiKelas(); }
   }
   else if (t.matches('select[data-gi]') && S.kls) {
@@ -1256,6 +1658,8 @@ document.addEventListener('change', async e => {
   }
   else if (t.id === 'slBulan' && /^\d{4}-\d{2}$/.test(t.value)) { S.slBulan = t.value; S.slBuka = ''; lukisSenarai(); }
   else if (t.id === 'slKelas' || t.id === 'slStatus' || t.id === 'slGuru') { S.slF[{ slKelas: 'kelas', slStatus: 'status', slGuru: 'guru' }[t.id]] = t.value; S.slBuka = ''; lukisSenarai(); }
+  else if(t.id==='v4F'&&v4Active()){V4.f=t.value;V4.model=null;lukisV4();}
+  else if(t.id==='v4Compare'&&v4Active()){const c=v4Ctx();V4.confirm=t.checked&&c.ck?c.ck:'';V4.raw=null;V4.model=null;lukisV4(true);}
   else if (t.id === 'rkF') { S.rkF = t.value; lukisTaburan(); }
   else if (t.id === 'gBulan' && /^\d{4}-\d{2}$/.test(t.value)) { S.gBulan = t.value; S.gSel = null; lukisGridH(); }
   else if (F && t.id === 'hSebab') { F.sebab = t.value; tandaUbahH(); lukisBorangH(); }
