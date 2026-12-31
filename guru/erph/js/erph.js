@@ -228,14 +228,15 @@ function terima(j) {
   $('[data-tab=semakan]').hidden = !semak;
   $('[data-tab=rekod]').hidden = !semak;
   $('[data-tab=tetapan]').hidden = !j.saya.urus;
-  if (!semak && (S.tab === 'semakan' || S.tab === 'rekod')) S.tab = 'saya';
+  if ((!semak && (S.tab === 'semakan' || S.tab === 'rekod')) || (!j.saya.urus && S.tab === 'tetapan')) S.tab = 'saya';
   $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab));
 }
 function pergiTab(t) {
-  if (t === S.tab) return;
+  const butang = $$('#tabs [data-tab]').find(b => b.dataset.tab === t);
+  if (!butang || butang.hidden || t === S.tab) return;
   S.tab = t;
   selesaiPilihan();
-  $('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
+  $$('#tabs [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab));
   lukis();
   window.scrollTo(0, 0);
 }
@@ -383,6 +384,39 @@ function htmlRekod() {
 }
 
 /* ---------- Tetapan (PK Pentadbiran, super admin) ---------- */
+let simpanSedang = false;
+function kunciTetapan(on) {
+  $$('#view .tet input, #view .tet button').forEach(el => { el.disabled = on; });
+  const panel = $('#view .tet');
+  if (panel) panel.setAttribute('aria-busy', on);
+}
+// Respons simpan mungkin sampai ketika guru sudah berada di tab atau kursus lain.
+function terapkanTetapan(j) {
+  const pilihan = S.kursus;
+  ++versiSaya; ++versiSem; ++versiRek; tungguSaya = null;
+  S.sem = null; S.rek = null;
+  tandaData(j, 'segar'); terima(j);
+  if (j.ada && pilihan && (j.kursusSenarai || []).some(k => k.id === pilihan)) S.kursus = pilihan;
+  if (S.kursus !== pilihan) { S.semTug = ''; S.tapis = ''; }
+  if (typeof Pantas !== 'undefined' && (j.kursus || '') === S.kursus) Pantas.kemas('erph', j);
+  // Lukis hanya tab yang masih aktif dan dibenarkan, bukan tab yang memulakan simpanan.
+  lukis();
+}
+async function simpanKonfigurasi(b, data, mesej) {
+  if (simpanSedang || S.tab !== 'tetapan' || !S.mula?.saya.urus) return;
+  simpanSedang = true;
+  sibuk(b, true); kunciTetapan(true);
+  try {
+    const j = await panggil('tetapan', data);
+    simpanSedang = false; sibuk(b, false);
+    toast(mesej);
+    terapkanTetapan(j);
+  } catch (e) {
+    simpanSedang = false; sibuk(b, false);
+    if (S.tab === 'tetapan') kunciTetapan(false);
+    toast(e.message, 'no');
+  }
+}
 function lukisTetapan() {
   const m = S.mula;
   const pautan = m.sheetId ? 'https://docs.google.com/spreadsheets/d/' + m.sheetId + '/edit' : '';
@@ -416,32 +450,22 @@ function lukisTetapan() {
    <p class="tolong" style="margin:0">Web app hanya mengemas kini Sheet jambatan dari Classroom dan tidak memulangkan data RPH. Panggilan tanpa kunci yang betul ditolak. Kunci tidak dipaparkan semula di sini.</p></div>`;
   h += `<div class="kad"><h3>Siapa boleh melihat semakan</h3><p class="sub" style="margin:0">Guru yang suis <b>Semak RPH</b> dihidupkan di Ruang Guru &gt; Pangkalan data &gt; Senarai guru (panel Urus). Suis ini hidup secara lalai bagi Penolong Kanan, PK Pentadbiran dan Pengetua, dan super admin sentiasa boleh melihat. Guru lain hanya melihat status RPH sendiri.</p></div>`;
   $('#view').innerHTML = h + '</div>';
+  if (simpanSedang) kunciTetapan(true);
 }
 async function simpanTetapan(b, putus) {
+  if (simpanSedang || S.tab !== 'tetapan' || !S.mula?.saya.urus) return;
   const p = putus ? '' : $('#tPautan').value.trim();
   if (!putus && !p) { toast('Tampal pautan Sheet jambatan dahulu.', 'no'); return; }
   if (putus && !confirm('Putuskan e-RPH dari Sheet jambatan? Guru tidak akan melihat status RPH sehingga disambung semula.')) return;
-  sibuk(b, true);
-  try {
-    ++versiSaya; tungguSaya = null; ++versiSem; ++versiRek;
-    terima(await panggil('tetapan', { pautan: p }));
-    S.sem = null; S.rek = null;
-    toast(putus ? 'e-RPH diputuskan' : 'e-RPH disambungkan ke Sheet jambatan');
-    lukisTetapan();
-  } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
+  await simpanKonfigurasi(b, { pautan: p }, putus ? 'e-RPH diputuskan' : 'e-RPH disambungkan ke Sheet jambatan');
 }
 
 async function simpanWeb(b, putus) {
+  if (simpanSedang || S.tab !== 'tetapan' || !S.mula?.saya.urus) return;
   const url = putus ? '' : $('#tWeb').value.trim(), kunci = putus ? '' : $('#tKunci').value.trim();
   if (!putus && !url) { toast('Tampal URL web app jambatan dahulu.', 'no'); return; }
   if (putus && !confirm('Putuskan web app jambatan? Butang dalam Semakan akan kembali memuat semula dari Sheet sahaja.')) return;
-  sibuk(b, true);
-  try {
-    ++versiSaya; tungguSaya = null;
-    terima(await panggil('tetapan', { bahagian: 'webapp', url, kunci }));
-    toast(putus ? 'Web app jambatan diputuskan' : 'Web app jambatan disimpan');
-    lukisTetapan();
-  } catch (e) { toast(e.message, 'no'); sibuk(b, false); }
+  await simpanKonfigurasi(b, { bahagian: 'webapp', url, kunci }, putus ? 'Web app jambatan diputuskan' : 'Web app jambatan disimpan');
 }
 async function segerak(b) {
   const seg = S.mula && S.mula.saya.segera, rekod = S.tab === 'rekod', kursus = S.kursus, tugasan = S.semTug;
