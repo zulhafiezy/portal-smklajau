@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="portal-version" content="2026.12.29.1">
+<meta name="portal-version" content="2027.01.01.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SMK Lajau · W.P. Labuan</title>
 <meta name="description" content="Laman rasmi Sekolah Menengah Kebangsaan Lajau (SEMELA), Wilayah Persekutuan Labuan: takwim sekolah, pengumuman, perutusan pengetua dan maklumat hubungan.">
@@ -914,7 +914,7 @@ addEventListener('resize',tatal);tatal();
 
 /* jalur bergerak: tajuk pengumuman, atau moto */
 function jalur(){
- const U=(D&&D.umum||[]).map(u=>u.tajuk).filter(Boolean).slice(0,6).map(t=>!awamSegar?'Salinan: '+t:t);
+ const U=(D&&D.umum||[]).map(u=>u.tajuk).filter(Boolean).slice(0,6).map(t=>!awamSegar?'Salinan (belum disahkan): '+t:t);
  const L=U.length?U:['Berdisiplin','Berilmu','Berwawasan','SEMELA','W.P. Labuan','Sejak 1997'];
  let a=L;while(a.length<8)a=a.concat(L);
  const h=a.map(t=>`<span>${esc(t)}</span>`).join('');$('mqT').innerHTML=h+h;
@@ -949,7 +949,7 @@ function mulaSesi(T,hari,segar){
 }
 function panel(){
  const T=D.takwim||[],U=D.umum||[],hari=hariKL(),papar=T.filter(x=>x.jenis!=='penggal');let h='';
- if(tab==='umum')h='<div class="um">'+U.map(u=>`<article><small>${esc(tgl(u.mula))}</small><h3>${esc(u.tajuk)}</h3>${u.teks?`<p>${esc(u.teks)}</p>`:''}</article>`).join('')+'</div>';
+ if(tab==='umum')h='<div class="um">'+U.map(u=>`<article><small>${esc(tgl(u.mula))}${awamSegar?'':' · Salinan belum disahkan'}</small><h3>${esc(u.tajuk)}</h3>${u.teks?`<p>${esc(u.teks)}</p>`:''}</article>`).join('')+'</div>';
  else if(tab==='akan'){const L=papar.filter(x=>x.tamat>=hari).slice(0,8);
   h=mulaSesi(T,hari,awamSegar&&D.hari===hari)+(L.length?'<ul class="tkL">'+L.map(baris).join('')+'</ul>':'<p class="kos">Tiada cuti, peperiksaan atau acara yang akan datang dalam takwim.</p>')}
  else{const ikut={};papar.forEach(x=>{(ikut[x.mula.slice(0,7)]=ikut[x.mula.slice(0,7)]||[]).push(x)});
@@ -960,7 +960,8 @@ function panel(){
 }
 /* Hari ini: tarikh dan hari sentiasa daripada jam (waktu Malaysia), bukan daripada salinan tersimpan.
  * Maklumat pelayan (cuti, minggu persekolahan) hanya dipakai jika untuk tarikh yang sama. */
-const hariKL=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kuala_Lumpur',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){const x=new Date(Date.now()+8*36e5);return x.toISOString().slice(0,10)}};
+// Malaysia ialah UTC+8 sepanjang tahun. Tarikh ISO tidak bergantung pada format bahasa peranti.
+const hariKL=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);
 function lukisHariIni(){
  const kini=hariKL(),d=tD(kini),hu=d.getUTCDay(),kotak=`<b>${d.getUTCDate()}</b>${BLP[d.getUTCMonth()]}`,k=HARI[hu]+', hari ini';
  const sama=!!D&&D.hari===kini,hi=sama?(D.hariIni||{}):{},T=(D&&D.takwim)||[],pendek=s=>{const x=tD(s);return x.getUTCDate()+' '+BLP[x.getUTCMonth()]};
@@ -989,7 +990,7 @@ function statusAwam(){
 }
 function lukis(){
  lukisHariIni();
- if(!D)return;
+ if(!D){statusAwam();jalur();return}
  const T=D.takwim||[],U=D.umum||[];
  // tab
  const tabs=[];if(U.length)tabs.push(['umum','Pengumuman']);if(T.length){tabs.push(['akan','Akan datang']);tabs.push(['tahun','Setahun'])}
@@ -998,7 +999,12 @@ function lukis(){
  $('tb').hidden=!ada;$('pnl').hidden=!ada;
  if(ada){
   if(!tabs.some(x=>x[0]===tab))tab=tabs[0][0];
-  $('tb').innerHTML=tabs.map((x,n)=>`<button type="button" role="tab" id="tb-${x[0]}" data-tab="${x[0]}" aria-selected="${x[0]===tab}" tabindex="${x[0]===tab?0:-1}"><span>0${n+1}</span>${x[1]}</button>`).join('');
+  const bar=$('tb'),lama=[...bar.querySelectorAll('[data-tab]')],fokus=bar.contains(document.activeElement);
+  // Kekalkan elemen tab dan fokus jika senarai tab tidak berubah.
+  if(lama.map(x=>x.dataset.tab).join('|')!==tabs.map(x=>x[0]).join('|')){
+   bar.innerHTML=tabs.map((x,n)=>`<button type="button" role="tab" id="tb-${x[0]}" data-tab="${x[0]}" aria-selected="${x[0]===tab}" tabindex="${x[0]===tab?0:-1}"><span>0${n+1}</span>${x[1]}</button>`).join('');
+   if(fokus)$('tb-'+tab).focus({preventScroll:true});
+  }
   panel();
  }
  statusAwam();jalur();
@@ -1007,7 +1013,7 @@ function lukis(){
 $('tb').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||b.dataset.tab===tab)return;tab=b.dataset.tab;
  $('tb').querySelectorAll('[data-tab]').forEach(x=>{const y=x===b;x.setAttribute('aria-selected',String(y));x.tabIndex=y?0:-1});panel()});
 $('tb').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const B=[...$('tb').querySelectorAll('[data-tab]')],i=B.findIndex(x=>x.dataset.tab===tab);
- const n=B[(i+(e.key==='ArrowRight'?1:-1)+B.length)%B.length];n.click();n.focus()});
+ if(!B.length)return;const n=B[(i+(e.key==='ArrowRight'?1:-1)+B.length)%B.length];n.click();n.focus()});
 $('ctaTk').addEventListener('click',()=>{if(D&&(D.takwim||[]).length&&tab==='umum'){const b=$('tb-akan');if(b)b.click()}});
 jalur();
 const UKUR=/[?&]ukur=1(&|$)/.test(location.search);   // Ruang Guru > Tetapan mengukur bentuk ruang gambar; tiada data dimuat
@@ -1018,29 +1024,71 @@ if(!UKUR)try{
  const c=JSON.parse(LS.get(AWAM_KUNCI)||'null'),umur=c?Date.now()-c.t:Infinity;
  if(c&&c.d&&Number.isFinite(c.t)&&c.t>0&&umur>=0&&umur<AWAM_HAD){D=c.d;awamMasa=c.t;lukis();fotoPelayan(D.foto);lukisAk(D.aktiviti);lukisPelawat(D.pelawat)}
 }catch(e){}
-let PL=null;
+let PL=null,plHari='';const hariMula=hariKL();
 // Kiraan pelawat boleh dikemas kini walaupun data sekolah tidak dapat dimuatkan.
 // Jangan tulis semula salinan atau cap masa pengumuman daripada panggilan pelawat.
-if(!UKUR&&window.lawatPortal)lawatPortal('awam',p=>{PL=p;lukisPelawat(p);if(D)D.pelawat=p});
-if(!UKUR)(async()=>{
+if(!UKUR&&window.lawatPortal)lawatPortal('awam',p=>{if(hariKL()!==hariMula)return;PL=p;plHari=hariMula;lukisPelawat(p);if(D)D.pelawat=p});
+// Smart Refresh: satu semakan data awam bagi setiap tarikh Malaysia, tanpa reload.
+let hariLukis=hariKL(),awamSedang=false,cubaHari='',cubaMasa=0,jamAwam=null;
+function semakAwam(pulih=false){
+ if(UKUR)return;
+ const kini=hariKL();
+ // Jangan paparkan data hari sebelumnya sebagai terkini, walaupun permintaan masih berjalan.
+ if(kini!==hariLukis){
+  hariLukis=kini;awamSegar=false;awamGagal=false;lukis();
+ }
+ if(document.visibilityState==='hidden'||awamSedang||(awamSegar&&D&&D.hari===kini))return;
+ if(navigator.onLine===false){awamGagal=true;lukis();return}
+ // Tiada panggilan semula pada hari yang sama jika sudah berjaya.
+ // Jika gagal, cubaan berikutnya hanya ketika kembali ke halaman (sekurang-kurangnya 60 saat)
+ // atau apabila sambungan pulih; peristiwa bertindih tetap berkongsi permintaan yang sama.
+ if(cubaHari===kini&&!pulih&&(!awamGagal||Date.now()-cubaMasa<60000))return;
+ void muatAwam(kini);
+}
+async function muatAwam(hari){
+ awamSedang=true;cubaHari=hari;cubaMasa=Date.now();
+ awamGagal=false;statusAwam();
  let m;
  try{
   const ab=new AbortController();m=setTimeout(()=>ab.abort(),20000);
   const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({tindakan:'awam'}),signal:ab.signal});
   const j=await r.json();
-  if(!j||!j.ok)throw new Error('Maklumat awam belum tersedia');
-  const pl=PL&&(!j.pelawat||Number(PL.jumlah)>=Number(j.pelawat.jumlah))?PL:j.pelawat;
-  D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim||[],umum:j.umum||[],foto:j.foto,aktiviti:j.aktiviti,pelawat:pl};
+  // Permintaan yang bermula sebelum tengah malam tidak boleh mengesahkan tarikh baharu.
+  if(hari!==hariKL())return;
+  if(!r.ok||!j||!j.ok||j.hari!==hari||!Array.isArray(j.takwim)||!Array.isArray(j.umum))
+   throw new Error('Maklumat awam belum tersedia untuk tarikh hari ini');
+  const pl=PL&&plHari===hari&&(!j.pelawat||Number(PL.jumlah)>=Number(j.pelawat.jumlah))?PL:j.pelawat;
+  D={hari:j.hari,hariIni:j.hariIni,takwim:j.takwim,umum:j.umum,foto:j.foto,aktiviti:j.aktiviti,pelawat:pl};
   awamMasa=Date.now();awamSegar=true;awamGagal=false;
   LS.set(AWAM_KUNCI,JSON.stringify({t:awamMasa,d:D}));lukis();fotoPelayan(j.foto||{});lukisAk(Array.isArray(j.aktiviti)?j.aktiviti:[]);lukisPelawat(pl);
  }catch(e){
-  if(!awamSegar){awamGagal=true;lukisHariIni();
+  if(hari===hariKL()){
+   awamSegar=false;awamGagal=true;lukisHariIni();
    if(!D){$('tb').hidden=true;$('pnl').hidden=true}
-   statusAwam();
+   statusAwam();jalur();
    document.querySelectorAll('#makluman [data-r]').forEach(el=>{if(!el.classList.contains('in'))io.observe(el)});
   }
- }finally{clearTimeout(m)}
-})();
+ }finally{
+  clearTimeout(m);awamSedang=false;
+  if(hari!==hariKL()){semakAwam();jadualAwam()}
+ }
+}
+function jadualAwam(){
+ clearTimeout(jamAwam);
+ // Satu pemasa terus ke tengah malam MYT, bukan polling. Jika tab digantung,
+ // visibilitychange/pageshow akan menyemak tarikh sebaik sahaja ia dibuka semula.
+ const esok=864e5-((Date.now()+8*36e5)%864e5)+50;
+ jamAwam=setTimeout(()=>{semakAwam();jadualAwam()},esok);
+}
+if(!UKUR){
+ semakAwam();jadualAwam();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){semakAwam();jadualAwam()}});
+ addEventListener('pageshow',()=>{semakAwam();jadualAwam()});
+ addEventListener('online',()=>{semakAwam(true);jadualAwam()});
+ // Tarikh boleh berubah sebelum pemasa dilaksanakan jika pelayar baru diaktifkan.
+ // Semakan ringan pada interaksi tab juga mengelakkan paparan tarikh yang bercanggah.
+ $('tb').addEventListener('click',()=>{semakAwam()});
+}
 })();
 </script>
 </body>
