@@ -325,14 +325,24 @@
     '.rgtB{display:flex;align-items:center;gap:6px}.rgtB .sp{flex:1}' +
     '.rgtB button{font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:8px 12px;border:1px solid var(--g);background:transparent;color:var(--t);cursor:pointer}' +
     '.rgtB button.u{background:var(--b);border-color:var(--b);color:#fff}' +
-    '.rgtB button:focus-visible,.rgtQ:focus-visible{outline:2px solid var(--b);outline-offset:2px}' +
-    '.rgtQ{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:inherit;font:700 16px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:6px}' +
-    '.rgtQ:hover{background:rgba(255,255,255,.26)}' +
+    '.rgtB button:focus-visible{outline:2px solid var(--b);outline-offset:2px}' +
+    '.rgtQ{-webkit-appearance:none;appearance:none;box-sizing:border-box;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.09);color:inherit;font:700 18px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;touch-action:manipulation}' +
+    '.rgtQ:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
+    '.rgtQ:active{background:rgba(255,255,255,.24)}' +
+    '@media (hover:hover) and (pointer:fine){.rgtQ:hover{background:rgba(255,255,255,.20)}}' +
+    '.rgtQ.rgtQ-relief{width:34px;height:34px;font-size:16px}' +
     '@media (prefers-reduced-motion:reduce){.rgtSp,.rgtK{transition:none}}';
-  var akar = null, L = [], I = 0, kunciKini = [], modulKini = '';
+  var akar = null, L = [], I = 0, kunciKini = [], modulKini = '', gayaSedia = false;
+  // Gaya butang bantuan mesti tersedia walaupun panduan sudah selesai / Jangan tunjuk lagi.
+  // Jangan bina dialog semata-mata untuk memasang CSS.
+  function pastikanGaya() {
+    if (gayaSedia) return;
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    gayaSedia = true;
+  }
   function bina() {
     if (akar) return;
-    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    pastikanGaya();
     akar = document.createElement('div'); akar.className = 'rgt'; akar.hidden = true;
     akar.innerHTML = '<div class="rgtSp"></div><div class="rgtK" role="dialog" aria-modal="true" aria-labelledby="rgtT"><span class="rgtN"></span><h3 id="rgtT"></h3><p></p>' +
       '<label class="rgtJ"><input type="checkbox" checked> Jangan tunjuk lagi</label>' +
@@ -442,14 +452,15 @@
 
   /* butang ? pada kepala halaman sistem */
   function butang(modul) {
+    pastikanGaya();
     if (q('.rgtQ')) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'rgtQ'; b.textContent = '?';
     b.title = 'Panduan'; b.setAttribute('aria-label', 'Tunjuk panduan ' + DATA[modul].nama);
     b.onclick = function () { mula(modul, { paksa: true }); };
     var tema = q('.top-in #bTema'), topIn = q('.top-in'), rf = q('.status-row'), kk = q('header.kepala-modul .flex.items-center');
     if (tema) tema.parentNode.insertBefore(b, tema);
+    else if (rf) { b.classList.add('rgtQ-relief'); rf.insertBefore(b, rf.children[1] || null); }
     else if (topIn) topIn.appendChild(b);
-    else if (rf) { b.style.width = b.style.height = '28px'; b.style.fontSize = '14px'; rf.insertBefore(b, rf.children[1] || null); }
     else if (kk) kk.appendChild(b);
     else return;
   }
