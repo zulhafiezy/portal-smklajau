@@ -2,7 +2,7 @@
  * Halaman sentiasa diambil dari internet dahulu; salinan terakhir hanya dipakai jika tiada sambungan.
  * Data pelayan (Apps Script) dan laman luar tidak disentuh atau disimpan. */
 const SIMPAN = 'rg-sw-1';
-const RG_RELEASE = '2026.12.31.6';
+const RG_RELEASE = '2027.01.01.1';
 const RG_MARKER = '/portal-smklajau/versi-ruang-guru.json';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
