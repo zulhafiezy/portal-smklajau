@@ -155,6 +155,7 @@ function currentPeriod(now = new Date()) {
     return p || null;
 }
 function autoPickPeriod(now) {
+    if (!attendanceReadyFor()) return;
     const kelas = document.getElementById('select-kelas').value;
     const p = currentPeriod(now);
     if (!kelas || !p || (appData.classRecords[kelas]?.periods[p] && !extraMode) || !reqPeriods(getTodayString(), kelas).includes(p)) return;
@@ -167,13 +168,15 @@ function renderExtraButton() {
     const btn = document.getElementById('btn-extra-teacher');
     const kelas = document.getElementById('select-kelas').value;
     const today = getTodayString();
-    const show = !!kelas && reqPeriods(today, kelas).some(p => appData.classRecords[kelas]?.periods[p]);
-    btn.classList.toggle('hidden', !show && !extraMode);
+    const ready = attendanceReadyFor(today);
+    const show = ready && !!kelas && reqPeriods(today, kelas).some(p => appData.classRecords[kelas]?.periods[p]);
+    btn.classList.toggle('hidden', !ready || (!show && !extraMode));
     btn.setAttribute('aria-pressed', extraMode);
     btn.className = btn.className.replace(/ (bg|text|border)-(violet)-\d+/g, '') + (extraMode ? ' bg-violet-600 text-violet-50 border-violet-600' : ' bg-violet-50 text-violet-800 border-violet-300');
     btn.innerText = extraMode ? '✓ Mod guru tambahan aktif (tekan untuk batal)' : '+ Saya guru tambahan (kelas berpecah / bersama)';
 }
 function toggleExtraMode() {
+    if (!requireAttendanceToday()) return;
     extraMode = !extraMode;
     periodRangeStart = null; appData.selectedPeriods = []; autoPicked = false;
     autoPickPeriod();
@@ -183,6 +186,10 @@ function renderPeriodButtons() {
     renderExtraButton();
     const c = document.getElementById('period-buttons-container'); if (!c) return;
     const kelas = document.getElementById('select-kelas').value; c.innerHTML = '';
+    if (!attendanceReadyFor()) {
+        c.innerHTML = '<div class="col-span-full p-3 rounded-xl bg-amber-50 border border-amber-200 text-[13px] font-bold text-amber-900">Masa hanya dipaparkan selepas rekod hari ini disahkan.</div>';
+        return;
+    }
     const count = getPeriodCount();
     const today = getTodayString();
     if (!isSchoolDay(today)) c.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-amber-50 border border-amber-200 text-[13px] font-bold text-amber-900">${noSessionText(today)}</div>`;
@@ -203,6 +210,7 @@ function renderPeriodButtons() {
 }
 function updatePeriodButtons() { renderPeriodButtons(); }
 function handlePeriodClick(pNum) {
+    if (!requireAttendanceToday()) return;
     const kelas = document.getElementById('select-kelas').value;
     if (!kelas) { showToast("Sila pilih kelas dahulu!", "error"); return; }
     const rec = appData.classRecords[kelas];
@@ -234,6 +242,7 @@ function handlePeriodClick(pNum) {
 function resetPeriodSelection() { autoPicked = false; periodRangeStart = null; appData.selectedPeriods = []; renderPeriodButtons(); updatePeriodUI(); }
 // Guru tambahan hanya nampak senarai murid pada masa terawal yang sudah ada guru mengisi hari itu
 function canAddAbsent() {
+    if (!attendanceReadyFor()) return false;
     const kelas = document.getElementById('select-kelas').value;
     const rec = appData.classRecords[kelas];
     if (!extraMode || !rec?.studentAttendanceCompleted) return false;

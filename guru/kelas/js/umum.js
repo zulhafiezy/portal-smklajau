@@ -42,7 +42,7 @@ function snapshotToday() {
     saveToArchive(getTodayString(), appData.classRecords);
 }
 function getRecordsForDate(dateStr) {
-    if (dateStr === getTodayString()) return appData.classRecords;
+    if (dateStr === getTodayString()) return attendanceReadyFor(dateStr) ? appData.classRecords : null;
     if (archiveCache[dateStr]) return archiveCache[dateStr];
     if (ApiClient.isEnabled()) return null;
     try {
@@ -62,31 +62,73 @@ function startClock() {
         const tEl = document.getElementById('current-time-display');
         if (dEl) dEl.innerText = now.toLocaleDateString('ms-MY', { day:'numeric', month:'short', year:'numeric' });
         if (tEl) tEl.innerText = now.toLocaleTimeString('ms-MY', { hour12: false });
+        // Guna jam sedia ada untuk mengesan pertukaran tarikh, bukan polling API tambahan.
+        if (lastCheckedDate && !document.hidden && checkDateChange()) refreshToday();
     }
     tick(); setInterval(tick, 1000);
 }
+function attendanceRecordMap(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+function attendanceReadyFor(day = getTodayString()) {
+    return dataReady && day === getTodayString() && day === lastCheckedDate && verifiedAttendanceDate === day;
+}
+function attendanceContextIsCurrent(day, generation) {
+    return attendanceReadyFor(day) && generation === attendanceDayGeneration;
+}
+function renderAttendanceDateGate() {
+    const ready = attendanceReadyFor();
+    const banner = document.getElementById('hari-status-banner');
+    const btn = document.getElementById('hari-retry-btn');
+    const submit = document.getElementById('guru-submit-btn');
+    const loading = bootingAttendance || refreshing?.day === getTodayString();
+    banner.classList.toggle('hidden', ready);
+    btn.disabled = loading;
+    btn.innerText = loading ? 'Menyemak...' : 'Cuba lagi';
+    submit.disabled = !ready;
+}
+function requireAttendanceToday() {
+    if (attendanceReadyFor()) return true;
+    if (checkDateChange()) refreshToday();
+    renderAttendanceDateGate();
+    showToast('Rekod hari ini belum disahkan. Sila cuba lagi.', 'info');
+    return false;
+}
 function initDailyTracking() { lastCheckedDate = getTodayString(); }
-async function checkDateChange() {
+function checkDateChange() {
     const todayStr = getTodayString();
-    if (todayStr === lastCheckedDate) return;
-    if (ApiClient.isEnabled()) {
-        try {
-            const recs = await ApiClient.request('getAttendance', { date: todayStr });
-            appData.classRecords = buildClassRecordsFromApi(recs);
-        } catch (e) { console.error('[date-change refresh]', e); }
-    } else {
-        saveToArchive(lastCheckedDate, appData.classRecords);
-        appData.classes.forEach(c => {
-            const r = appData.classRecords[c]; if (!r) return;
-            r.pinLocked = false; r.studentAttendanceCompleted = false; r.absentStudents = []; r.periods = {}; r.absentEditLog = [];
-        });
-    }
+    if (todayStr === lastCheckedDate) return false;
+    const previous = lastCheckedDate;
+    if (!ApiClient.isEnabled() && previous && verifiedAttendanceDate === previous) saveToArchive(previous, appData.classRecords);
+    // Bukan rekod kosong yang disahkan: ia hanya penanda tempatan sementara.
     lastCheckedDate = todayStr;
-    showToast("Hari baharu. Sila masukkan PIN.", "info");
-    if (currentUser && document.getElementById('admin-panel') && !document.getElementById('admin-panel').classList.contains('hidden')) renderAdminDashboard();
-    if (document.getElementById('tab-gk').classList.contains('block')) { gkSelectedDate = todayStr; document.getElementById('gk-date-filter').value = todayStr; renderGKChecklist(); }
+    verifiedAttendanceDate = ApiClient.isEnabled() ? null : todayStr;
+    attendanceDayGeneration++;
+    appData.classRecords = buildClassRecordsFromApi({});
+    adminPins = {}; adminPinsDate = null;
+    todayText = '';
+    // Hanya draf hari lalu dikosongkan. Pilihan kelas dan akaun guru kekal.
+    extraMode = false; addPanelShown = false;
+    appData.selectedPeriods = []; periodRangeStart = null; autoPicked = false;
+    resetLocation();
+    ['pin-1','pin-2','pin-3','input-catatan'].forEach(id => { document.getElementById(id).value = ''; });
+    clearPinError();
+    document.getElementById('student-list-container').innerHTML = '';
+    if (!gkSelectedDate || gkSelectedDate === previous) {
+        closeGKDetailPanel();
+        gkSelectedDate = todayStr;
+        document.getElementById('gk-date-filter').value = todayStr;
+    }
+    renderAttendanceDateGate();
     checkStudentAttendanceRequirement();
-    updatePeriodButtons();
+    updatePeriodButtons(); updatePeriodUI();
+    renderGKChecklist();
+    if (currentUser) {
+        renderTodayStatus();
+        renderAdminPinStatus();
+        if (currentAdminSection === 'stats' && statsIncludeToday()) showUnverifiedStats();
+    }
+    return true;
 }
 // ================= NAV =================
 function switchTab(tabId) {
@@ -94,6 +136,7 @@ function switchTab(tabId) {
     document.querySelectorAll('.tab-btn').forEach(btn => { btn.classList.remove('active'); btn.classList.add('text-slate-300'); });
     const a = document.getElementById(tabId); if (a) { a.classList.remove('hidden'); a.classList.add('block'); }
     const b = document.getElementById(`btn-${tabId}`); if (b) { b.classList.add('active'); b.classList.remove('text-slate-300'); }
+    if (checkDateChange()) refreshToday();
     if (tabId === 'tab-gk') { if (!gkSelectedDate) { gkSelectedDate = getTodayString(); document.getElementById('gk-date-filter').value = gkSelectedDate; } renderGKChecklist(); }
     else if (tabId === 'tab-admin') {
         if (!currentUser) { showLoginScreen(); }
@@ -138,6 +181,7 @@ function switchAdminSection(section) {
     else if (section === 'reports') { refreshArchiveCount(); if (!document.getElementById('export-from').value) setExportRange('month'); }
     else if (section === 'autoreport') { loadReportSettings(); }
     else if (section === 'today') { loadTodayStatus(); }
+    else if (section === 'pins' && attendanceReadyFor() && adminPinsDate !== getTodayString()) { loadAdminData(); }
     else if (section === 'students') { initStudentReport(); }
     else if (section === 'schedule') { openScheduleEditor(); }
     else if (section === 'locations') { document.getElementById('locations-text').value = appData.locations.join('\n'); }

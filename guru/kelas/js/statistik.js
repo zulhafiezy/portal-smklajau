@@ -99,10 +99,23 @@ function aggregateStats(fromStr, toStr, filters) {
     });
     return st;
 }
+function statsIncludeToday() {
+    const day = getTodayString();
+    return !!statsFilters.from && statsFilters.from <= day && statsFilters.to >= day;
+}
+function showUnverifiedStats() {
+    ['stat-hadir-today','stat-hadir-pct','stat-absent-today','stat-absent-pct','stat-kelas-sempurna','stat-sesi-filled','stat-sesi-pct'].forEach(id => { document.getElementById(id).innerText = '—'; });
+    document.getElementById('kelas-sempurna-grid').innerText = 'Rekod hari ini belum disahkan.';
+    document.getElementById('admin-matrix-body').innerHTML = '';
+    Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch(e){} });
+    chartInstances = {};
+}
 async function renderAdminStatistics() {
     try {
         if (!statsFilters.from) initStatsFilters();
+        if (statsIncludeToday() && !attendanceReadyFor()) { showUnverifiedStats(); return; }
         await prefetchStatsRange();
+        if (statsIncludeToday() && !attendanceReadyFor()) { showUnverifiedStats(); return; }
         const fullStats = aggregateStats(statsFilters.from, statsFilters.to, null);
         const filtStats = aggregateStats(statsFilters.from, statsFilters.to, activeChartFilters);
         const totalP = filtStats.totalPresent; const totalA = filtStats.totalAbsent; const totalS = filtStats.totalStudents;

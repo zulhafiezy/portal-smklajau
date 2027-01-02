@@ -90,6 +90,11 @@ function renderTodayStatus(now = new Date()) {
     updateSessionCards(now);
     const date = fmtDateStr(now);
     const box = document.getElementById('today-status');
+    if (!attendanceReadyFor(date)) {
+        box.innerHTML = '<div class="p-4 rounded-xl border border-amber-200 bg-amber-50 text-[13px] font-bold text-amber-900">Rekod hari ini belum disahkan. Tekan Muat Semula selepas internet kembali.</div>';
+        todayText = '';
+        return;
+    }
     if (!isSchoolDay(date)) {
         box.innerHTML = `<div class="p-4 rounded-xl border border-amber-200 bg-amber-50 text-[13px] font-bold text-amber-900">${DAY_LABEL[now.getDay()]} bukan hari persekolahan. Tiada sesi untuk dikira.</div>`;
         todayText = `${now.toLocaleDateString('ms-MY')}: bukan hari persekolahan.`;
@@ -115,6 +120,7 @@ function renderTodayStatus(now = new Date()) {
         (away.length ? `\n\n*Sesi di luar bilik darjah (${away.length})*\n${away.join('\n')}` : '');
 }
 function copyTodayStatus() {
+    if (!requireAttendanceToday() || !todayText) return;
     const fallback = () => {
         const t = document.createElement('textarea'); t.value = todayText; document.body.appendChild(t); t.select();
         const ok = document.execCommand('copy'); t.remove();

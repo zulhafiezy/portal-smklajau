@@ -59,30 +59,85 @@ function loadBootCache() {
         return true;
     } catch(e) { return false; }
 }
-let refreshing = false;
-async function refreshToday() {
-    if (!dataReady || refreshing) return;
-    const day = getTodayString();
-    if (day !== lastCheckedDate) return;
-    refreshing = true;
-    try {
-        const fresh = buildClassRecordsFromApi(await ApiClient.request('getAttendance', { date: day }));
-        const kelas = document.getElementById('select-kelas').value;
-        const wasDone = kelas && appData.classRecords[kelas]?.studentAttendanceCompleted;
-        const wasLocked = kelas && appData.classRecords[kelas]?.pinLocked;
-        appData.classRecords = fresh;
-        if (kelas && fresh[kelas]) {
-            const before = appData.selectedPeriods.length;
-            if (!extraMode && appData.selectedPeriods.some(p => fresh[kelas].periods[p])) {
-                resetPeriodSelection();
-                if (before) showToast('Masa pilihan anda baru diisi guru lain.', 'info');
-            } else renderPeriodButtons();
-            // Jangan lukis semula senarai jika tiada perubahan (kekalkan tanda murid)
-            if (wasDone !== fresh[kelas].studentAttendanceCompleted || wasLocked !== fresh[kelas].pinLocked) checkStudentAttendanceRequirement();
+let refreshing = null;
+let bootingAttendance = false;
+function refreshToday() {
+    if (bootingAttendance) return Promise.resolve(false);
+    checkDateChange();
+    const day = lastCheckedDate, generation = attendanceDayGeneration;
+    if (refreshing?.day === day && refreshing.generation === generation) return refreshing.promise;
+    const job = { day, generation, promise: null };
+    refreshing = job;
+    renderAttendanceDateGate();
+    const wasReady = attendanceReadyFor(day);
+    job.promise = (async () => {
+        try {
+            // Jika permulaan pertama gagal, muat semula metadata + identiti dahulu.
+            const recoveringBoot = !dataReady;
+            if (recoveringBoot) {
+                const loaded = await bootstrapFromApi();
+                if (refreshing !== job || generation !== attendanceDayGeneration) return false;
+                dataReady = loaded;
+                if (!dataReady) return false;
+                initDataStructure(); populateDropdowns(); restoreRememberedTeacher();
+            }
+            if (day !== getTodayString() || generation !== attendanceDayGeneration || refreshing !== job) {
+                checkDateChange(); return false;
+            }
+            // Bootstrap yang baru disahkan sudah membekalkan rekod hari ini; jangan baca dua kali.
+            const records = recoveringBoot && attendanceReadyFor(day)
+                ? appData.classRecords
+                : await ApiClient.request('getAttendance', { date: day });
+            // Respons yang lewat dari hari sebelumnya tidak dibenarkan mengganti hari ini.
+            if (day !== getTodayString() || generation !== attendanceDayGeneration || refreshing !== job) {
+                checkDateChange(); return false;
+            }
+            if (!attendanceRecordMap(records)) throw new Error('Rekod hari ini belum disahkan.');
+            const fresh = buildClassRecordsFromApi(records);
+            const kelas = document.getElementById('select-kelas').value;
+            const wasDone = kelas && appData.classRecords[kelas]?.studentAttendanceCompleted;
+            const wasLocked = kelas && appData.classRecords[kelas]?.pinLocked;
+            appData.classRecords = fresh;
+            verifiedAttendanceDate = day;
+            if (!wasReady) {
+                // Hari baharu atau pembukaan pertama yang belum disahkan.
+                autoPickPeriod();
+                updatePeriodButtons(); updatePeriodUI();
+                checkStudentAttendanceRequirement();
+                if (recoveringBoot) {
+                    if (loadSession()) { showAdminPanel(); loadAdminData(); }
+                    else showLoginScreen();
+                }
+                if (currentUser) {
+                    renderAdminPinStatus();
+                    if (!recoveringBoot && currentAdminSection === 'pins' && !document.getElementById('tab-admin').classList.contains('hidden') && adminPinsDate !== day) loadAdminData();
+                    if (currentAdminSection === 'stats' && statsIncludeToday()) renderAdminStatistics();
+                }
+            } else if (kelas && fresh[kelas]) {
+                const before = appData.selectedPeriods.length;
+                if (!extraMode && appData.selectedPeriods.some(p => fresh[kelas].periods[p])) {
+                    resetPeriodSelection();
+                    if (before) showToast('Masa pilihan anda baru diisi guru lain.', 'info');
+                } else renderPeriodButtons();
+                // Kekalkan tanda murid untuk draf hari yang sama.
+                if (wasDone !== fresh[kelas].studentAttendanceCompleted || wasLocked !== fresh[kelas].pinLocked) checkStudentAttendanceRequirement();
+            }
+            if (!document.getElementById('tab-gk').classList.contains('hidden') && !selectedGKEditClass) renderGKChecklist();
+            if (currentUser) {
+                if (currentAdminSection === 'today') renderTodayStatus(); else updateSessionCards();
+            }
+            return true;
+        } catch (e) {
+            console.log('[refresh]', e);
+            return false;
+        } finally {
+            if (refreshing === job) {
+                refreshing = null;
+                renderAttendanceDateGate();
+            }
         }
-        if (!document.getElementById('tab-gk').classList.contains('hidden') && !selectedGKEditClass) renderGKChecklist();
-    } catch (e) { console.log('[refresh]', e); }
-    finally { refreshing = false; }
+    })();
+    return job.promise;
 }
 
 // ================= INIT =================
@@ -92,6 +147,9 @@ window.onload = async function() {
     const hideLoading = () => { loadingEl.classList.add('fade-out'); setTimeout(() => loadingEl.classList.add('hidden'), 500); };
     try { localStorage.removeItem('appUsers_v1'); } catch(e) {}   // buang data lama yang ada kata laluan
 
+    bootingAttendance = true;
+    initDailyTracking();
+    renderAttendanceDateGate();
     startClock();
     loadAnnouncements();
     initDataStructure();
@@ -100,10 +158,13 @@ window.onload = async function() {
 
     // Jika ada salinan, tunjuk borang dahulu sementara data terkini dimuatkan
     if (loadBootCache()) {
-        initDataStructure(); populateDropdowns(); renderPeriodButtons(); updatePeriodUI(); hideLoading();
+        initDataStructure(); populateDropdowns(); renderPeriodButtons(); updatePeriodUI(); checkStudentAttendanceRequirement(); hideLoading();
     }
 
     dataReady = await bootstrapFromApi();
+    bootingAttendance = false;
+    checkDateChange();
+    renderAttendanceDateGate();
     initDataStructure();
     populateDropdowns();
     if (!portalSaya) {
@@ -111,20 +172,22 @@ window.onload = async function() {
         if (gS) gS.innerHTML = '<option value="">Gagal memuat nama anda. Muat semula halaman.</option>';
     }
     restoreRememberedTeacher();
-    initDailyTracking();
     onClassChange();
 
     setInterval(async () => {
         if (document.hidden) return;   // jimat trafik: halaman yang tak dilihat tidak menyemak
-        await checkDateChange(); await refreshToday();
+        await refreshToday();
         if (currentUser && currentAdminSection === 'today') renderTodayStatus();
         else if (currentUser) updateSessionCards();
     }, 60000);
-    document.addEventListener('visibilitychange', async () => { if (!document.hidden) { await checkDateChange(); await refreshToday(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshToday(); });
+    window.addEventListener('online', () => { if (!document.hidden) refreshToday(); });
 
     if (loadSession()) { showAdminPanel(); loadAdminData(); }
     else { showLoginScreen(); }
 
     hideLoading();
+    // Bootstrap yang merentas pertukaran tarikh masih belum mengesahkan rekod hari ini.
+    if (dataReady && !attendanceReadyFor()) refreshToday();
     setTimeout(showAnnouncementBoard, 700);
 };

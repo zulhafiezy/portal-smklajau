@@ -235,15 +235,19 @@ async function removePin(i, btn) {
     showToast("PIN dipadam.", "info");
 }
 function resetAllClassPins(btn) {
+    if (!requireAttendanceToday()) return;
+    const day = getTodayString(), generation = attendanceDayGeneration;
     showCustomConfirmModal({
         title: "Reset PIN & Kehadiran?", message: "PIN & kehadiran murid hari ini akan DIKOSONGKAN.", actionText: "Ya, Reset", actionClass: "bg-rose-600 hover:bg-rose-700",
         onConfirm: async () => {
+            if (!attendanceContextIsCurrent(day, generation)) { checkDateChange(); showToast('Tarikh berubah. Sila semak sebelum reset semula.', 'info'); return; }
             if (ApiClient.isEnabled()) {
-                await ApiClient.request('resetClassPins', { date: getTodayString() });
+                await ApiClient.request('resetClassPins', { date: day });
             }
+            if (!attendanceContextIsCurrent(day, generation)) { checkDateChange(); showToast('Reset bagi ' + day + ' selesai. Hari baharu tidak diubah.', 'info'); return; }
             appData.classes.forEach(c => { const r = appData.classRecords[c]; r.pinLocked = false; r.studentAttendanceCompleted = false; r.absentStudents = []; r.periods = {}; r.absentEditLog = []; });
             if (!ApiClient.isEnabled()) snapshotToday();
-            adminPins = {}; renderAdminDashboard(); renderGKChecklist(); checkStudentAttendanceRequirement(); updatePeriodButtons();
+            adminPins = {}; adminPinsDate = day; renderAdminDashboard(); renderGKChecklist(); checkStudentAttendanceRequirement(); updatePeriodButtons();
             showToast("Di-reset!", "info");
         }
     });
@@ -253,6 +257,7 @@ function resetAllClassPins(btn) {
 function csvEscape(s) { if (s == null) return ''; const str = String(s); return (str.includes(',') || str.includes('"') || str.includes('\n')) ? '"' + str.replace(/"/g,'""') + '"' : str; }
 function downloadCSV(csv, fn) { const b = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(a.href); }
 function exportToCSV() {
+    if (!requireAttendanceToday()) return;
     let csv = "Tarikh,Kelas,Masa,Waktu PdPc,Guru,Waktu Rekod,Nota,Bil Tidak Hadir,Senarai Tidak Hadir,Lokasi,Murid Sampai\n";
     let has = false; const today = getTodayString();
     appData.classes.forEach(cl => {

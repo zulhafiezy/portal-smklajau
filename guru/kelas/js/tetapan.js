@@ -15,6 +15,11 @@ function renderAdminDashboard() {
 // "Kosong" = masa wajib yang sudah tamat tetapi belum diisi
 function updateSessionCards(now = new Date()) {
     const date = fmtDateStr(now), hm = now.toTimeString().slice(0, 5);
+    if (!attendanceReadyFor(date)) {
+        document.getElementById('stat-total-filled').innerText = '—';
+        document.getElementById('stat-total-empty').innerText = '—';
+        return;
+    }
     let filled = 0, missed = 0;
     appData.classes.forEach(c => {
         const done = (appData.classRecords[c] || emptyRecord()).periods;
@@ -93,8 +98,11 @@ function renderAdminPinStatus() {
     const c = document.getElementById('admin-pin-list'); if (!c) return;
     c.innerHTML = '';
     const today = getTodayString();
+    if (!attendanceReadyFor(today) || adminPinsDate !== today) {
+        c.innerHTML = '<p class="col-span-full p-2 text-[13px] text-amber-900">PIN hari ini belum disahkan. <button type="button" class="font-bold underline" onclick="reloadTodayPins()">Cuba lagi</button></p>';
+        return;
+    }
     appData.classes.forEach(cl => {
-        const rec = appData.classRecords[cl];
         const d = document.createElement('div');
         d.className = 'flex justify-between items-center p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 shadow-sm';
         if (adminPins[cl]) {
@@ -106,3 +114,8 @@ function renderAdminPinStatus() {
     });
 }
 
+
+async function reloadTodayPins() {
+    if (!attendanceReadyFor()) await refreshToday();
+    if (attendanceReadyFor() && adminPinsDate !== getTodayString()) await loadAdminData();
+}

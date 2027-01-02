@@ -3,11 +3,14 @@
 
 // ================= GURU KELAS =================
 async function onGKDateChange() {
+    closeGKDetailPanel();
     gkSelectedDate = document.getElementById('gk-date-filter').value;
     await ensureArchiveLoaded(gkSelectedDate);
     renderGKChecklist();
 }
 async function setGKToday() {
+    closeGKDetailPanel();
+    if (checkDateChange()) refreshToday();
     gkSelectedDate = getTodayString();
     document.getElementById('gk-date-filter').value = gkSelectedDate;
     renderGKChecklist();
@@ -26,6 +29,11 @@ function renderGKChecklist() {
         const dateFmt = dateObj.toLocaleDateString('ms-MY', { day:'numeric', month:'long', year:'numeric' });
         banner.innerHTML = `<div class="view-mode-banner p-3 rounded-xl text-[13px] flex items-start space-x-2"><i class="fa-solid fa-clock-rotate-left text-amber-600 mt-0.5"></i><div><strong class="text-amber-900">Paparan Sejarah: ${dateFmt}</strong><br><span class="text-amber-800">Data dipaparkan dalam mod <em>lihat sahaja</em>. Untuk edit, sila pilih tarikh hari ini.</span></div></div>`;
     } else banner.innerHTML = '';
+    if (isToday && !attendanceReadyFor()) {
+        if (selectedGKEditClass) closeGKDetailPanel();
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-amber-900 text-[13px] font-semibold">Rekod hari ini belum disahkan. Tekan Cuba lagi di atas.</td></tr>';
+        return;
+    }
     if (!records || (!isToday && Object.keys(records).length === 0)) {
         const tr = document.createElement('tr');
         tr.innerHTML = `<td colspan="5" class="text-center py-10"><div class="space-y-2"><i class="fa-solid fa-inbox text-4xl text-slate-300"></i><p class="text-slate-500 italic text-sm">Tiada data untuk tarikh ${escapeHtml(gkSelectedDate)}.</p><p class="text-slate-500 text-[13px]">Data akan tersedia jika telah diarkibkan pada hari tersebut.</p></div></td>`;
@@ -76,8 +84,9 @@ function renderGKChecklist() {
     });
 }
 function openGKDetailPanel(kelas) {
-    selectedGKEditClass = kelas; gkPinVerified = false;
     const isToday = gkSelectedDate === getTodayString();
+    if (isToday && !requireAttendanceToday()) return;
+    selectedGKEditClass = kelas; gkPinVerified = false;
     const records = getRecordsForDate(gkSelectedDate);
     const rec = records && records[kelas];
     if (!rec) { showToast("Tiada data untuk kelas ini.", "error"); return; }
@@ -156,21 +165,23 @@ function filterGKStudents() {
 }
         async function verifyGKPin(btn) {
     const input = document.getElementById('gk-pin-input').value.toUpperCase().trim();
-    const kelas = selectedGKEditClass;
+    const kelas = selectedGKEditClass, day = gkSelectedDate, generation = attendanceDayGeneration;
+    if (!kelas || day !== getTodayString() || !requireAttendanceToday()) return;
+    const sameContext = () => kelas === selectedGKEditClass && day === gkSelectedDate && attendanceContextIsCurrent(day, generation);
     setBtnLoading(btn, true, 'Mengesahkan...');
     try {
         await ApiClient.request('verifyPin', { class: kelas, pin: input });
     } catch (e) {
         setBtnLoading(btn, false);
-        if (kelas !== selectedGKEditClass) return;
+        if (!sameContext()) return;
         const kind = pinFailure(e.message);
         showFailurePopup(e, kelas, 'dibuka', () => {
-            if (kind) setGKPinError(kind === 'blocked' ? 'PIN disekat sementara.' : 'PIN salah, senarai belum dibuka.');
+            if (kind && sameContext()) setGKPinError(kind === 'blocked' ? 'PIN disekat sementara.' : 'PIN salah, senarai belum dibuka.');
         });
         return;
     }
     setBtnLoading(btn, false);
-    if (kelas !== selectedGKEditClass) return;
+    if (!sameContext()) return;
     gkPinVerified = true; gkVerifiedPin = input;
     document.getElementById('gk-pin-section').classList.add('hidden');
     document.getElementById('gk-pin-verified').classList.remove('hidden');
@@ -194,7 +205,10 @@ function updateGKPanelAbsentCount() {
 function saveGKStudentAttendanceEdit() {
     if (!selectedGKEditClass || !gkPinVerified) return;
     if (gkSelectedDate !== getTodayString()) { showToast("Hanya boleh edit untuk hari ini.", "error"); return; }
-    const rec = appData.classRecords[selectedGKEditClass];
+    if (!requireAttendanceToday()) return;
+    const kelas = selectedGKEditClass, day = gkSelectedDate, generation = attendanceDayGeneration, pin = gkVerifiedPin;
+    const sameContext = () => gkPinVerified && kelas === selectedGKEditClass && day === gkSelectedDate && attendanceContextIsCurrent(day, generation);
+    const rec = appData.classRecords[kelas];
     const old = [...(rec.absentStudents || [])];
     const nw = [];
     document.querySelectorAll('.gk-student-checkbox').forEach(cb => { if (!cb.checked) nw.push(cb.value); });
@@ -208,14 +222,26 @@ function saveGKStudentAttendanceEdit() {
     showCustomConfirmModal({
         title: `Sahkan Perubahan Kelas ${selectedGKEditClass}?`, html: dh, actionText: "Ya, Simpan", actionClass: "bg-emerald-600 hover:bg-emerald-700",
         onConfirm: async () => {
-            const kelas = selectedGKEditClass;
+            if (!sameContext()) {
+                if (checkDateChange()) refreshToday();
+                showToast('Tarikh atau sesi telah berubah. Sila buka senarai hari ini semula.', 'info');
+                return;
+            }
             let saved;
             try {
                 saved = await ApiClient.request('editAbsent', {
-                    date: gkSelectedDate, class: kelas, pin: gkVerifiedPin, absentStudents: nw
+                    date: day, class: kelas, pin, absentStudents: nw
                 }, { onBusy: showBusyNotice });
             } catch (e) {
-                showFailurePopup(e, kelas, 'disimpan');
+                if (!sameContext()) {
+                    if (checkDateChange()) refreshToday();
+                    showToast('Semak rekod ' + day + '; perubahan tidak dapat disahkan.', 'info');
+                } else showFailurePopup(e, kelas, 'disimpan');
+                return;
+            }
+            if (!sameContext()) {
+                if (checkDateChange()) refreshToday();
+                showToast('Perubahan bagi ' + day + ' disimpan. Paparan hari ini tidak diubah.', 'success');
                 return;
             }
             rec.absentStudents = nw;

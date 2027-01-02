@@ -3,10 +3,17 @@
 
 // ================= ATTENDANCE =================
 function checkStudentAttendanceRequirement() {
-    addPanelShown = canAddAbsent();
+    addPanelShown = attendanceReadyFor() && canAddAbsent();
     const kelas = document.getElementById('select-kelas').value;
     const pP = document.getElementById('panel-status-info'), pC = document.getElementById('panel-murid-first-period');
     const pI = document.getElementById('pin-instruction-text'), pB = document.getElementById('pin-badge-status');
+    if (!attendanceReadyFor()) {
+        pP.classList.remove('hidden'); pC.classList.add('hidden');
+        pP.innerHTML = '<h4 class="text-sm font-bold text-amber-900">Rekod hari ini belum disahkan.</h4><p class="text-[13px] text-slate-600">Semak sambungan internet dan tekan Cuba lagi di atas.</p>';
+        pI.innerText = 'Tunggu rekod hari ini disahkan sebelum memasukkan PIN.';
+        pB.innerText = 'Belum Disahkan'; pB.className = 'text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+        return;
+    }
     if (!kelas) {
         pP.classList.remove('hidden'); pC.classList.add('hidden');
         pP.innerHTML = `<div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center text-sky-600 text-xl shadow-inner"><i class="fa-solid fa-chalkboard"></i></div><h4 class="text-sm font-bold text-slate-800">Sila Pilih Kelas Dahulu</h4><p class="text-[13px] text-slate-500 max-w-sm">Senarai nama murid akan muncul di sini.</p>`;
@@ -154,6 +161,8 @@ function showFailurePopup(e, kelas, result, onClose) {
 function movePinFocus(cur, e) { clearPinError(); e.target.value = e.target.value.toUpperCase(); if (e.target.value.length >= 1 && cur < 3) document.getElementById(`pin-${cur+1}`).focus(); }
 function handleSubmitGuru(event) {
     event.preventDefault();
+    if (!requireAttendanceToday()) return;
+    const day = getTodayString(), generation = attendanceDayGeneration;
     const kelas = document.getElementById('select-kelas').value;
     const guru = document.getElementById('select-guru').value;
     const catatan = document.getElementById('input-catatan').value.trim();
@@ -167,7 +176,6 @@ function handleSubmitGuru(event) {
     const rec = appData.classRecords[kelas];
     const conflicts = appData.selectedPeriods.filter(p => extraMode ? entries(rec.periods[p]).some(x => x.guru === guru) : rec.periods[p]);
     if (conflicts.length) { showToast(extraMode ? `Nama anda sudah direkod bagi Masa ${conflicts.join(', ')}.` : `Masa ${conflicts.join(', ')} telah diisi.`, "error"); renderPeriodButtons(); return; }
-    if (!dataReady) { showToast("Data masih dimuatkan. Cuba sebentar lagi.", "info"); return; }
     const sorted = [...appData.selectedPeriods].sort((a,b)=>a-b);
     const tRange = sorted.length === 1 ? formatPeriodTime(sorted[0]) : getPeriodRangeText(sorted[0], sorted[sorted.length-1]);
     let pv = `<div class="space-y-2 text-left"><div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5"><div class="flex justify-between text-[13px]"><span class="text-slate-500">Kelas:</span><span class="font-bold text-slate-800">${escapeHtml(kelas)}</span></div><div class="flex justify-between text-[13px] gap-2"><span class="text-slate-500 shrink-0">Guru:</span><span class="font-bold text-slate-800 text-right">${escapeHtml(guru)}</span></div><div class="flex justify-between text-[13px]"><span class="text-slate-500">Masa:</span><span class="font-bold text-slate-800">Masa ${sorted.join(', ')}</span></div><div class="flex justify-between text-[13px]"><span class="text-slate-500">Waktu:</span><span class="font-bold text-emerald-700">${tRange}</span></div>${catatan ? `<div class="flex justify-between text-[13px] gap-2"><span class="text-slate-500 shrink-0">Catatan:</span><span class="font-bold text-slate-800 text-right">${escapeHtml(catatan)}</span></div>` : ''}</div>`;
@@ -187,11 +195,19 @@ function handleSubmitGuru(event) {
         }
     }
     pv += `</div>`;
-    showCustomConfirmModal({ title: "Sahkan Kehadiran?", html: pv, actionText: "Ya, Sahkan", actionClass: "bg-emerald-600 hover:bg-emerald-700", onConfirm: () => actuallySubmitGuru(kelas, guru, catatan, enteredPin, place) });
+    showCustomConfirmModal({ title: "Sahkan Kehadiran?", html: pv, actionText: "Ya, Sahkan", actionClass: "bg-emerald-600 hover:bg-emerald-700", onConfirm: () => actuallySubmitGuru(kelas, guru, catatan, enteredPin, place, day, generation) });
 }
-async function actuallySubmitGuru(kelas, guru, catatan, enteredPin, place) {
+async function actuallySubmitGuru(kelas, guru, catatan, enteredPin, place, today, generation) {
+    if (!attendanceContextIsCurrent(today, generation)) {
+        if (checkDateChange()) refreshToday();
+        showToast('Tarikh atau rekod telah berubah. Sila semak borang sebelum mengesahkan semula.', 'info');
+        return;
+    }
     const rec = appData.classRecords[kelas];
-    const today = getTodayString();
+    if (!rec || kelas !== document.getElementById('select-kelas').value || !appData.selectedPeriods.length) {
+        showToast('Pilihan kelas atau masa telah berubah. Sila semak borang semula.', 'info');
+        return;
+    }
 
     let absentStudents = rec.absentStudents;
     const extra = extraMode;
@@ -209,9 +225,19 @@ async function actuallySubmitGuru(kelas, guru, catatan, enteredPin, place) {
             periods: chosen.map(p => ({ period: p, teacher: guru, note, ...place }))
         }, { onBusy: showBusyNotice });
     } catch (e) {
+        if (!attendanceContextIsCurrent(today, generation)) {
+            if (checkDateChange()) refreshToday();
+            showToast('Semak rekod ' + today + ' sebelum menghantar semula; penghantaran tidak dapat disahkan.', 'info');
+            return;
+        }
         const kind = pinFailure(e.message);
-        showFailurePopup(e, kelas, 'direkodkan', kind ? () => setPinError(kind === 'blocked' ? 'PIN disekat sementara. Kehadiran belum direkod.' : 'PIN salah, belum direkod.') : null);
+        showFailurePopup(e, kelas, 'direkodkan', kind ? () => { if (attendanceContextIsCurrent(today, generation)) setPinError(kind === 'blocked' ? 'PIN disekat sementara. Kehadiran belum direkod.' : 'PIN salah, belum direkod.'); } : null);
         refreshToday();   // mungkin guru lain sudah isi
+        return;
+    }
+    if (!attendanceContextIsCurrent(today, generation)) {
+        if (checkDateChange()) refreshToday();
+        showToast('Kehadiran bagi ' + today + ' telah direkodkan. Borang hari baharu tidak diubah.', 'success');
         return;
     }
     rec.pinLocked = true;

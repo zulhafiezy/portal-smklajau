@@ -108,6 +108,7 @@ function buildClassRecordsFromApi(apiRecords) {
 }
 
 async function bootstrapFromApi() {
+    const day = getTodayString(), generation = attendanceDayGeneration;
     try {
         const data = await ApiClient.request('bootstrap');
         if (!data) return false;
@@ -122,7 +123,10 @@ async function bootstrapFromApi() {
         if (data.holidays && typeof data.holidays === 'object') appData.holidays = data.holidays;   // cuti Takwim Sekolah
         if (Array.isArray(data.locations)) { appData.locations = data.locations; renderLocationOptions(); }
         
-        if (data.classRecords) appData.classRecords = buildClassRecordsFromApi(data.classRecords);
+        if (day === getTodayString() && day === lastCheckedDate && generation === attendanceDayGeneration && attendanceRecordMap(data.classRecords)) {
+            appData.classRecords = buildClassRecordsFromApi(data.classRecords);
+            verifiedAttendanceDate = day;
+        }
         saveBootCache();
         return true;
     } catch (e) {
@@ -209,7 +213,9 @@ const appData = {
 let periodRangeStart = null;
 let selectedGKEditClass = null;
 let gkPinVerified = false;
-let lastCheckedDate = null;
+let lastCheckedDate = null; // tarikh borang, bukan bukti rekod telah diterima
+let verifiedAttendanceDate = null;
+let attendanceDayGeneration = 0;
 let chartInstances = {};
 let gkSelectedDate = null;
 let statsFilters = { from: null, to: null, preset: 'today' };
@@ -217,6 +223,7 @@ let activeChartFilters = { class: null, teacher: null, period: null };
 let currentUser = null;
 let authToken = null;
 let adminPins = {};
+let adminPinsDate = null;
 let autoPicked = false;
 let extraMode = false;   // guru tambahan pada masa yang sudah diisi
 let addPanelShown = false;

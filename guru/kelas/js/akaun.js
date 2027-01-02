@@ -17,17 +17,21 @@ function loadSession() {
 }
 function saveSession() {}
 function clearSession() {
-    authToken = null; adminLoaded = false; adminPins = {}; appData.validPinPool = []; appData.users = [];
+    authToken = null; adminLoaded = false; adminPins = {}; adminPinsDate = null; appData.validPinPool = []; appData.users = [];
 }
 // Sesi portal tamat atau akaun digantung: log masuk semula di Ruang Guru
 function endSession() { currentUser = null; clearSession(); keRuangGuru(); }
 async function loadAdminData() {
     if (!authToken) return;
+    const day = getTodayString(), generation = attendanceDayGeneration;
     try {
         const d = await ApiClient.request('adminData');
         adminLoaded = true;
         appData.users = d.users; appData.validPinPool = d.validPinPool;
-        appData.announcements = d.announcements; adminPins = d.classPins;
+        appData.announcements = d.announcements;
+        if (day === getTodayString() && day === lastCheckedDate && generation === attendanceDayGeneration && attendanceRecordMap(d.classPins)) {
+            adminPins = d.classPins; adminPinsDate = day;
+        }
         if (currentUser) { renderAdminDashboard(); if (currentAdminSection === 'users') renderUserList(); if (currentAdminSection === 'announce') renderAdminAnnouncements(); }
     } catch (e) { showToast(e.message, 'error'); }
 }
