@@ -495,7 +495,7 @@ body.il-on .prT{background:var(--gl);border-color:var(--glb);backdrop-filter:blu
 @media (max-width:860px){.dtK .btn{display:none}}
 body.dt-on main{padding-bottom:0;max-width:none}
 </style>
-<meta name="rg-release" content="2027.01.01.2">
+<meta name="rg-release" content="2027.01.02.1">
 <script async src="/portal-smklajau/guru/kemas-kini.js?v=db4c23bf44e1"></script>
 </head>
 <body>
@@ -528,6 +528,8 @@ body.dt-on main{padding-bottom:0;max-width:none}
   <div id="pStatus" hidden>
    <h1 id="sTajuk"></h1><div class="msg amb" id="sMesej"></div>
    <div style="display:flex;gap:8px;margin-top:18px"><button class="btn b" type="button" id="sCuba">Cuba semula</button><button class="btn" type="button" data-batal>Kembali</button></div>
+   <div id="sEmelLulus" hidden class="msg ok" style="padding:12px 14px;margin-top:16px"><div style="display:flex;align-items:center;gap:8px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg><b>Makluman melalui e-mel</b></div><div style="margin-top:6px">Apabila pendaftaran diluluskan, makluman akan dihantar ke e-mel DELIMa anda. Tidak perlu memasang aplikasi dahulu.</div><div style="font-size:12px;margin-top:8px">Belum terima e-mel? Semak folder Spam atau log masuk semula untuk menyemak status.</div></div>
+   <p id="sHubungiPK" hidden style="font-size:13px;margin:12px 0 0;color:var(--lemah);line-height:1.5">Jika akaun masih belum diluluskan selepas <b>24 jam</b>, hubungi PK Pentadbiran dan sertakan tangkapan skrin paparan ini.</p>
    <div id="sNotisB" hidden style="margin-top:16px"><button class="btn" type="button" id="sNotis">Beritahu saya apabila diluluskan</button><p class="hint" id="sNotisH" style="margin:8px 0 0;font-size:13px"></p></div>
   </div>
   <div class="msg no" id="gRalat" hidden></div>
@@ -846,7 +848,11 @@ function selesai(j){
  if(j.token){LS.set('rg_token',j.token);C.kosong();saya=j.pengguna;C.set('saya',saya);terimaAkses(saya,j.token);if(kembaliKeAlat())return;masukApp();return}
  const T={menunggu:'Menunggu kelulusan',ditolak:'Pendaftaran tidak diluluskan',digantung:'Akaun digantung'};
  panel('pStatus');$('sTajuk').textContent=T[j.status]||'Status akaun';$('sMesej').textContent=j.mesej||'';
+ const emelLulus=j.status==='menunggu'&&j.emelKelulusan===true;
+ $('sEmelLulus').hidden=!emelLulus;
+ $('sHubungiPK').hidden=j.status!=='menunggu';
  ntKunciTunggu=j.notisKunci||'';ntAwamTunggu=j.notisAwam||'';$('sNotisH').textContent='';$('sNotis').hidden=false;
+ $('sNotis').textContent=emelLulus?'Notifikasi peranti (pilihan)':'Beritahu saya apabila diluluskan';
  $('sNotisB').hidden=!(j.status==='menunggu'&&ntKunciTunggu&&ntAwamTunggu&&ntSokong()&&Notification.permission!=='denied');
 }
 $('sCuba').onclick=()=>{pintu();toast('Tekan butang Google sekali lagi')};
@@ -1495,8 +1501,8 @@ function lukisPintas(){
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#hUtama a[href]');if(!a)return;const t=alatDariHref(a.getAttribute('href'));if(t)gunaCatat(t.n)},true);
 
 /* ===== versi portal dan catatan perubahan ===== */
-const VERSI='2027.01.01.2',PERNAH_MASUK=!!LS.get('rg_token');
-const PERUBAHAN=[{v:'2027.01.01.2',t:'1 Januari 2027',l:['Butang panduan (?) dalam modul kekal sepadan dengan tema walaupun panduan sudah ditandakan Jangan tunjuk lagi. Panduan masih boleh dibuka semula pada bila-bila masa.']},{v:'2027.01.01.1',t:'1 Januari 2027',l:['Tanggungjawab saya: guru dengan akses khas dapat melihat modul yang diamanahkan pada dashboard, lencana dalam panel modul dan senarai Akses modul saya. Akses sebenar disahkan daripada pelayan tanpa mengubah kebenaran guru.']},{v:'2026.12.31.6',t:'31 Disember 2026',l:[
+const VERSI='2027.01.02.1',PERNAH_MASUK=!!LS.get('rg_token');
+const PERUBAHAN=[{v:'2027.01.02.1',t:'2 Januari 2027',l:['Guru baharu menerima makluman kelulusan melalui e-mel DELIMa daripada akaun rasmi sekolah. Tidak perlu memasang aplikasi sebelum kelulusan; notifikasi peranti kekal sebagai pilihan tambahan.']},{v:'2027.01.01.2',t:'1 Januari 2027',l:['Butang panduan (?) dalam modul kekal sepadan dengan tema walaupun panduan sudah ditandakan Jangan tunjuk lagi. Panduan masih boleh dibuka semula pada bila-bila masa.']},{v:'2027.01.01.1',t:'1 Januari 2027',l:['Tanggungjawab saya: guru dengan akses khas dapat melihat modul yang diamanahkan pada dashboard, lencana dalam panel modul dan senarai Akses modul saya. Akses sebenar disahkan daripada pelayan tanpa mengubah kebenaran guru.']},{v:'2026.12.31.6',t:'31 Disember 2026',l:[
  'Smart Auto Update: semakan versi senyap apabila kembali ke aplikasi atau setiap 5 minit ketika aktif. Dashboard yang selamat boleh dikemas kini automatik; modul dan kerja yang belum selesai tidak dimuat semula tanpa pilihan guru.']},{v:'2026.12.31.5',t:'31 Disember 2026',l:[
  'Akses luar talian: apabila halaman belum tersimpan dan internet terputus, portal memaparkan skrin Tiada sambungan internet dengan pilihan Cuba lagi, bukan halaman lain.']},{v:'2026.12.31.4',t:'31 Disember 2026',l:[
  'Pembentukan Karakter: dashboard Prestasi & Analisis empat teras, perincian nilai, ranking kelas, peta haba dan agihan tahap. PDF penuh mengikut sesi dan kelas atau tingkatan pilihan, dengan liputan data serta lampiran taburan dan kemajuan laporan. Perbandingan sesi perlu tetapan penilaian yang sama.']},{v:'2026.12.31.3',t:'31 Disember 2026',l:[

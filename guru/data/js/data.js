@@ -174,6 +174,21 @@ function simpanGuru(j) { S.guru = { guru: j.guru, urus: j.urus, akaun: j.akaun, 
 async function segarGuru() { simpanGuru(await panggil('guru')); }
 /** Tindakan akaun (lulus, tolak, tetapSuis, tukarPeranan, setSemulaPeranti) melalui tindakan sedia ada dalam Kod.gs. */
 async function akaun(tindakan, data) { return panggil(null, data, tindakan); }
+/** Kelulusan sudah disimpan walaupun senarai gagal dikemas kini. Jangan ulang kelulusan untuk sebab itu. */
+async function lulusPendaftaran(data,b) {
+  let j;
+  try { j=await akaun('lulus',data); }
+  catch(x){ toast('Status kelulusan belum dapat dipastikan. Semak semula senarai. '+x.message,'no'); sibuk(b,false); return; }
+  const lama=S.guru.guru.find(x=>x.email===data.email);
+  if(lama) Object.assign(lama,j.guru||{}, {status:'aktif'});
+  let segar=true;
+  try { await segarGuru(); } catch(x){ segar=false; }
+  const status=j.emelKelulusan;
+  const nota=status==='sedia'? 'Akaun diluluskan. E-mel dalam giliran penghantaran.' :
+    status==='semak'||status==='belum'? 'Akaun diluluskan. E-mel belum dapat disahkan; maklumkan guru.' : 'Diluluskan.';
+  toast(nota+(segar?'':' Senarai belum dapat disegar semula.'),status==='semak'||status==='belum'||!segar?'no':undefined);
+  lukisGuru();
+}
 
 function padanHtml(g) {
   const p = g.padan, d = S.guru; if (!p) return '';
@@ -235,7 +250,7 @@ function lukisGuru() {
     const em = b.dataset.lulus, kad = b.closest('.kad'), sj = kad && kad.querySelector('select[data-jadual]'), cg = kad && kad.querySelector('input[data-gabung]');
     const data = { email: em }; if (sj) data.namaJadual = sj.value; if (cg) data.gabung = cg.checked;
     sibuk(b, true);
-    try { await akaun('lulus', data); await segarGuru(); toast('Diluluskan'); lukisGuru(); } catch (x) { toast(x.message, 'no'); sibuk(b, false); }
+    await lulusPendaftaran(data,b);
   });
   $$('[data-tolak]').forEach(b => b.onclick = async () => {
     const g = d.guru.find(x => x.email === b.dataset.tolak) || {};
